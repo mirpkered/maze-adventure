@@ -5,6 +5,8 @@ import { createTraceSession } from '../src/tracing.js';
 const SAMPLE_COUNT = 500;
 const samples = [];
 const fingerprints = new Set();
+let maximumContourError = 0;
+let totalContourSamples = 0;
 const sideFor = angle => {
   const x = Math.cos(angle), y = Math.sin(angle);
   if (Math.abs(x) >= Math.abs(y)) return x >= 0 ? 'E' : 'W';
@@ -27,6 +29,17 @@ for (let seed = 0; seed < SAMPLE_COUNT; seed++) {
   if (fingerprints.has(maze.layoutFingerprint)) throw new Error(`sample ${seed}: duplicate layout fingerprint`);
   fingerprints.add(maze.layoutFingerprint);
   if (solution.some(point => !maze.geometry.isLegalPoint(point, 0.001))) throw new Error(`sample ${seed}: solution left legal corridor geometry`);
+  const contour = maze.geometry.wallPaths[0];
+  let sampleContourError = 0;
+  for (let index = 0; index < contour.length; index += 13) {
+    const [a, b] = contour[index];
+    const point = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const error = Math.abs(maze.geometry.distanceToPassage(point) - maze.geometry.halfWidth);
+    if (!Number.isFinite(error) || error > 0.004 || Math.hypot(point.x, point.y) > maze.geometry.radius + 1e-5) throw new Error(`sample ${seed}: rendered contour disagrees with collision region (${error})`);
+    sampleContourError = Math.max(sampleContourError, error);
+    maximumContourError = Math.max(maximumContourError, error);
+    totalContourSamples++;
+  }
 
   const session = createTraceSession(maze);
   if (!session.beginSteering(31)) throw new Error(`sample ${seed}: Steering session did not activate`);
@@ -39,6 +52,7 @@ for (let seed = 0; seed < SAMPLE_COUNT; seed++) {
   if (completedAt < 0) throw new Error(`sample ${seed}: legal solution failed to cross its exit`);
   if (completedAt < solution.length - 14) throw new Error(`sample ${seed}: completion occurred before the final portal segment`);
   const completionInk = session.stroke.length;
+  for (const point of session.stroke.slice(0, -1)) if (!maze.geometry.isLegalPoint(point, 0.001)) throw new Error(`sample ${seed}: accepted pencil ink entered the wall-clearance region`);
   const postComplete = session.steer(31, { x: 0.1, y: -0.1 });
   if (postComplete.moved || session.stroke.length !== completionInk) throw new Error(`sample ${seed}: movement/ink continued after completion`);
   session.end(31);
@@ -95,6 +109,8 @@ for (let seed = 0; seed < SAMPLE_COUNT; seed++) {
     optionalBranchLengths: maze.quality.optionalBranchLengths.map(value => Number(value.toFixed(4))),
     largestOptionalBranch: Number(maze.quality.largestOptionalBranch.toFixed(4)), deadEnds: maze.quality.deadEnds,
     minCorridorClearance: maze.quality.minimumCorridorClearance,
+    corridorWidth: maze.geometry.corridorWidth, legalCenterRadius: maze.geometry.legalRadius,
+    wallContourSegments: contour.length, maxWallContourError: Number(sampleContourError.toFixed(6)),
     generationAttempts: maze.generationAttempts, rejectedCandidates: maze.generationRejections,
     generationMs: Number(maze.generationDurationMs.toFixed(3)),
     sampleGenerationMs: Number(mazeMs.toFixed(3)), traceReplayMs: Number(traceMs.toFixed(3)),
@@ -135,18 +151,20 @@ const summary = {
   legalRouteReplay: samples.length, outwardExitCompletion: samples.length,
   curvedWallStops: samples.length, collisionRedirections: samples.length,
   illegalEntranceCrossingsRejected: samples.length,
-  buildContext: 'Organic Circle QA geometry backend; deterministic seeds 0–499',
+  maxWallContourError: maximumContourError, wallContourSamples: totalContourSamples,
+  buildContext: 'Organic Circle QA geometry backend; deterministic seeds 0–499; capsule-region contour and collision field',
 };
 
-const report = { format: 'maze-adventure-organic-circle-audit-v1', generatedAt: new Date().toISOString(), summary, samples };
-await writeFile(new URL('../docs/ORGANIC_CIRCLE_QA_AUDIT.json', import.meta.url), `${JSON.stringify(report, null, 2)}\n`);
+const report = { format: 'maze-adventure-organic-circle-phase4b-audit-v1', generatedAt: new Date().toISOString(), summary, samples };
+await writeFile(new URL('../docs/ORGANIC_CIRCLE_PHASE4B_AUDIT.json', import.meta.url), `${JSON.stringify(report, null, 2)}\n`);
 const table = [
-  '# Organic Circle QA Prototype — 500-Seed Audit', '',
+  '# Organic Circle Phase 4B Reconstruction — 500-Seed Audit', '',
   `Generated ${report.generatedAt}. Seeds ${summary.seeds[0]}–${summary.seeds[1]} through the production Organic Circle generator and geometry trace session.`, '',
   'Every sample replays its full solution through the authoritative tracer, confirms completion only at the final outward portal crossing, then attempts a post-completion movement. Separate tracer sessions test an illegal entrance exit, a high-speed curved-wall strike, legal redirection/backtracking, and retained ink.', '',
   '| Metric | Result |', '|---|---:|',
   `| Valid samples | ${summary.sampleCount}/${summary.sampleCount} |`,
   `| Unique fingerprints | ${summary.uniqueLayouts}/${summary.sampleCount} |`,
+  `| Wall-contour agreement | ${summary.wallContourSamples} samples; maximum error ${summary.maxWallContourError.toFixed(6)} world units (limit 0.004) |`,
   `| Solution length mean / median / min / P10 / P90 | ${summary.meanSolutionLength.toFixed(3)} / ${summary.medianSolutionLength.toFixed(3)} / ${summary.minimumSolutionLength.toFixed(3)} / ${summary.p10SolutionLength.toFixed(3)} / ${summary.p90SolutionLength.toFixed(3)} world units |`,
   `| Meaningful decisions mean / median / min | ${summary.meanMeaningfulDecisions.toFixed(2)} / ${summary.medianMeaningfulDecisions} / ${summary.minMeaningfulDecisions} |`,
   `| Optional branches mean; largest branch mean / max | ${summary.meanOptionalBranchCount.toFixed(2)}; ${summary.meanLargestOptionalBranch.toFixed(3)} / ${summary.maxLargestOptionalBranch.toFixed(3)} world units |`,
@@ -158,7 +176,7 @@ const table = [
   `| Exit side N/E/S/W | ${['N','E','S','W'].map(side => summary.exitSides[side]).join('/')} |`,
   `| Route replays / valid exits / wall stops / redirects / illegal entrance rejects | ${summary.legalRouteReplay} / ${summary.outwardExitCompletion} / ${summary.curvedWallStops} / ${summary.collisionRedirections} / ${summary.illegalEntranceCrossingsRejected} |`, '',
   '## Acceptance interpretation', '',
-  'All 500 seeds passed the implemented structural generator checks and tracer replays. Start and exit portals vary around the circular boundary; only the exit portal permits outward crossing. The wall renderer uses offset samples from the same curved centerline representation whose corridor tubes define collision. Times are from this development environment, not an iPhone. The adjacent JSON contains the measured record for every seed.',
+  'This report measures the reconstructed capsule-union geometry and shared collision field; it does not overwrite the historical audit. Times are from this development environment, not an iPhone. The adjacent JSON contains the recorded results for every seed.',
 ].join('\n');
-await writeFile(new URL('../docs/ORGANIC_CIRCLE_QA_AUDIT.md', import.meta.url), `${table}\n`);
-console.log(`Organic Circle: ${summary.sampleCount} valid samples, ${summary.uniqueLayouts} unique layouts, ${summary.invalidSamples} failures, ${summary.retrySamples} retries; generation mean ${summary.meanGenerationMs.toFixed(2)}ms, max ${summary.maxGenerationMs.toFixed(2)}ms.`);
+await writeFile(new URL('../docs/ORGANIC_CIRCLE_PHASE4B_AUDIT.md', import.meta.url), `${table}\n`);
+console.log(`Organic Circle Phase 4B: ${summary.sampleCount} valid samples, ${summary.uniqueLayouts} unique layouts, ${summary.invalidSamples} failures, ${summary.retrySamples} retries; generation mean ${summary.meanGenerationMs.toFixed(2)}ms, max ${summary.maxGenerationMs.toFixed(2)}ms; max contour error ${summary.maxWallContourError.toFixed(6)}.`);

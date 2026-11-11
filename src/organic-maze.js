@@ -1,12 +1,15 @@
 const RADIUS = 0.94;
-const CORRIDOR_WIDTH = 0.112;
+const CORRIDOR_WIDTH = 0.13;
 const HALF_WIDTH = CORRIDOR_WIDTH / 2;
-// Keep only a small relief at forks so short branches remain visibly joined
-// to the shared corridor opening instead of appearing as disconnected dashes.
-const JUNCTION_RADIUS = HALF_WIDTH * 0.42;
 const SEGMENT_STEP = 0.012;
-const RENDER_STEP = 0.009;
-const CLEARANCE = CORRIDOR_WIDTH * 1.18;
+const RENDER_STEP = 0.006;
+// The pencil marker and permanent ink occupy real space. Collision therefore
+// constrains the marker center to a smaller region than the visible corridor.
+const PENCIL_RADIUS = 0.0238;
+const INK_RADIUS = 0.0131;
+const CENTER_CLEARANCE = PENCIL_RADIUS + INK_RADIUS;
+const LEGAL_RADIUS = HALF_WIDTH - CENTER_CLEARANCE;
+const CLEARANCE = CORRIDOR_WIDTH * 1.16;
 const WORLD_VIEW_RADIUS = 1.16;
 const EPSILON = 1e-9;
 
@@ -153,6 +156,8 @@ function curvesAreClear(edges, polylines) {
     }
     for (let otherIndex = edgeIndex + 1; otherIndex < edges.length; otherIndex++) {
       const other = edges[otherIndex];
+      // Edges sharing an explicit graph node intentionally form one open
+      // junction; distinct graph edges must keep the full capsule clearance.
       if (edge.a === other.a || edge.a === other.b || edge.b === other.a || edge.b === other.b) continue;
       for (let a = 0; a < points.length - 1; a++) for (let b = 0; b < polylines[otherIndex].length - 1; b++) {
         if (segmentDistance(points[a], points[a + 1], polylines[otherIndex][b], polylines[otherIndex][b + 1]) < CLEARANCE) return false;
@@ -179,10 +184,9 @@ function addOrganicReconnects(random, nodes, tree, curved, graph) {
         for (const existing of curved) {
           const shared = [base.a, base.b].filter(id => id === existing.a || id === existing.b);
           const midpoint = { x: (points[index].x + points[index + 1].x) / 2, y: (points[index].y + points[index + 1].y) / 2 };
-          if (shared.some(id => distance(midpoint, nodes[id]) < 0.16)) continue;
           for (let other = 0; other < existing.points.length - 1; other++) {
             const otherMidpoint = { x: (existing.points[other].x + existing.points[other + 1].x) / 2, y: (existing.points[other].y + existing.points[other + 1].y) / 2 };
-            if (shared.some(id => distance(otherMidpoint, nodes[id]) < 0.16)) continue;
+            if (shared.some(id => distance(midpoint, nodes[id]) < 0.22 && distance(otherMidpoint, nodes[id]) < 0.22)) continue;
             if (segmentDistance(points[index], points[index + 1], existing.points[other], existing.points[other + 1]) < CLEARANCE) { clear = false; break; }
           }
           if (!clear) break;
@@ -224,26 +228,15 @@ function extensionIsClear(leafId, extension, edges, polylines) {
   return true;
 }
 
-function offsetPolyline(points, side, startTrim = 0, endTrim = 0) {
-  const cumulative = [0];
-  for (let index = 1; index < points.length; index++) cumulative.push(cumulative.at(-1) + distance(points[index - 1], points[index]));
-  const total = cumulative.at(-1);
-  const filtered = points.filter((_, index) => cumulative[index] >= startTrim && cumulative[index] <= total - endTrim);
-  return filtered.map((point, index) => {
-    const before = filtered[Math.max(0, index - 1)], after = filtered[Math.min(filtered.length - 1, index + 1)];
-    const dx = after.x - before.x, dy = after.y - before.y, length = Math.hypot(dx, dy) || 1;
-    return { x: point.x - side * dy / length * HALF_WIDTH, y: point.y + side * dx / length * HALF_WIDTH };
-  });
-}
-
 function buildSpatialIndex(edges, extensions) {
   const bins = new Map(), binSize = 0.14;
+  const queryPadding = HALF_WIDTH + RENDER_STEP * 2;
   const segments = [];
   const addPolyline = (points, kind, edgeId) => {
     for (let index = 0; index < points.length - 1; index++) {
       const a = points[index], b = points[index + 1], segment = { a, b, kind, edgeId };
-      const minX = Math.floor((Math.min(a.x, b.x) - HALF_WIDTH) / binSize), maxX = Math.floor((Math.max(a.x, b.x) + HALF_WIDTH) / binSize);
-      const minY = Math.floor((Math.min(a.y, b.y) - HALF_WIDTH) / binSize), maxY = Math.floor((Math.max(a.y, b.y) + HALF_WIDTH) / binSize);
+      const minX = Math.floor((Math.min(a.x, b.x) - queryPadding) / binSize), maxX = Math.floor((Math.max(a.x, b.x) + queryPadding) / binSize);
+      const minY = Math.floor((Math.min(a.y, b.y) - queryPadding) / binSize), maxY = Math.floor((Math.max(a.y, b.y) + queryPadding) / binSize);
       for (let x = minX; x <= maxX; x++) for (let y = minY; y <= maxY; y++) {
         const key = `${x},${y}`; if (!bins.has(key)) bins.set(key, []); bins.get(key).push(segment);
       }
@@ -254,13 +247,80 @@ function buildSpatialIndex(edges, extensions) {
   extensions.forEach((item, index) => addPolyline(item.points, item.kind, index));
   return {
     segmentCount: segments.length,
-    distanceTo(point) {
-      const key = `${Math.floor(point.x / binSize)},${Math.floor(point.y / binSize)}`;
+    distanceTo(point, neighborBins = 0) {
+      const centerX = Math.floor(point.x / binSize), centerY = Math.floor(point.y / binSize);
       let closest = Infinity;
-      for (const segment of bins.get(key) ?? []) closest = Math.min(closest, pointSegmentDistance(point, segment.a, segment.b));
+      for (let x = centerX - neighborBins; x <= centerX + neighborBins; x++) for (let y = centerY - neighborBins; y <= centerY + neighborBins; y++) {
+        for (const segment of bins.get(`${x},${y}`) ?? []) closest = Math.min(closest, pointSegmentDistance(point, segment.a, segment.b));
+      }
       return closest;
     },
   };
+}
+
+// The visible corridor boundary is extracted from the same distance field
+// used by collision. This replaces independently offset wall strokes, whose
+// overlaps and gaps created misleading junctions on iPhone.
+function makeCorridorContours(spatial) {
+  const step = RENDER_STEP;
+  const min = -RADIUS - step, max = RADIUS + step;
+  const count = Math.ceil((max - min) / step);
+  const values = new Float32Array((count + 1) * (count + 1));
+  const pointAt = (x, y) => ({ x: min + x * step, y: min + y * step });
+  const valueAt = (x, y) => values[y * (count + 1) + x];
+  for (let y = 0; y <= count; y++) for (let x = 0; x <= count; x++) {
+    const point = pointAt(x, y);
+    const nearest = spatial.distanceTo(point);
+    // Empty bins are safely outside the capsule union. Keep a finite capped
+    // field value so marching interpolation never emits NaN coordinates.
+    values[y * (count + 1) + x] = (Number.isFinite(nearest) ? nearest : HALF_WIDTH + step * 2) - HALF_WIDTH;
+  }
+  const segments = [];
+  const interpolate = (a, b, va, vb) => {
+    const t = Math.max(0, Math.min(1, va / (va - vb)));
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+  };
+  for (let y = 0; y < count; y++) for (let x = 0; x < count; x++) {
+    const corners = [pointAt(x, y), pointAt(x + 1, y), pointAt(x + 1, y + 1), pointAt(x, y + 1)];
+    const valuesAtCorners = [valueAt(x, y), valueAt(x + 1, y), valueAt(x + 1, y + 1), valueAt(x, y + 1)];
+    const crossings = [];
+    for (let edge = 0; edge < 4; edge++) {
+      const next = (edge + 1) % 4, a = valuesAtCorners[edge], b = valuesAtCorners[next];
+      if ((a <= 0) !== (b <= 0)) crossings.push({ edge, point: interpolate(corners[edge], corners[next], a, b) });
+    }
+    if (crossings.length === 2) segments.push([crossings[0].point, crossings[1].point]);
+    else if (crossings.length === 4) {
+      // Resolve saddle cells using the actual distance field at their center.
+      const inside = spatial.distanceTo(pointAt(x + 0.5, y + 0.5)) <= HALF_WIDTH;
+      const byEdge = new Map(crossings.map(item => [item.edge, item.point]));
+      const pairs = inside ? [[0, 1], [2, 3]] : [[0, 3], [1, 2]];
+      for (const [first, second] of pairs) segments.push([byEdge.get(first), byEdge.get(second)]);
+    }
+  }
+  // The circular rim is drawn separately with portal gaps. Trim corridor
+  // contours at the rim so they meet, rather than painting outside the maze.
+  const clipped = [];
+  for (const [a, b] of segments) {
+    const ra = Math.hypot(a.x, a.y), rb = Math.hypot(b.x, b.y);
+    if (ra <= RADIUS && rb <= RADIUS) clipped.push([a, b]);
+    else if ((ra <= RADIUS) !== (rb <= RADIUS)) {
+      let low = 0, high = 1;
+      for (let i = 0; i < 18; i++) {
+        const t = (low + high) / 2, p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+        if ((Math.hypot(p.x, p.y) <= RADIUS) === (ra <= RADIUS)) low = t; else high = t;
+      }
+      const t = (low + high) / 2, edge = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+      clipped.push(ra <= RADIUS ? [a, edge] : [edge, b]);
+    }
+  }
+  return clipped;
+}
+
+function contourPath(segments) {
+  return segments.map(([a, b]) => {
+    const first = organicPointToSvg(a), second = organicPointToSvg(b);
+    return `M${first.x.toFixed(2)},${first.y.toFixed(2)}L${second.x.toFixed(2)},${second.y.toFixed(2)}`;
+  }).join('');
 }
 
 function makeBoundaryPaths(portals) {
@@ -363,14 +423,8 @@ function generateCandidate(seed, attempt) {
     points: extension.points, length: extension.points.slice(1).reduce((sum, point, i) => sum + distance(point, extension.points[i]), 0),
   }))];
   const spatial = buildSpatialIndex(allCurves, extensions);
-  const wallPaths = [];
-  for (const edge of allCurves) {
-    const trimA = graph[edge.a].length > 2 ? JUNCTION_RADIUS : 0;
-    const trimB = graph[edge.b].length > 2 ? JUNCTION_RADIUS : 0;
-    for (const side of [-1, 1]) wallPaths.push(offsetPolyline(edge.points, side, trimA, trimB));
-  }
-  // Portal connectors have walls up to their intentional openings in the rim.
-  for (const extension of extensions) for (const side of [-1, 1]) wallPaths.push(offsetPolyline(extension.points, side, extension.kind === 'entrance' ? 0 : 0, extension.kind === 'exit' ? 0.125 : 0));
+  const corridorContours = makeCorridorContours(spatial);
+  const wallPaths = [corridorContours];
   const entrance = { position: chosen.entrance.boundary, angle: chosen.entrance.angle, edge: 'circle' };
   const exit = { position: chosen.exit.boundary, angle: chosen.exit.angle, direction: chosen.exit.direction, outside: chosen.exit.outside, edge: 'circle' };
   const start = { x: chosen.entrance.boundary.x - chosen.entrance.direction.x * 0.018, y: chosen.entrance.boundary.y - chosen.entrance.direction.y * 0.018 };
@@ -389,7 +443,9 @@ function generateCandidate(seed, attempt) {
     graph, solutionNodePath: chosen.path, solutionEdgePath: chosen.routeEdges,
     start, entrance, end: exit.position, exit,
     geometry: {
+      model: 'union-of-curved-polyline-corridors',
       radius: RADIUS, corridorWidth: CORRIDOR_WIDTH, halfWidth: HALF_WIDTH,
+      legalRadius: LEGAL_RADIUS, pencilRadius: PENCIL_RADIUS, inkRadius: INK_RADIUS,
       worldViewRadius: WORLD_VIEW_RADIUS, segmentStep: SEGMENT_STEP, renderStep: RENDER_STEP,
       edges: allCurves, extensions, spatial, wallPaths, boundaryPaths: makeBoundaryPaths([entrance, exit]),
       isLegalPoint(point, tolerance = 0) {
@@ -397,10 +453,11 @@ function generateCandidate(seed, attempt) {
         if (radial > RADIUS + Math.max(tolerance, 1e-8)) {
           const alongExit = (point.x - exit.position.x) * exit.direction.x + (point.y - exit.position.y) * exit.direction.y;
           const crossExit = Math.abs((point.x - exit.position.x) * exit.direction.y - (point.y - exit.position.y) * exit.direction.x);
-          if (alongExit < -tolerance || alongExit > 0.126 + tolerance || crossExit > HALF_WIDTH - 0.002 + tolerance) return false;
+          if (alongExit < -tolerance || alongExit > 0.126 + tolerance || crossExit > LEGAL_RADIUS + tolerance) return false;
         }
-        return spatial.distanceTo(point) <= HALF_WIDTH - 0.002 + tolerance;
+        return spatial.distanceTo(point) <= LEGAL_RADIUS + tolerance;
       },
+      distanceToPassage(point) { return spatial.distanceTo(point); },
       containsMazePoint(point) { return this.isLegalPoint(point); },
       get wallSegmentCount() { return spatial.segmentCount; },
     },
@@ -458,7 +515,7 @@ export function organicPathD(points, map = organicPointToSvg) {
 export function organicWallGeometry(maze) {
   return {
     boundaries: maze.geometry.boundaryPaths.map(path => organicPathD(path)),
-    walls: maze.geometry.wallPaths.map(path => organicPathD(path)),
+    walls: [contourPath(maze.geometry.wallPaths[0])],
     entrance: organicPointToSvg(maze.entrance.position),
     exit: organicPointToSvg(maze.exit.position),
     start: organicPointToSvg(maze.start),
@@ -490,16 +547,32 @@ export function validateOrganicMaze(maze) {
   for (let index = 0; index < queue.length; index++) for (const next of maze.graph[queue[index]]) if (!reached.has(next)) { reached.add(next); queue.push(next); }
   const internalEdgeCount = maze.edges.length - 2; // Exclude entrance and exit portal connectors.
   if (reached.size !== maze.nodes.length || internalEdgeCount !== maze.graph.reduce((sum, neighbors) => sum + neighbors.length, 0) / 2 || internalEdgeCount < maze.nodes.length) return false;
+  for (let node = 0; node < maze.graph.length; node++) {
+    if (new Set(maze.graph[node]).size !== maze.graph[node].length) return false;
+    for (const neighbor of maze.graph[node]) if (!maze.graph[neighbor]?.includes(node)) return false;
+  }
+  const graphEdgePairs = new Set();
+  for (const edge of maze.geometry.edges) {
+    if (!Number.isInteger(edge.a) || !Number.isInteger(edge.b) || !Array.isArray(edge.points) || edge.points.length < 2) return false;
+    const key = edge.a < edge.b ? `${edge.a}:${edge.b}` : `${edge.b}:${edge.a}`;
+    if (graphEdgePairs.has(key) || !maze.graph[edge.a]?.includes(edge.b) || !maze.graph[edge.b]?.includes(edge.a)) return false;
+    graphEdgePairs.add(key);
+    for (let index = 0; index < edge.points.length; index += Math.max(1, Math.floor(edge.points.length / 12))) {
+      if (!maze.geometry.isLegalPoint(edge.points[index], 0.001)) return false;
+    }
+  }
   if (maze.solutionNodePath.length < 2 || maze.solutionEdgePath.length !== maze.solutionNodePath.length - 1) return false;
   if (maze.graph[maze.solutionNodePath[0]].length !== 1 || maze.graph[maze.solutionNodePath.at(-1)].length !== 1) return false;
   if (!maze.geometry.isLegalPoint(maze.start) || maze.quality.exitInternalDegree !== 1 || maze.quality.exitGatedCells !== 0) return false;
   const solution = getOrganicSolutionPolyline(maze);
   if (solution.length < 3 || solution.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.y))) return false;
+  if (!maze.geometry.wallPaths?.[0]?.length || maze.geometry.wallPaths[0].some(segment => segment.length !== 2 || segment.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.y)))) return false;
   return maze.quality.solutionLength >= 2.35 && maze.quality.meaningfulDecisions >= 2 && maze.quality.branchCount >= 4;
 }
 
 export const ORGANIC_CIRCLE_CONSTANTS = Object.freeze({
   radius: RADIUS, corridorWidth: CORRIDOR_WIDTH, halfWidth: HALF_WIDTH,
   segmentStep: SEGMENT_STEP, renderStep: RENDER_STEP, minimumClearance: CLEARANCE,
+  pencilRadius: PENCIL_RADIUS, inkRadius: INK_RADIUS, legalRadius: LEGAL_RADIUS,
   viewRadius: WORLD_VIEW_RADIUS, unitsPerSecond: 0.42,
 });

@@ -209,7 +209,11 @@ function diagnosticReportObject() {
   const organic = maze?.mazeFormat === 'organic';
   const mazeDefinition = !maze ? null : organic ? {
     mazeFormat: 'organic', shapeId: maze.shapeId, shapeName: maze.shapeName, seed: maze.seed,
+    geometryModel: maze.geometry.model, layoutFingerprint: maze.layoutFingerprint,
     radius: maze.geometry.radius, corridorWidth: maze.geometry.corridorWidth,
+    pencilRadius: maze.geometry.pencilRadius, inkRadius: maze.geometry.inkRadius,
+    legalCenterlineRadius: maze.geometry.legalRadius, contourResolution: maze.geometry.renderStep,
+    renderedWallContourSegments: maze.geometry.wallPaths[0]?.length ?? 0,
     entrance: { position: maze.entrance.position, angle: maze.entrance.angle },
     exit: { position: maze.exit.position, outside: maze.exit.outside, angle: maze.exit.angle, direction: maze.exit.direction },
     nodes: maze.nodes, edges: maze.edges, solutionNodePath: maze.solutionNodePath, quality: maze.quality,

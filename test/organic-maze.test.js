@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createOrganicCircleMaze, getOrganicSolutionPolyline, organicPointToSvg, organicWallGeometry, validateOrganicMaze } from '../src/organic-maze.js';
+import { createOrganicCircleMaze, getOrganicSolutionPolyline, organicPointToSvg, organicWallGeometry, validateOrganicMaze, ORGANIC_CIRCLE_CONSTANTS } from '../src/organic-maze.js';
 import { createTraceSession } from '../src/tracing.js';
 import { SHAPE_REGISTRY, chooseSurpriseShape, getPlayableShapes } from '../src/shapes.js';
 
@@ -127,11 +127,29 @@ test('organic backtracking retains append-only ink and gesture cancellation rele
 test('organic SVG geometry has curved walls and a consistent world-to-viewBox map', () => {
   const maze = createOrganicCircleMaze({ seed: 211 }), render = organicWallGeometry(maze);
   assert.equal(render.boundaries.length, 2);
-  assert.ok(render.walls.length >= maze.edges.length * 2);
-  assert.ok(render.walls.some(path => /[Ll]/.test(path)));
+  assert.equal(render.walls.length, 1, 'the displayed wall is one contour of the authoritative passage region, not independent offset strokes');
+  assert.ok(render.walls[0].length > 1000 && /L/.test(render.walls[0]));
+  assert.doesNotMatch(render.walls[0], /NaN|Infinity|undefined/);
+  assert.ok(maze.geometry.wallPaths[0].length > 500, 'curved corridor boundaries are tessellated from the same passage-distance field used for collision');
   assert.deepEqual(organicPointToSvg({ x: 0, y: 0 }), { x: 200, y: 200 });
   assert.ok(render.entrance.x >= 0 && render.entrance.x <= 400);
   assert.ok(render.exit.y >= 0 && render.exit.y <= 400);
+});
+
+test('rendered wall contours match the passage collision boundary and leave pencil clearance', () => {
+  const maze = createOrganicCircleMaze({ seed: 184 }), contours = maze.geometry.wallPaths[0];
+  let worstBoundaryError = 0;
+  for (let index = 0; index < contours.length; index += 7) {
+    const [a, b] = contours[index];
+    const midpoint = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    worstBoundaryError = Math.max(worstBoundaryError, Math.abs(maze.geometry.distanceToPassage(midpoint) - maze.geometry.halfWidth));
+    assert.ok(Math.hypot(midpoint.x, midpoint.y) <= maze.geometry.radius + 1e-5, 'corridor contour does not draw beyond the circular rim');
+  }
+  assert.ok(worstBoundaryError < 0.004, `distance-field contour agrees with displayed wall within raster tolerance (${worstBoundaryError})`);
+  assert.ok(maze.geometry.legalRadius > 0);
+  assert.ok(maze.geometry.halfWidth - maze.geometry.legalRadius >= ORGANIC_CIRCLE_CONSTANTS.pencilRadius + ORGANIC_CIRCLE_CONSTANTS.inkRadius - 1e-9);
+  const solution = getOrganicSolutionPolyline(maze);
+  for (const point of solution.slice(0, -1)) assert.equal(maze.geometry.isLegalPoint(point, 0.001), true);
 });
 
 test('organic Circle remains QA-only and excluded from public shape selection', () => {
