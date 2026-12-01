@@ -44,7 +44,7 @@ test('canonical Mirpworks launch splash covers startup, then reveals the title o
   assert.equal((html.match(/id="launch-splash"/g) || []).length, 1, 'the initial document must contain one splash layer');
   assert.ok(html.indexOf("querySelector('#launch-splash')") < html.indexOf('src="./src/game.js"'), 'splash startup must be initialized before the game module');
   assert.match(html, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.launch-splash \{ transition: opacity 100ms ease !important/);
-  assert.match(worker, /shell-v53/);
+  assert.match(worker, /shell-v54/);
   assert.match(worker, /\.\/branding\/mirpworks-logo\.jpg/);
   assert.match(styles, /body\[data-screen="home"\]/);
 });
@@ -93,7 +93,7 @@ test('logo hold enables session-only QA, consumes explicit launch URLs, and supp
   assert.match(html, /id="trace-diagnostic-tools"[^>]*hidden/);
   assert.match(css, /\.title-branding[\s\S]*?\.qa-emblem-trigger[\s\S]*?touch-action:\s*manipulation/);
   assert.match(css, /\.title-logo[^}]*width:\s*100%/);
-  assert.match(worker, /shell-v53/);
+  assert.match(worker, /shell-v54/);
   assert.match(worker, /src\/qa-diagnostics-store\.js/);
   assert.match(worker, /\.\/branding\/maze-adventure-logo\.svg/);
   assert.match(worker, /\.\/branding\/maze-adventure-emblem\.svg/);
@@ -135,7 +135,7 @@ test('gameplay actions keep restart, new maze, pause, and guarded Home behavior 
   assert.match(game, /steeringPad\.hidden = true/);
   assert.doesNotMatch(game, /preferences\.zoomAssist|maze-overview|overview-trail/);
   assert.match(game, /#back-home'\)\.addEventListener\('click', backFromGameplay\)/);
-  assert.match(game, /freePlayRoute: \{ category: organic \? 'qa-organic-prototype' : freePlayCategory, difficulty: maze\?\.mazeFormat === 'shaped' \|\| organic \? null : maze\?\.difficulty \?\? selectedDifficulty, shapeId: maze\?\.shapeId \?\? selectedShapeId, selectionMode: maze\?\.selectionMode \?\? selectedShapeMode \}/);
+  assert.match(game, /freePlayRoute: \{ category: organic && maze\?\.selectionMode === 'qa-prototype' \? 'qa-organic-prototype' : freePlayCategory, difficulty: maze\?\.mazeFormat === 'shaped' \|\| organic \? null : maze\?\.difficulty \?\? selectedDifficulty, shapeId: maze\?\.shapeId \?\? selectedShapeId, selectionMode: maze\?\.selectionMode \?\? selectedShapeMode \}/);
   assert.match(game, /createMazeForDifficulty\(selectedDifficulty\)/);
   assert.match(game, /const screens = \['home', 'free-play-categories', 'difficulty', 'shaped-maze-options', 'shape-selection', 'play', 'qa-config'/);
   assert.match(game, /#quick-play'\)\.addEventListener\('click', showFreePlayCategories\)/);
@@ -168,7 +168,7 @@ test('Free Play category and Classic difficulty screens keep selection explicit 
   assert.match(game, /function showDifficultySelection\(\)[\s\S]*?freePlayCategory = 'classic'[\s\S]*?activeScreen\(\$\('#difficulty'\)\)/);
   assert.match(game, /function launchShapedMaze\(shapeId, selectionMode\)/);
   assert.match(game, /chooseSurpriseShape\(\)/);
-  assert.match(game, /if \(maze\?\.mazeFormat === 'shaped' && maze\.selectionMode === 'surprise'\)/);
+  assert.match(game, /if \(\(maze\?\.mazeFormat === 'shaped' \|\| maze\?\.mazeFormat === 'organic'\) && maze\.selectionMode === 'surprise'\)/);
   assert.match(html, /class="screen info-screen difficulty-screen"/);
   assert.match(html, /class="difficulty-card-list"/);
   assert.equal((html.match(/data-start-difficulty=/g) ?? []).length, 4, 'Easy, Medium, Hard, and Expert are immediately available');

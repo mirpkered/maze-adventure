@@ -45,7 +45,7 @@ test('shape routes preserve identity independently from Classic difficulty', () 
 
 test('all masks are connected and generated mazes keep inactive cells outside collision and rendering geometry', () => {
   for (const shape of SHAPE_REGISTRY) {
-    const mask = shape.geometryProvider(), maze = shape.generator(seeded(71), 71, 'chosen');
+    const mask = shape.geometryProvider(), maze = (shape.fallbackGenerator ?? shape.generator)(seeded(71), 71, 'chosen');
     assert.ok(mask.length >= 15 && mask[0].length >= 15, `${shape.id}: recognizable mask resolution`);
     assert.equal(validateMaze(maze), true, `${shape.id}: canonical maze validates`);
     assert.equal(validateShapedMaze(maze, shape), true, `${shape.id}: shape adapter validates`);
@@ -71,7 +71,7 @@ test('all masks are connected and generated mazes keep inactive cells outside co
 
 test('every registered shaped maze uses the shared tracer and completes only after outward exit crossing', () => {
   for (const [index, shape] of SHAPE_REGISTRY.entries()) {
-    const maze = shape.generator(seeded(100 + index), 100 + index, 'chosen');
+    const maze = (shape.fallbackGenerator ?? shape.generator)(seeded(100 + index), 100 + index, 'chosen');
     const solution = getShortestPath(maze);
     assert.ok(solution && solution.length - 1 >= maze.qualityConstraints.minimumSolutionLength);
     assert.equal(maze.generationQuality.exitInternalDegree, 1);

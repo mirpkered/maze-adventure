@@ -1,5 +1,6 @@
 import { createShapedMaze } from './shaped-mazes.js';
 import { getShapeMask, SHAPE_MASKS } from './shape-masks.js';
+import { createOrganicCircleMaze } from './organic-maze.js';
 
 const definitions = Object.values(SHAPE_MASKS);
 
@@ -15,10 +16,16 @@ export const SHAPE_REGISTRY = Object.freeze(definitions.map(shape => Object.free
   sourceAsset: shape.sourceAsset,
   display: shape.display,
   geometryProvider: () => getShapeMask(shape.id),
-  generator: (random = Math.random, seed = null, selectionMode = 'chosen') => createShapedMaze({
+  generator: (random = Math.random, seed = null, selectionMode = 'chosen') => shape.id === 'circle'
+    ? createOrganicCircleMaze({ seed: seed ?? Math.floor(random() * 0x1_0000_0000), selectionMode })
+    : createShapedMaze({
     id: shape.id, name: shape.name, geometryProvider: () => getShapeMask(shape.id),
   }, { random, seed, selectionMode }),
-  gameplayAdapter: maze => maze?.mazeFormat === 'shaped' && maze.shapeId === shape.id,
+  fallbackGenerator: (random = Math.random, seed = null, selectionMode = 'chosen') => createShapedMaze({
+    id: shape.id, name: shape.name, geometryProvider: () => getShapeMask(shape.id),
+  }, { random, seed, selectionMode }),
+  gameplayAdapter: maze => (shape.id === 'circle' && maze?.mazeFormat === 'organic' && maze.shapeId === 'circle')
+    || (maze?.mazeFormat === 'shaped' && maze.shapeId === shape.id),
 })));
 
 export function getPlayableShapes(registry = SHAPE_REGISTRY) {

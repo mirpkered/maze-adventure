@@ -14,7 +14,7 @@ import { captureQaReturnState, restoreQaReturnState } from './qa-view-state.js';
 import { captureGameplayLayout, compareMazeLayout } from './game-layout.js';
 import { chooseSurpriseShape, createShapeRoute, getPlayableShapes, getShape } from './shapes.js';
 import { getShapeMask } from './shape-masks.js';
-import { createOrganicCircleMaze, createOrganicCircleMazeAsync, organicPointToSvg, organicWallGeometry } from './organic-maze.js';
+import { createOrganicCircleMaze, createOrganicCircleMazeAsync, hydrateOrganicCircleMaze, organicPointToSvg, organicWallGeometry } from './organic-maze.js';
 
 const $ = selector => document.querySelector(selector);
 const screens = ['home', 'free-play-categories', 'difficulty', 'shaped-maze-options', 'shape-selection', 'play', 'qa-config', 'settings', 'help', 'about'].map(id => $(`#${id}`));
@@ -32,6 +32,9 @@ let selectedShapeMode = null;
 let organicPrototypeActive = false;
 let organicSeed = 1;
 let organicGenerationToken = 0;
+let shapeGenerationToken = 0;
+let shapeGenerationCancel = null;
+let shapeGenerationResumeState = null;
 let organicReturnState = null;
 let paused = false, activeOverlay = null, returnFocus = null, resumeAfterOverlay = false;
 let qaReturnState = null;
@@ -228,7 +231,7 @@ function diagnosticReportObject() {
   };
   return traceRecorder.report({
     layoutId: currentLayoutId,
-    freePlayRoute: { category: organic ? 'qa-organic-prototype' : freePlayCategory, difficulty: maze?.mazeFormat === 'shaped' || organic ? null : maze?.difficulty ?? selectedDifficulty, shapeId: maze?.shapeId ?? selectedShapeId, selectionMode: maze?.selectionMode ?? selectedShapeMode },
+    freePlayRoute: { category: organic && maze?.selectionMode === 'qa-prototype' ? 'qa-organic-prototype' : freePlayCategory, difficulty: maze?.mazeFormat === 'shaped' || organic ? null : maze?.difficulty ?? selectedDifficulty, shapeId: maze?.shapeId ?? selectedShapeId, selectionMode: maze?.selectionMode ?? selectedShapeMode },
     dimensions: maze ? organic ? { coordinateSpace: 'organic-world', radius: maze.geometry.radius } : { width: maze.width, height: maze.height } : null,
     difficulty: maze?.mazeFormat === 'shaped' || organic ? null : maze?.difficulty ?? selectedDifficulty,
     mazeFormat: maze?.mazeFormat ?? 'classic',
@@ -283,7 +286,7 @@ function updateTraceDiagnostics(raw = lastRawPointer) {
       : !organic && state.currentlyInExitCell ? `inside exit cell ${state.exitCell.x},${state.exitCell.y}; trace outward through ${state.exitSide}`
       : state.exitCellEntered ? `exit cell was visited; current cell ${state.logicalCell.x},${state.logicalCell.y}; exit ${state.exitSide}`
       : `exit ${state.exitSide} not reached`;
-  const routeLabel = organic ? 'Organic Circle (QA only)' : maze?.mazeFormat === 'shaped' ? `${maze.shapeName} (${maze.shapeId})` : (maze?.difficulty ?? selectedDifficulty);
+  const routeLabel = organic ? (maze.selectionMode === 'qa-prototype' ? 'Organic Circle (QA only)' : `${maze.shapeName} (${maze.shapeId})`) : maze?.mazeFormat === 'shaped' ? `${maze.shapeName} (${maze.shapeId})` : (maze?.difficulty ?? selectedDifficulty);
   const speedUnits = organic ? 'world units/s' : 'cells/s';
   const logicalPosition = organic ? `world ${state.logicalCell.x.toFixed(3)},${state.logicalCell.y.toFixed(3)}` : `cell ${state.logicalCell.x},${state.logicalCell.y}`;
   output.textContent = `QA trace · build ${APP_BUILD_ID} · format ${maze?.mazeFormat ?? 'classic'} · category ${freePlayCategory} · ${routeLabel} · cap ${steeringController.settings.maxSpeedMazeUnitsPerSecond.toFixed(3)} ${speedUnits} · deflection ${(steeringController.snapshot.normalizedDeflection * 100).toFixed(0)}% · control system continuous-steering · active controller ${state.active ? 'continuous-steering' : 'idle'} · input surface steering-pad · client px ${point(lastClientPointer)} · raw pad px ${point(raw)} · pencil ${point(state.authoritativePosition)} · ${logicalPosition} · ${state.blocked ? `BLOCKED: ${state.reason ?? 'unspecified'} (${state.failureCategory ?? 'unknown'})` : 'clear'} · ${exitStatus} · invalid perimeter attempts ${state.invalidPerimeterAttempts} · health ${state.traceHealth} · reverse ${reversal} · gesture ${state.active ? 'active' : 'idle'} · events ${traceRecorder?.length ?? 0} · maze ${currentLayoutId ?? 'not started'}`;
@@ -294,6 +297,7 @@ function formatTime(milliseconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 function activeScreen(screen, { safeToUpdate = true } = {}) {
+  if (shapeGenerationCancel && screen !== $('#play') && screen !== $('#shape-selection')) cancelPublicCircleGeneration();
   document.body.dataset.screen = screen.id;
   for (const item of screens) item.hidden = item !== screen;
   if (safeToUpdate && ['home', 'free-play-categories', 'difficulty', 'shaped-maze-options', 'shape-selection', 'settings', 'help', 'about'].includes(screen.id)) window.dispatchEvent(new Event('maze-adventure:safe-to-update'));
@@ -302,6 +306,7 @@ function activeScreen(screen, { safeToUpdate = true } = {}) {
 }
 
 function openQaConfiguration() {
+  if (shapeGenerationCancel) cancelPublicCircleGeneration();
   if (!qaEnabled || !$('#qa-config').hidden || activeOverlay) return;
   const currentScreen = screens.find(screen => !screen.hidden);
   if (!currentScreen || currentScreen === $('#qa-config')) return;
@@ -492,6 +497,8 @@ function updateShapeAvailability() {
   const shapes = getPlayableShapes();
   const button = $('#choose-shaped');
   button.disabled = shapes.length === 0;
+  $('#surprise-shaped').disabled = shapes.length === 0;
+  $('#choose-a-shape').disabled = shapes.length === 0;
   $('#shaped-availability').textContent = shapes.length
     ? `${shapes.length} playable silhouettes · Ready to explore`
     : 'Coming Soon · No playable shapes yet';
@@ -561,6 +568,10 @@ function makeMaze(reuse = false, generatedMaze = null) {
   if (!reuse || !maze) {
     if (organicPrototypeActive) {
       maze = generatedMaze ?? createOrganicCircleMaze({ seed: organicSeed });
+    } else if (generatedMaze) {
+      const shape = getShape(selectedShapeId ?? generatedMaze.shapeId);
+      if (!shape || !shape.gameplayAdapter(generatedMaze)) throw new Error('The generated shape does not support the shared gameplay adapter.');
+      maze = generatedMaze;
     } else if (freePlayCategory === 'shaped' && selectedShapeId) {
       const shape = getShape(selectedShapeId);
       if (!shape || !selectedShapeMode) throw new Error('The selected shaped maze is no longer available.');
@@ -580,10 +591,11 @@ function makeMaze(reuse = false, generatedMaze = null) {
   // Keep the steering cap synchronized with the maze instance itself so
   // restart, new-maze, and difficulty selection cannot retain a stale value.
   if (maze.mazeFormat === 'organic') {
-    steeringController.setSpeedProfile('organic-circle-qa', maze.unitsPerSecond);
-    $('#play-category').textContent = 'QA PROTOTYPE';
-    $('#play-difficulty').textContent = 'ORGANIC CIRCLE';
-    $('#play-title').textContent = 'Organic Circle';
+    const qaPrototype = maze.selectionMode === 'qa-prototype';
+    steeringController.setSpeedProfile(qaPrototype ? 'organic-circle-qa' : 'shape:circle', maze.unitsPerSecond);
+    $('#play-category').textContent = qaPrototype ? 'QA PROTOTYPE' : 'SHAPED';
+    $('#play-difficulty').textContent = qaPrototype ? 'ORGANIC CIRCLE' : 'CIRCLE';
+    $('#play-title').textContent = qaPrototype ? 'Organic Circle' : 'Circle maze';
   } else if (maze.mazeFormat === 'shaped') {
     steeringController.setSpeedProfile(`shape:${maze.shapeId}`, getShapedMazeSpeedCap(countActiveCells(maze)));
     $('#play-category').textContent = 'SHAPED';
@@ -595,7 +607,7 @@ function makeMaze(reuse = false, generatedMaze = null) {
     $('#play-difficulty').textContent = FREE_PLAY_DIFFICULTIES[selectedDifficulty].label.toUpperCase();
     $('#play-title').textContent = 'A little winding way';
   }
-  $('#back-home').setAttribute('aria-label', maze.mazeFormat === 'organic' ? 'Back to QA configuration' : maze.mazeFormat === 'shaped' ? 'Back to shaped maze selection' : 'Back to difficulty selection');
+  $('#back-home').setAttribute('aria-label', maze.mazeFormat === 'organic' && maze.selectionMode === 'qa-prototype' ? 'Back to QA configuration' : maze.mazeFormat === 'shaped' || maze.mazeFormat === 'organic' ? 'Back to shaped maze selection' : 'Back to difficulty selection');
   currentLayoutId = mazeLayoutId(maze);
   traceSession = createTraceSession(maze);
   activePointerId = null; elapsed = 0; paused = false; displayTime();
@@ -603,6 +615,104 @@ function makeMaze(reuse = false, generatedMaze = null) {
   playHint.style.height = '';
   playHint.textContent = 'Start near the center mark for balanced steering. Move farther for speed; return or lift to stop.';
   renderMaze(); activeScreen($('#play')); syncQaControls(); updateTraceDiagnostics(); queueQaPersistence(); $('#play-title').focus({ preventScroll: true }); startTimer();
+}
+
+function cancelPublicCircleGeneration({ restoreCurrentGame = true } = {}) {
+  shapeGenerationToken++;
+  const cancel = shapeGenerationCancel;
+  shapeGenerationCancel = null;
+  cancel?.();
+  const resumeState = shapeGenerationResumeState;
+  shapeGenerationResumeState = null;
+  if (restoreCurrentGame && resumeState && !$('#play').hidden && !mazeCompleted) {
+    paused = resumeState.wasPaused;
+    if (!paused && resumeState.timerWasRunning) startTimer();
+  }
+  for (const button of document.querySelectorAll('#shape-option-list button')) button.disabled = false;
+  $('#surprise-shaped').disabled = getPlayableShapes().length === 0;
+  for (const selector of ['#shape-generation-status', '#shape-selection-status']) {
+    const output = $(selector);
+    if (output?.textContent.includes('Preparing a winding Circle maze')) output.textContent = '';
+  }
+  const newButton = $('#new-maze');
+  if (newButton.textContent === 'Preparing…') { newButton.textContent = 'New'; newButton.disabled = false; }
+}
+
+function requestOrganicCircleFromWorker(seed, selectionMode) {
+  return new Promise((resolve, reject) => {
+    if (typeof Worker !== 'function') { reject(new Error('Background maze generation is not available in this browser.')); return; }
+    const worker = new Worker(new URL('./organic-maze-worker.js', import.meta.url), { type: 'module' });
+    const requestId = `${seed}-${Date.now()}`;
+    let settled = false;
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      worker.terminate();
+      if (shapeGenerationCancel === cancel) shapeGenerationCancel = null;
+      callback(value);
+    };
+    const cancel = () => finish(reject, new DOMException('Generation cancelled.', 'AbortError'));
+    shapeGenerationCancel = cancel;
+    worker.addEventListener('message', event => {
+      if (event.data?.requestId !== requestId) return;
+      if (event.data.error) finish(reject, new Error(event.data.error));
+      else {
+        try { finish(resolve, hydrateOrganicCircleMaze(event.data.maze)); }
+        catch (error) { finish(reject, error); }
+      }
+    }, { once: true });
+    worker.addEventListener('error', event => finish(reject, new Error(event.message || 'Background maze generation failed.')), { once: true });
+    worker.postMessage({ requestId, seed, selectionMode });
+  });
+}
+
+async function generatePublicCircleMaze(selectionMode, seed = Math.floor(Math.random() * 0x1_0000_0000)) {
+  const token = ++shapeGenerationToken;
+  const fromGame = !$('#play').hidden;
+  const status = !$('#shape-selection').hidden ? $('#shape-selection-status') : $('#shape-generation-status');
+  const newButton = $('#new-maze');
+  const wasPaused = paused, timerWasRunning = Boolean(timerId);
+  if (fromGame) {
+    shapeGenerationResumeState = { wasPaused, timerWasRunning };
+    clearPointer();
+    paused = true; pauseTimer();
+    newButton.disabled = true; newButton.textContent = 'Preparing…';
+  } else {
+    for (const button of document.querySelectorAll('#shape-option-list button')) button.disabled = true;
+    $('#surprise-shaped').disabled = true;
+    if (status) status.textContent = 'Preparing a winding Circle maze…';
+  }
+  try {
+    const generated = await requestOrganicCircleFromWorker(seed, selectionMode);
+    if (token !== shapeGenerationToken) return false;
+    const circle = getShape('circle');
+    if (!circle?.gameplayAdapter(generated)) throw new Error('The Circle maze did not pass its gameplay adapter.');
+    organicPrototypeActive = false; organicReturnState = null;
+    freePlayCategory = 'shaped'; selectedShapeId = 'circle'; selectedShapeMode = selectionMode;
+    makeMaze(false, generated);
+    return true;
+  } catch (error) {
+    if (token !== shapeGenerationToken || error?.name === 'AbortError') return false;
+    const message = 'Circle maze preparation failed. Your current maze is unchanged; please try again.';
+    if (fromGame) {
+      paused = wasPaused;
+      if (timerWasRunning && !wasPaused && !mazeCompleted) startTimer();
+      updateTraceDiagnostics();
+      console.error('Organic Circle generation failed:', error);
+    } else if (status) status.textContent = message;
+    return false;
+  } finally {
+    if (token === shapeGenerationToken) {
+      shapeGenerationCancel = null;
+      shapeGenerationResumeState = null;
+      if (fromGame) { newButton.disabled = false; newButton.textContent = 'New'; }
+      else {
+        for (const button of document.querySelectorAll('#shape-option-list button')) button.disabled = false;
+        $('#surprise-shaped').disabled = false;
+        if (status && status.textContent === 'Preparing a winding Circle maze…') status.textContent = '';
+      }
+    }
+  }
 }
 
 function updateSteeringIndicator(point) {
@@ -790,27 +900,32 @@ function openOverlay(overlay, { pause = false, resumeOnClose = false } = {}) {
   (overlay.querySelector('button:not(:disabled)') ?? overlay).focus({ preventScroll: true });
 }
 function showHome() {
+  cancelPublicCircleGeneration({ restoreCurrentGame: false });
   closeOverlay({ restore: false }); paused = false;
   organicPrototypeActive = false;
   freePlayCategory = 'none'; selectedShapeId = null; selectedShapeMode = null;
   activeScreen($('#home')); $('#quick-play').focus({ preventScroll: true });
 }
 function showFreePlayCategories() {
+  cancelPublicCircleGeneration({ restoreCurrentGame: false });
   organicPrototypeActive = false;
   freePlayCategory = 'categories'; selectedShapeId = null; selectedShapeMode = null;
   activeScreen($('#free-play-categories')); $('#free-play-category-title').focus({ preventScroll: true });
 }
 function showDifficultySelection() {
+  cancelPublicCircleGeneration({ restoreCurrentGame: false });
   organicPrototypeActive = false;
   freePlayCategory = 'classic'; selectedShapeId = null; selectedShapeMode = null;
   activeScreen($('#difficulty')); $('#difficulty-title').focus({ preventScroll: true });
 }
 function showShapedOptions() {
+  cancelPublicCircleGeneration({ restoreCurrentGame: false });
   organicPrototypeActive = false;
   freePlayCategory = 'shaped'; selectedShapeId = null; selectedShapeMode = null;
   activeScreen($('#shaped-maze-options')); $('#shaped-maze-title').focus({ preventScroll: true });
 }
 function showShapeSelection() {
+  cancelPublicCircleGeneration({ restoreCurrentGame: false });
   freePlayCategory = 'shaped'; renderShapeSelection();
   activeScreen($('#shape-selection')); $('#shape-selection-title').focus({ preventScroll: true });
 }
@@ -818,7 +933,9 @@ function launchShapedMaze(shapeId, selectionMode) {
   const route = createShapeRoute(shapeId, undefined, selectionMode);
   if (!route) return false;
   organicPrototypeActive = false;
+  organicReturnState = null;
   freePlayCategory = route.category; selectedShapeId = route.shapeId; selectedShapeMode = route.selectionMode;
+  if (route.shapeId === 'circle') { void generatePublicCircleMaze(route.selectionMode); return true; }
   try { makeMaze(); return true; }
   catch (error) {
     const status = $('#shape-generation-status');
@@ -828,23 +945,28 @@ function launchShapedMaze(shapeId, selectionMode) {
   }
 }
 function newMazeForCurrentFormat() {
-  if (maze?.mazeFormat === 'organic') {
+  if (maze?.mazeFormat === 'organic' && maze.selectionMode === 'qa-prototype') {
     organicSeed = (organicSeed + 1) >>> 0;
     $('#qa-organic-seed').value = String(organicSeed);
     void generateOrganicQaMaze(organicSeed, { replaceCurrent: true });
     return;
-  } else if (maze?.mazeFormat === 'shaped' && maze.selectionMode === 'surprise') {
+  } else if ((maze?.mazeFormat === 'shaped' || maze?.mazeFormat === 'organic') && maze.selectionMode === 'surprise') {
     const next = chooseSurpriseShape();
     if (next) selectedShapeId = next.id;
+  }
+  if ((maze?.mazeFormat === 'shaped' || maze?.mazeFormat === 'organic') && selectedShapeId === 'circle') {
+    void generatePublicCircleMaze(selectedShapeMode ?? maze.selectionMode);
+    return;
   }
   makeMaze();
 }
 function backFromGameplay() {
+  cancelPublicCircleGeneration({ restoreCurrentGame: false });
   clearPointer();
-  if (maze?.mazeFormat === 'organic') {
+  if (maze?.mazeFormat === 'organic' && maze.selectionMode === 'qa-prototype') {
     organicGenerationToken++;
     paused = true; pauseTimer(); activeScreen($('#qa-config')); updateTraceDiagnostics();
-  } else if (maze?.mazeFormat === 'shaped') {
+  } else if (maze?.mazeFormat === 'shaped' || maze?.mazeFormat === 'organic') {
     if (maze.selectionMode === 'chosen') showShapeSelection();
     else showShapedOptions();
   } else showDifficultySelection();

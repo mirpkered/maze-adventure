@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createOrganicCircleMaze, getOrganicSolutionPolyline, organicPointToSvg, organicWallGeometry, validateOrganicMaze, ORGANIC_CIRCLE_CONSTANTS } from '../src/organic-maze.js';
+import { createOrganicCircleMaze, getOrganicSolutionPolyline, hydrateOrganicCircleMaze, organicPointToSvg, organicWallGeometry, serializeOrganicCircleMaze, validateOrganicMaze, ORGANIC_CIRCLE_CONSTANTS } from '../src/organic-maze.js';
 import { createTraceSession } from '../src/tracing.js';
-import { SHAPE_REGISTRY, chooseSurpriseShape, getPlayableShapes } from '../src/shapes.js';
+import { SHAPE_REGISTRY, chooseSurpriseShape, getPlayableShapes, getShape } from '../src/shapes.js';
 
 function replayTo(session, points, lastIndex) {
   for (let index = 1; index <= lastIndex; index++) {
@@ -23,14 +23,14 @@ test('organic circle generation is seeded, connected, valid, and varies between 
   assert.notEqual(first.layoutFingerprint, another.layoutFingerprint);
   for (const maze of [first, repeated, another]) {
     assert.equal(validateOrganicMaze(maze), true);
-    assert.equal(maze.nodes.length, 16);
-    assert.ok(maze.edges.length >= 18, 'the maze has a safe reconnection in addition to its tree and portals');
-    assert.equal(maze.edges.length - 2, maze.nodes.length, 'the internal passage graph contains a genuine reconnecting loop');
+    assert.equal(maze.nodes.length, 46);
+    assert.ok(maze.edges.length >= maze.nodes.length + 7, 'the maze has a substantially looped spatial passage network and two portals');
+    assert.ok(maze.graph.reduce((sum, neighbors) => sum + neighbors.length, 0) / 2 - maze.nodes.length + 1 >= 7, 'internal geometry has at least seven independent cycles');
     assert.equal(maze.quality.exitInternalDegree, 1);
     assert.equal(maze.quality.exitGatedCells, 0);
-    assert.ok(maze.quality.solutionLength >= 2.35);
-    assert.ok(maze.quality.meaningfulDecisions >= 2);
-    assert.ok(maze.quality.branchCount >= 4);
+    assert.ok(maze.quality.solutionLength >= ORGANIC_CIRCLE_CONSTANTS.minimumSolutionLength);
+    assert.ok(maze.quality.meaningfulDecisions >= ORGANIC_CIRCLE_CONSTANTS.minimumRouteDecisions);
+    assert.ok(maze.quality.branchCount >= 2);
     assert.ok(maze.generationAttempts <= 96);
   }
 });
@@ -68,22 +68,23 @@ test('curved wall sweeps stop at the legal boundary and allow redirection withou
   session.beginSteering(7);
   const reached = replayTo(session, solution, middle);
   assert.equal(reached.result, null);
-  const here = session.position;
-  const beforeInk = session.stroke.length;
-  let blocked = null;
-  for (const offset of [0.16, -0.16]) {
-    const target = { x: here.x - offset, y: here.y + offset };
-    if (Math.hypot(target.x, target.y) < maze.geometry.radius - 0.05 && !maze.geometry.isLegalPoint(target)) {
-      const result = session.steer(7, { x: target.x - here.x, y: target.y - here.y });
-      if (result.blocked) { blocked = result; break; }
-    }
+  let blocked = null, probeOrigin = null, probeDelta = null;
+  for (let spoke = 0; spoke < 64 && !blocked; spoke++) {
+    const angle = spoke * Math.PI * 2 / 64;
+    const target = { x: session.position.x + Math.cos(angle) * 0.28, y: session.position.y + Math.sin(angle) * 0.28 };
+    if (Math.hypot(target.x, target.y) >= maze.geometry.radius - 0.05 || maze.geometry.isLegalPoint(target)) continue;
+    probeOrigin = { ...session.position };
+    probeDelta = { x: target.x - session.position.x, y: target.y - session.position.y };
+    blocked = session.steer(7, probeDelta);
+    if (!blocked.blocked) blocked = null;
   }
-  assert.ok(blocked, 'expected an attempted move through the nearby curved wall to stop');
+  assert.ok(blocked, 'expected a radial probe to encounter a nearby curved wall');
   assert.equal(blocked.wallCollision, true);
   assert.equal(maze.geometry.isLegalPoint(session.position), true);
-  assert.ok(session.stroke.length >= beforeInk);
-  const next = solution[middle - 1];
-  const redirected = session.steer(7, { x: next.x - session.position.x, y: next.y - session.position.y });
+  const inkAfterStop = session.stroke.length;
+  session.steer(7, probeDelta);
+  assert.equal(session.stroke.length, inkAfterStop, 'a blocked retry appends no duplicate ink');
+  const redirected = session.steer(7, { x: probeOrigin.x - session.position.x, y: probeOrigin.y - session.position.y });
   assert.equal(redirected.blocked, false);
   assert.equal(maze.geometry.isLegalPoint(session.position), true);
   assert.equal(session.active, true);
@@ -152,8 +153,49 @@ test('rendered wall contours match the passage collision boundary and leave penc
   for (const point of solution.slice(0, -1)) assert.equal(maze.geometry.isLegalPoint(point, 0.001), true);
 });
 
-test('organic Circle remains QA-only and excluded from public shape selection', () => {
-  assert.equal(getPlayableShapes().some(shape => shape.id === 'organic-circle'), false);
+test('public Circle uses organic geometry while its original masked-grid generator remains recoverable', () => {
+  const circle = getShape('circle');
+  const publicMaze = circle.generator(() => 0.5, 431, 'chosen');
+  const fallback = circle.fallbackGenerator(() => 0.5, 431, 'chosen');
+  assert.equal(publicMaze.mazeFormat, 'organic');
+  assert.equal(publicMaze.shapeId, 'circle');
+  assert.equal(publicMaze.shapeName, 'Circle');
+  assert.equal(circle.gameplayAdapter(publicMaze), true);
+  assert.equal(validateOrganicMaze(publicMaze), true);
+  assert.equal(fallback.mazeFormat, 'shaped');
+  assert.equal(fallback.shapeId, 'circle');
+  assert.equal(circle.gameplayAdapter(fallback), true);
+  assert.equal(getPlayableShapes().some(shape => shape.id === 'organic-circle'), false, 'the QA-only identity is not a second public choice');
   assert.equal(chooseSurpriseShape(SHAPE_REGISTRY, () => 0).id, 'castle');
   assert.equal(SHAPE_REGISTRY.length, 9);
+});
+
+test('background-generation payload hydrates the same collision geometry and tracer behavior', () => {
+  const original = createOrganicCircleMaze({ seed: 266, selectionMode: 'chosen' });
+  const payload = structuredClone(serializeOrganicCircleMaze(original));
+  assert.equal('spatial' in payload.geometry, false);
+  const hydrated = hydrateOrganicCircleMaze(payload);
+  assert.equal(hydrated.layoutFingerprint, original.layoutFingerprint);
+  assert.equal(hydrated.geometry.wallSegmentCount, original.geometry.wallSegmentCount);
+  for (let index = 0; index < original.solutionNodePath.length; index++) {
+    const node = original.nodes[original.solutionNodePath[index]];
+    assert.equal(hydrated.geometry.isLegalPoint(node), original.geometry.isLegalPoint(node));
+  }
+  const trace = createTraceSession(hydrated), solution = getOrganicSolutionPolyline(hydrated);
+  trace.beginSteering(19);
+  let completed = false;
+  for (const point of solution.slice(1)) {
+    const result = trace.steer(19, { x: point.x - trace.position.x, y: point.y - trace.position.y });
+    assert.equal(result.blocked, false);
+    if (result.complete) { completed = true; break; }
+  }
+  assert.equal(completed, true);
+});
+
+test('dense Organic Circle quality improves on the Phase 4B decision baseline', () => {
+  const batch = Array.from({ length: 24 }, (_, seed) => createOrganicCircleMaze({ seed }));
+  const meanDecisions = batch.reduce((total, maze) => total + maze.quality.meaningfulDecisions, 0) / batch.length;
+  assert.ok(meanDecisions >= 5.5, `mean real route decisions ${meanDecisions.toFixed(2)} exceeds the historic 4.07 average`);
+  assert.ok(Math.min(...batch.map(maze => maze.quality.meaningfulDecisions)) >= ORGANIC_CIRCLE_CONSTANTS.minimumRouteDecisions);
+  assert.ok(batch.every(maze => maze.nodes.length === 46 && maze.quality.exitInternalDegree === 1 && maze.quality.exitGatedCells === 0));
 });

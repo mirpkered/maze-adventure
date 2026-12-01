@@ -147,10 +147,11 @@ const report = {
 };
 
 for (const shape of SHAPE_REGISTRY) {
+  const auditGenerator = shape.fallbackGenerator ?? shape.generator;
   const sampleRows = [];
   const startedAt = performance.now();
   for (let seed = 0; seed < SAMPLE_COUNT; seed++) {
-    try { sampleRows.push(seedRow(shape, seed)); }
+    try { sampleRows.push(seedRow({ ...shape, generator: auditGenerator }, seed)); }
     catch (error) { sampleRows.push({ seed, failure: error instanceof Error ? error.message : String(error) }); }
   }
   const wallClockMs = performance.now() - startedAt;
