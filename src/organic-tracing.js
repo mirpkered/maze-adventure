@@ -22,26 +22,31 @@ function exitCrossing(from, to, maze) {
   return Math.abs(along) <= 0.026 && across <= maze.geometry.halfWidth * 0.82;
 }
 
-function clampLastLegal(from, blocked, maze) {
+function clampLastLegal(from, blocked, isLegalPoint) {
   let low = 0, high = 1;
   for (let iteration = 0; iteration < 20; iteration++) {
     const middle = (low + high) / 2;
     const point = { x: from.x + (blocked.x - from.x) * middle, y: from.y + (blocked.y - from.y) * middle };
-    if (maze.geometry.isLegalPoint(point)) low = middle;
+    if (isLegalPoint(point)) low = middle;
     else high = middle;
   }
   return { x: from.x + (blocked.x - from.x) * low, y: from.y + (blocked.y - from.y) * low };
 }
 
 /** Geometry-backed continuous trace session. No cell coordinates are fabricated. */
-export function createOrganicTraceSession(maze) {
+export function createOrganicTraceSession(maze, { collectMetrics = false } = {}) {
   let position = copy(maze.start), stroke = [copy(maze.start)], route = [copy(maze.start)];
-  let pointerId = null, completionCommitted = false, lastBlocked = false, lastReason = null, invalidPerimeterAttempts = 0;
+  let pointerId = null, completionCommitted = false, lastBlocked = false, lastReason = null, invalidPerimeterAttempts = 0, lastMovementMetrics = null;
   const pushInk = point => {
     if (distance(point, stroke.at(-1)) > MIN_INK_POINT) stroke.push(copy(point));
   };
   const end = id => { if (pointerId !== id) return false; pointerId = null; return true; };
   const move = to => {
+    const startedAt = collectMetrics ? globalThis.performance?.now?.() ?? Date.now() : 0;
+    let geometryQueries = 0;
+    const isLegalPoint = collectMetrics
+      ? (point, tolerance = 0) => { geometryQueries++; return maze.geometry.isLegalPoint(point, tolerance); }
+      : maze.geometry.isLegalPoint;
     const from = copy(position), delta = { x: to.x - from.x, y: to.y - from.y }, length = magnitude(delta);
     const step = Math.min(ORGANIC_CIRCLE_CONSTANTS.renderStep * 0.72, maze.geometry.corridorWidth / 12);
     const count = Math.max(1, Math.ceil(length / step));
@@ -51,7 +56,7 @@ export function createOrganicTraceSession(maze) {
       const previous = position;
       if (exitCrossing(previous, candidate, maze)) {
         finishPosition = copy(maze.exit.outside);
-        if (!maze.geometry.isLegalPoint(finishPosition, 0.001)) {
+        if (!isLegalPoint(finishPosition, 0.001)) {
           blocked = true; reason = 'exit-extension-invalid'; break;
         }
         const extensionDelta = { x: finishPosition.x - candidate.x, y: finishPosition.y - candidate.y };
@@ -60,16 +65,16 @@ export function createOrganicTraceSession(maze) {
         for (let extensionIndex = 0; extensionIndex <= extensionSteps; extensionIndex++) {
           const fraction = extensionIndex / extensionSteps;
           const point = { x: candidate.x + extensionDelta.x * fraction, y: candidate.y + extensionDelta.y * fraction };
-          if (!maze.geometry.isLegalPoint(point, 0.001)) { extensionValid = false; break; }
+          if (!isLegalPoint(point, 0.001)) { extensionValid = false; break; }
           position = point; pushInk(position); route.push(copy(position));
         }
         if (!extensionValid) { blocked = true; reason = 'exit-extension-invalid'; break; }
         moved = true; complete = true; completionCommitted = true;
         break;
       }
-      if (!maze.geometry.isLegalPoint(candidate)) {
+      if (!isLegalPoint(candidate)) {
         const radial = magnitude(candidate);
-        position = clampLastLegal(previous, candidate, maze);
+        position = clampLastLegal(previous, candidate, isLegalPoint);
         pushInk(position); moved ||= distance(position, previous) > 1e-7;
         blocked = true; reason = radial > maze.geometry.radius ? 'unauthorized-outer-boundary' : 'curved-wall-collision';
         if (radial > maze.geometry.radius) invalidPerimeterAttempts++;
@@ -80,12 +85,17 @@ export function createOrganicTraceSession(maze) {
       pushInk(position); moved ||= distance(position, previous) > 1e-7;
     }
     lastBlocked = blocked; lastReason = reason;
+    if (collectMetrics) {
+      const geometryQueryMs = (globalThis.performance?.now?.() ?? Date.now()) - startedAt;
+      lastMovementMetrics = { substeps: count, geometryQueries, geometryQueryMs,
+        requestedDistance: length, acceptedDistance: distance(position, from), blocked: Number(blocked) };
+    } else lastMovementMetrics = null;
     return {
       path: route, stroke, strokeBreaks: [], strokeCells: [], position: copy(position), moved, blocked,
       wallCollision: blocked && reason === 'curved-wall-collision', reason, complete,
       exitBoundaryReached: complete, completionReason: complete ? 'designated-organic-exit-crossing' : null,
       finishPosition, enteredExitCell: false, interpolatedSamples: Math.max(0, count - 1), attemptedTransitions: [],
-      invalidPerimeterAttempts,
+      invalidPerimeterAttempts, movementMetrics: { ...lastMovementMetrics },
     };
   };
   const diagnostics = () => ({
@@ -97,12 +107,14 @@ export function createOrganicTraceSession(maze) {
     exitBoundaryReached: completionCommitted, completionCommitted,
     exitCell: null, exitSide: 'circular', finishPosition: completionCommitted ? copy(position) : null,
     completionReason: completionCommitted ? 'designated-organic-exit-crossing' : null,
-    invalidPerimeterAttempts, clearance: maze.geometry.clearanceAt?.(position) ?? null, strokeCells: [], strokeBreaks: [],
+    invalidPerimeterAttempts, clearance: maze.geometry.clearanceAt?.(position) ?? null,
+    movementMetrics: lastMovementMetrics ? { ...lastMovementMetrics } : null, strokeCells: [], strokeBreaks: [],
   });
   return {
     get path() { return route; }, get stroke() { return stroke; }, get strokeBreaks() { return []; },
     get position() { return position; }, get endpoint() { return position; }, get active() { return pointerId !== null; },
     get diagnostics() { return diagnostics(); },
+    setMetricsEnabled(enabled) { collectMetrics = Boolean(enabled); if (!collectMetrics) lastMovementMetrics = null; },
     beginSteering(id) { if (pointerId !== null || completionCommitted) return false; pointerId = id; lastBlocked = false; lastReason = null; return true; },
     steer(id, delta) {
       if (completionCommitted) return { path: route, stroke, position: copy(position), moved: false, blocked: false, complete: false, reason: 'attempt-already-completed' };

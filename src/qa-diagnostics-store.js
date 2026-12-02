@@ -62,28 +62,35 @@ export function createQuickSummary(report, { observed = 0, accepted = 0, rejecte
       : dimensions?.width === 15 && dimensions?.height === 15 ? 'hard'
         : dimensions?.width === 20 && dimensions?.height === 20 ? 'expert' : 'custom');
   const start = report.maze?.start, finish = report.maze?.finish;
-  const endpointSummary = start && finish
-    ? `start ${start.cell?.x ?? '?'},${start.cell?.y ?? '?'} ${start.edge ?? '?'} → finish ${finish.cell?.x ?? '?'},${finish.cell?.y ?? '?'} ${finish.edge ?? '?'} | solution ${report.maze?.shortestSolutionLength ?? '?'} steps`
-    : null;
+  const endpointSummary = report.maze?.mazeFormat === 'organic' && start && finish
+    ? `Circle start ${report.maze?.definition?.entrance?.angle?.toFixed?.(2) ?? '?'}rad → exit ${report.maze?.definition?.exit?.angle?.toFixed?.(2) ?? '?'}rad | solution ${report.maze?.shortestSolutionLength?.toFixed?.(2) ?? '?'} world units`
+    : start && finish
+      ? `start ${start.cell?.x ?? '?'},${start.cell?.y ?? '?'} ${start.edge ?? '?'} → finish ${finish.cell?.x ?? '?'},${finish.cell?.y ?? '?'} ${finish.edge ?? '?'} | solution ${report.maze?.shortestSolutionLength ?? '?'} steps`
+      : null;
   const traceState = report.current?.state;
   const exitProgress = finish && typeof traceState?.completionCommitted === 'boolean'
     ? `exit ${finish.edge ?? '?'} · ${traceState.completionCommitted ? 'crossed and complete'
       : traceState.currentlyInExitCell ? 'inside exit cell; still tracing'
         : traceState.exitCellEntered ? 'exit cell visited; not complete' : 'not reached'} · invalid perimeter attempts ${traceState.invalidPerimeterAttempts ?? 0}`
     : null;
-  const generation = report.maze ? `exit degree ${report.maze.exitInternalDegree ?? '?'} · gated cells ${report.maze.exitGatedCells ?? '?'} · attempts ${report.maze.generationAttempts ?? '?'} · generation ${report.maze.generationDurationMs ?? '?'}ms${report.maze.generationQuality ? ` · route junctions ${report.maze.generationQuality.solutionRouteJunctions} · optional branches ${report.maze.generationQuality.optionalBranchCount} · largest branch ${report.maze.generationQuality.largestOptionalBranch}` : ''}` : null;
+  const quality = report.maze?.generationQuality;
+  const generation = report.maze ? `exit degree ${report.maze.exitInternalDegree ?? '?'} · gated cells ${report.maze.exitGatedCells ?? '?'} · attempts ${report.maze.generationAttempts ?? '?'} · generation ${report.maze.generationDurationMs ?? '?'}ms${quality ? ` · route junctions ${quality.solutionRouteJunctions ?? quality.routeJunctions ?? '?'}${Number.isFinite(quality.meaningfulDecisions) ? ` · decisions ${quality.meaningfulDecisions}` : ''} · optional branches ${quality.optionalBranchCount ?? quality.branchCount ?? '?'} · largest branch ${quality.largestOptionalBranch ?? '?'}` : ''}` : null;
   const historicalMode = report.selectedInputMode ?? report.inputMode;
   const activeController = report.activeController ?? current?.gestureInputMode ?? (report.controlSystem === 'continuous-steering' ? 'continuous-steering' : 'idle');
   const steeringSummary = report.controlSystem
     ? `control system ${report.controlSystem} | active controller ${activeController}`
     : `${historicalMode === 'continuous-steering' ? 'selected Continuous Steering' : historicalMode === 'direct-touch' ? 'selected Direct Touch' : `selected ${historicalMode ?? 'unknown (legacy report)'}`} | gesture controller ${activeController}`;
   const inputSurfaceSummary = report.inputPanel ? `input surface ${report.inputPanel}` : null;
+  const speedUnits = report.maze?.mazeFormat === 'organic' ? 'world units/s' : 'cells/s';
   const steeringMetrics = (report.controlSystem === 'continuous-steering' || historicalMode === 'continuous-steering') && report.steering
-    ? `steering ${report.steering.difficulty ?? difficulty} · deflection ${((report.steering.normalizedDeflection ?? 0) * 100).toFixed(0)}% · dead-zone ${report.steering.settings?.deadZonePixels ?? '?'}px · curve x^${report.steering.settings?.speedResponseExponent ?? '?'} · max ${report.steering.maxSpeedMazeUnitsPerSecond ?? report.steering.settings?.maxSpeedMazeUnitsPerSecond ?? '?'} cells/s | last gesture frames ${report.steering.activeFrames ?? 0}/${report.steering.frames ?? 0}, capped ${report.steering.clampedFrames ?? 0}` : null;
+    ? `steering ${report.maze?.shapeName ?? report.steering.difficulty ?? difficulty} · deflection ${((report.steering.normalizedDeflection ?? 0) * 100).toFixed(0)}% · dead-zone ${report.steering.settings?.deadZonePixels ?? '?'}px · curve x^${report.steering.settings?.speedResponseExponent ?? '?'} · max ${report.steering.maxSpeedMazeUnitsPerSecond ?? report.steering.settings?.maxSpeedMazeUnitsPerSecond ?? '?'} ${speedUnits} | last gesture frames ${report.steering.activeFrames ?? 0}/${report.steering.frames ?? 0}, capped ${report.steering.clampedFrames ?? 0}` : null;
   const latestSteering = [...(report.events ?? [])].reverse().find(event => event.steeringMetrics);
   const steeringMovement = latestSteering?.steeringMetrics;
   const movementSummary = steeringMovement
     ? `last steering request ${latestSteering.requestedMovement?.x?.toFixed?.(3) ?? '?'} ${latestSteering.requestedMovement?.y?.toFixed?.(3) ?? '?'} · accepted ${latestSteering.acceptedMovement?.x?.toFixed?.(3) ?? '?'} ${latestSteering.acceptedMovement?.y?.toFixed?.(3) ?? '?'} · ${latestSteering.movementClassification ?? latestSteering.rejectedReason ?? 'unknown'}` : null;
+  const motion = report.circleMovement;
+  const motionSummary = motion?.retainedSamples
+    ? `Circle motion ${motion.retainedSamples}/${motion.capacity} samples · frame ${motion.frameProcessingMs.median.toFixed(2)}/${motion.frameProcessingMs.p95.toFixed(2)}ms median/P95 · RAF ${motion.frameIntervalMs.median.toFixed(2)}/${motion.frameIntervalMs.p95.toFixed(2)}ms · collision ${motion.collisionQueryMs.median.toFixed(3)}/${motion.collisionQueryMs.p95.toFixed(3)}ms · ink ${motion.inkRenderMs.median.toFixed(3)}/${motion.inkRenderMs.p95.toFixed(3)}ms · blocked frames ${motion.collisionFrames}` : null;
   const layout = report.layout;
   const reach = layout?.steeringTouchArea;
   const centerReachComplete = reach && ['up', 'down', 'left', 'right', 'diagonal'].every(direction => reach.center.thresholdReachable[direction]);
@@ -99,6 +106,7 @@ export function createQuickSummary(report, { observed = 0, accepted = 0, rejecte
     ...(inputSurfaceSummary ? [inputSurfaceSummary] : []),
     ...(steeringMetrics ? [steeringMetrics] : []),
     ...(movementSummary ? [movementSummary] : []),
+    ...(motionSummary ? [motionSummary] : []),
     ...(layoutSummary ? [layoutSummary] : []),
     `pencil ${current?.authoritativePosition?.x?.toFixed?.(3) ?? '?'} ${current?.authoritativePosition?.y?.toFixed?.(3) ?? '?'} | cell ${current?.logicalCell?.x ?? '?'},${current?.logicalCell?.y ?? '?'} | gesture ${current?.active ? current.recovering ? 'recovering' : 'active' : 'idle'}`,
     `last rejection ${latestReject?.rejectedReason ?? 'none'} | ${status}`,

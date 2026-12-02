@@ -83,12 +83,12 @@ export function createTraceRecorder({ limit = DEFAULT_EVENT_LIMIT, now = () => p
       previous = entry;
     },
     reset() { events = []; checkpoints = []; dropped = 0; droppedCheckpoints = 0; observed = 0; acceptedCount = 0; canceledCount = 0; for (const key of Object.keys(rejectedCounts)) delete rejectedCounts[key]; previous = null; startedAt = now(); },
-    report({ layoutId, dimensions, difficulty = null, mazeFormat = 'classic', freePlayRoute = null, shapeId = null, shapeName = null, activeCellCount = null, generationSeed = null, mask = null, start = null, finish = null, shortestSolutionLength = null, exitInternalDegree = null, exitGatedCells = null, generationAttempts = null, generationDurationMs = null, generationQuality = null, mazeDefinition, route, ink, state, inkCellAssociation, buildId = null, layout = null }) {
+    report({ layoutId, dimensions, difficulty = null, mazeFormat = 'classic', freePlayRoute = null, shapeId = null, shapeName = null, activeCellCount = null, generationSeed = null, mask = null, start = null, finish = null, shortestSolutionLength = null, exitInternalDegree = null, exitGatedCells = null, generationAttempts = null, generationDurationMs = null, generationQuality = null, mazeDefinition, route, ink, state, inkCellAssociation, buildId = null, layout = null, circleMovement = null, controlSystem = null, activeController = null, inputPanel = null, steering = null }) {
       return {
         format: 'maze-adventure-trace-qa-v1',
         buildId,
         privacy: 'Pointer coordinates are maze-local; no name, account, URL, or pointer identifier is recorded.',
-        layout,
+        layout, circleMovement, controlSystem, activeController, inputPanel, steering,
         maze: { layoutId, mazeFormat, freePlayRoute, difficulty, shapeId, shapeName, dimensions, activeCellCount, generationSeed, mask, start, finish, shortestSolutionLength, exitInternalDegree, exitGatedCells, generationAttempts, generationDurationMs, generationQuality, definition: mazeDefinition },
       current: { route, ink, inkCellAssociation, state },
         events: [...events],

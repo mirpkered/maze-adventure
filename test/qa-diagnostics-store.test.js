@@ -107,6 +107,33 @@ test('trace report serialization retains Expert generator and endpoint measureme
   assert.deepEqual(report.layout, layout);
 });
 
+test('Circle motion timings and authoritative controller survive QA report serialization', () => {
+  const circleMovement = {
+    bounded: true, capacity: 300, retainedSamples: 24, collisionFrames: 2, geometryQueries: 60,
+    frameProcessingMs: { median: 0.7, p95: 1.5, p99: 1.9, max: 2.1 },
+    frameIntervalMs: { median: 16.7, p95: 17.1, p99: 17.8, max: 22 },
+    collisionQueryMs: { median: 0.08, p95: 0.2, p99: 0.3, max: 0.4 },
+    inkRenderMs: { median: 0.1, p95: 0.3, p99: 0.4, max: 0.5 },
+    requestedSpeed: { median: 0.3, p95: 0.4, p99: 0.42, max: 0.42 },
+    acceptedSpeed: { median: 0.28, p95: 0.39, p99: 0.42, max: 0.42 },
+  };
+  const recorder = createTraceRecorder();
+  const report = recorder.report({
+    layoutId: 'organic-circle-1-test', mazeFormat: 'organic', shapeId: 'circle', shapeName: 'Circle',
+    generationQuality: { solutionLength: 4.5, meaningfulDecisions: 10 }, generationSeed: 1,
+    route: [], ink: [], state: null, circleMovement, controlSystem: 'continuous-steering',
+    activeController: 'continuous-steering', inputPanel: 'steering-pad', steering: { activeFrames: 24, frames: 25, settings: { deadZonePixels: 10 } },
+  });
+  assert.deepEqual(report.circleMovement, circleMovement);
+  assert.equal(report.controlSystem, 'continuous-steering');
+  assert.equal(report.activeController, 'continuous-steering');
+  const summary = createQuickSummary(report, { observed: 24, accepted: 22, durationMs: 12000 });
+  assert.match(summary, /Circle motion 24\/300 samples/);
+  assert.match(summary, /frame 0\.70\/1\.50ms median\/P95/);
+  assert.match(summary, /collision 0\.080\/0\.200ms/);
+  assert.match(summary, /world units\/s/);
+});
+
 test('recent incident report provides a bounded event window and recovery evidence', () => {
   const events = Array.from({ length: 40 }, (_, t) => ({ t, eventType: 'pointermove', accepted: true, movementAccepted: true, maze: { x: t, y: 0 }, pencilPosition: { x: t, y: 0 }, cell: { x: t, y: 0 } }));
   events[25] = { ...events[25], accepted: false, rejectedReason: 'closed-wall-collision', controlSystem: 'continuous-steering', activeController: 'continuous-steering', movementClassification: 'closed-wall-collision', requestedMovement: { x: 0.02, y: 0 }, acceptedMovement: { x: 0, y: 0 }, attemptedTransitions: [{ from: { x: 2, y: 2 }, to: { x: 3, y: 2 }, open: false }] };

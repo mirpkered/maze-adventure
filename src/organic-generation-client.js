@@ -1,4 +1,5 @@
 import { hydrateOrganicCircleMaze } from './organic-maze.js';
+import { hydratePolarCircleMaze } from './polar-maze.js';
 
 /** One cancellable request owns one worker; late messages can never settle it twice. */
 export function requestOrganicCircleGeneration(seed, selectionMode, { WorkerClass = globalThis.Worker } = {}) {
@@ -16,7 +17,11 @@ export function requestOrganicCircleGeneration(seed, selectionMode, { WorkerClas
       if (event.data?.requestId !== requestId || settled) return;
       if (event.data.error) finish(reject, new Error(event.data.error));
       else {
-        try { finish(resolve, hydrateOrganicCircleMaze(event.data.maze)); }
+        try {
+          const hydrate = event.data.maze?.geometry?.model === 'polar-annular-sectors-v1'
+            ? hydratePolarCircleMaze : hydrateOrganicCircleMaze;
+          finish(resolve, hydrate(event.data.maze));
+        }
         catch (error) { finish(reject, error); }
       }
     });

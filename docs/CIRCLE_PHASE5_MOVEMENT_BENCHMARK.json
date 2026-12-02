@@ -1,0 +1,87 @@
+{
+  "benchmark": "Organic Circle permanent ink serialization",
+  "generatedAt": "2026-12-02T17:55:44.965Z",
+  "framesPerLength": 120,
+  "results": [
+    {
+      "pointCount": 256,
+      "frames": 120,
+      "fullPathRebuild": {
+        "medianMs": 0.15730000000000643,
+        "p95Ms": 0.45829999999999416,
+        "maxMs": 2.759299999999996
+      },
+      "boundedIncrementalAppend": {
+        "medianMs": 0.003700000000002035,
+        "p95Ms": 0.011699999999990496,
+        "maxMs": 0.041600000000002524
+      },
+      "p95Speedup": 39.17,
+      "method": "Node workstation path-string benchmark; excludes SVG DOM setAttribute, style, rasterization, and browser frame scheduling."
+    },
+    {
+      "pointCount": 1000,
+      "frames": 120,
+      "fullPathRebuild": {
+        "medianMs": 0.4562999999999988,
+        "p95Ms": 0.8282999999999987,
+        "maxMs": 1.877600000000001
+      },
+      "boundedIncrementalAppend": {
+        "medianMs": 0.0031000000000034333,
+        "p95Ms": 0.007900000000006457,
+        "maxMs": 0.1285999999999916
+      },
+      "p95Speedup": 104.85,
+      "method": "Node workstation path-string benchmark; excludes SVG DOM setAttribute, style, rasterization, and browser frame scheduling."
+    },
+    {
+      "pointCount": 5000,
+      "frames": 120,
+      "fullPathRebuild": {
+        "medianMs": 2.2321999999999775,
+        "p95Ms": 3.881699999999995,
+        "maxMs": 7.629400000000004
+      },
+      "boundedIncrementalAppend": {
+        "medianMs": 0.01120000000000232,
+        "p95Ms": 0.017899999999997362,
+        "maxMs": 0.02410000000000423
+      },
+      "p95Speedup": 216.85,
+      "method": "Node workstation path-string benchmark; excludes SVG DOM setAttribute, style, rasterization, and browser frame scheduling."
+    },
+    {
+      "pointCount": 10000,
+      "frames": 120,
+      "fullPathRebuild": {
+        "medianMs": 2.8641000000000076,
+        "p95Ms": 4.719900000000052,
+        "maxMs": 6.497299999999996
+      },
+      "boundedIncrementalAppend": {
+        "medianMs": 0.006999999999948159,
+        "p95Ms": 0.01670000000001437,
+        "maxMs": 0.047000000000025466
+      },
+      "p95Speedup": 282.63,
+      "method": "Node workstation path-string benchmark; excludes SVG DOM setAttribute, style, rasterization, and browser frame scheduling."
+    },
+    {
+      "pointCount": 30000,
+      "frames": 120,
+      "fullPathRebuild": {
+        "medianMs": 9.143299999999954,
+        "p95Ms": 13.577800000000025,
+        "maxMs": 15.554700000000139
+      },
+      "boundedIncrementalAppend": {
+        "medianMs": 0.0079000000000633,
+        "p95Ms": 0.013599999999769352,
+        "maxMs": 0.060799999999744614
+      },
+      "p95Speedup": 998.37,
+      "method": "Node workstation path-string benchmark; excludes SVG DOM setAttribute, style, rasterization, and browser frame scheduling."
+    }
+  ]
+}

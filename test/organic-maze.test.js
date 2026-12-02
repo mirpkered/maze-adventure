@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createOrganicCircleMaze, getOrganicSolutionPolyline, hydrateOrganicCircleMaze, organicPointToSvg, organicWallGeometry, serializeOrganicCircleMaze, validateOrganicMaze, ORGANIC_CIRCLE_CONSTANTS } from '../src/organic-maze.js';
 import { createTraceSession } from '../src/tracing.js';
 import { SHAPE_REGISTRY, chooseSurpriseShape, getPlayableShapes, getShape } from '../src/shapes.js';
+import { validatePolarCircleMaze } from '../src/polar-maze.js';
 
 function replayTo(session, points, lastIndex) {
   for (let index = 1; index <= lastIndex; index++) {
@@ -156,7 +157,7 @@ test('rendered wall contours match the passage collision boundary and leave penc
   for (const point of solution.slice(0, -1)) assert.equal(maze.geometry.isLegalPoint(point, 0.001), true);
 });
 
-test('public Circle uses organic geometry while its original masked-grid generator remains recoverable', () => {
+test('public Circle uses polar geometry while both earlier Circle generators remain recoverable', () => {
   const circle = getShape('circle');
   const publicMaze = circle.generator(() => 0.5, 431, 'chosen');
   const fallback = circle.fallbackGenerator(() => 0.5, 431, 'chosen');
@@ -164,10 +165,13 @@ test('public Circle uses organic geometry while its original masked-grid generat
   assert.equal(publicMaze.shapeId, 'circle');
   assert.equal(publicMaze.shapeName, 'Circle');
   assert.equal(circle.gameplayAdapter(publicMaze), true);
-  assert.equal(validateOrganicMaze(publicMaze), true);
+  assert.equal(publicMaze.geometry.model, 'polar-annular-sectors-v1');
+  assert.equal(validatePolarCircleMaze(publicMaze), true);
   assert.equal(fallback.mazeFormat, 'shaped');
   assert.equal(fallback.shapeId, 'circle');
   assert.equal(circle.gameplayAdapter(fallback), true);
+  const phase4d = createOrganicCircleMaze({ seed: 431, selectionMode: 'qa-prototype' });
+  assert.equal(validateOrganicMaze(phase4d), true, 'the prior organic implementation remains available for comparison');
   assert.equal(getPlayableShapes().some(shape => shape.id === 'organic-circle'), false, 'the QA-only identity is not a second public choice');
   assert.equal(chooseSurpriseShape(SHAPE_REGISTRY, () => 0).id, 'castle');
   assert.equal(SHAPE_REGISTRY.length, 9);

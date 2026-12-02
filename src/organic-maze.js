@@ -695,6 +695,12 @@ export function organicPathD(points, map = organicPointToSvg) {
 }
 
 export function organicWallGeometry(maze) {
+  if (maze.geometry.svgWallPaths && maze.geometry.svgBoundaryPaths) {
+    return {
+      boundaries: [...maze.geometry.svgBoundaryPaths], walls: [...maze.geometry.svgWallPaths],
+      entrance: organicPointToSvg(maze.entrance.position), exit: organicPointToSvg(maze.exit.position), start: organicPointToSvg(maze.start),
+    };
+  }
   return {
     boundaries: maze.geometry.boundaryPaths.map(path => organicPathD(path)),
     walls: [contourPath(maze.geometry.wallPaths[0])],

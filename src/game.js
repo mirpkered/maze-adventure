@@ -15,6 +15,8 @@ import { captureGameplayLayout, compareMazeLayout } from './game-layout.js';
 import { chooseSurpriseShape, createShapeRoute, getPlayableShapes, getShape } from './shapes.js';
 import { getShapeMask } from './shape-masks.js';
 import { createOrganicCircleMaze, createOrganicCircleMazeAsync, organicPointToSvg, organicWallGeometry } from './organic-maze.js';
+import { createIncrementalInkPathBuffer } from './incremental-ink.js';
+import { createCircleMotionMetrics } from './circle-motion-metrics.js';
 
 import { requestOrganicCircleGeneration } from './organic-generation-client.js';
 
@@ -77,6 +79,9 @@ const qaStore = createQaDiagnosticsStore(deviceStorage);
 let qaSessionId = qaEnabled ? `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` : null;
 let persistTimer = null;
 let currentLayoutId = null;
+let organicInkCache = null;
+const circleMotionMetrics = createCircleMotionMetrics(300);
+let lastCircleFrameTimestamp = null;
 if (qaEnabled) document.body.dataset.qa = 'true';
 
 function stopActiveInput() {
@@ -99,6 +104,7 @@ function setQaMode(enabled) {
     else qaSessionStorage?.removeItem(QA_SESSION_KEY);
   } catch { /* QA activation remains session-local when storage is available. */ }
   qaEnabled = nextEnabled;
+  traceSession?.setMetricsEnabled?.(qaEnabled && maze?.mazeFormat === 'organic');
   if (qaEnabled) {
     traceRecorder ??= createTraceRecorder({ limit: 400 });
     qaSessionId ??= `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -260,6 +266,7 @@ function diagnosticReportObject() {
     controlSystem: 'continuous-steering',
     activeController: state?.active ? 'continuous-steering' : 'idle',
     steering: qaEnabled ? { settings: steeringController.settings, ...steeringController.snapshot } : null,
+    circleMovement: qaEnabled && maze?.mazeFormat === 'organic' ? circleMotionMetrics.snapshot : null,
     layout: qaEnabled ? captureGameplayLayout(document, window) : null,
   });
 }
@@ -376,7 +383,29 @@ function svgPoint(point) { return mazeToSvgPoint(point, gridGeometry.x, gridGeom
 
 function renderTrace() {
   if (!traceSession) return;
-  const mapPoint = maze?.mazeFormat === 'organic' ? point => organicPointToSvg(point, SIZE) : svgPoint;
+  const organic = maze?.mazeFormat === 'organic';
+  const mapPoint = organic ? point => organicPointToSvg(point, SIZE) : svgPoint;
+  if (organic) {
+    const layer = $('#organic-trail-layer'), existing = $('#trail');
+    if (!organicInkCache || organicInkCache.session !== traceSession) {
+      organicInkCache = { session: traceSession, buffer: createIncrementalInkPathBuffer(), elements: [existing] };
+    }
+    for (const change of organicInkCache.buffer.append(traceSession.stroke, mapPoint)) {
+      let path = organicInkCache.elements[change.index];
+      if (!path) {
+        path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('class', 'trail'); path.setAttribute('fill', 'none');
+        organicInkCache.elements[change.index] = path;
+        layer.append(path);
+      }
+      path.setAttribute('d', change.d);
+    }
+    const endpoint = mapPoint(traceSession.position);
+    $('#player').setAttribute('cx', endpoint.x);
+    $('#player').setAttribute('cy', endpoint.y);
+    svg.dataset.visited = String(traceSession.path.length);
+    return;
+  }
   const points = traceSession.stroke.map(mapPoint);
   const path = tracePathData(points, traceSession.strokeBreaks);
   $('#trail').setAttribute('d', path);
@@ -397,7 +426,10 @@ function renderOrganicMaze() {
   };
   const geometry = organicWallGeometry(maze);
   svg.replaceChildren();
-  svg.append(create('path', { id: 'trail', class: 'trail', fill: 'none', d: '' }));
+  organicInkCache = null;
+  const trailLayer = create('g', { id: 'organic-trail-layer', 'aria-hidden': 'true' });
+  trailLayer.append(create('path', { id: 'trail', class: 'trail', fill: 'none', d: '' }));
+  svg.append(trailLayer);
   const walls = create('g', { class: 'walls organic-walls', 'aria-hidden': 'true' });
   // These are open wall strokes. SVG paths default to a black fill, which
   // implicitly closes each sampled curve and obscures the maze interior.
@@ -611,7 +643,10 @@ function makeMaze(reuse = false, generatedMaze = null) {
   }
   $('#back-home').setAttribute('aria-label', maze.mazeFormat === 'organic' && maze.selectionMode === 'qa-prototype' ? 'Back to QA configuration' : maze.mazeFormat === 'shaped' || maze.mazeFormat === 'organic' ? 'Back to shaped maze selection' : 'Back to difficulty selection');
   currentLayoutId = mazeLayoutId(maze);
-  traceSession = createTraceSession(maze);
+  traceSession = createTraceSession(maze, { collectMetrics: qaEnabled && maze?.mazeFormat === 'organic' });
+  circleMotionMetrics.reset();
+  lastCircleFrameTimestamp = null;
+  organicInkCache = null;
   activePointerId = null; elapsed = 0; paused = false; displayTime();
   const playHint = $('#play-hint');
   playHint.style.height = '';
@@ -746,10 +781,17 @@ function scheduleSteeringFrameLoop(id) {
       if (id === steeringPointerId && activePointerId === id) clearPointer();
       return;
     }
+    const measureCircle = qaEnabled && maze?.mazeFormat === 'organic';
+    const frameStartedAt = measureCircle ? performance.now() : 0;
+    const frameIntervalMs = measureCircle && lastCircleFrameTimestamp !== null ? Math.max(0, timestamp - lastCircleFrameTimestamp) : 0;
+    if (measureCircle) lastCircleFrameTimestamp = timestamp;
     const delta = steeringController.advance(id, timestamp);
     if (delta.active) {
       const positionBefore = traceSession.position;
+      const traceStartedAt = measureCircle ? performance.now() : 0;
       const movement = traceSession.steer(id, delta);
+      const tracerProcessingMs = measureCircle ? performance.now() - traceStartedAt : 0;
+      let inkRenderMs = 0;
       movement.requestedMovement = { x: delta.x, y: delta.y };
       movement.acceptedMovement = { x: movement.position.x - positionBefore.x, y: movement.position.y - positionBefore.y };
       const steeringState = steeringController.snapshot;
@@ -769,7 +811,26 @@ function scheduleSteeringFrameLoop(id) {
         : movement.blocked && movement.attemptedTransitions?.some(transition => transition.open) ? 'open-edge-transition-rejected'
           : movement.blocked ? 'movement-rejected'
             : !movement.moved ? 'steering-no-progress' : 'accepted';
-      if (movement.moved) { renderTrace(); updateTraceDiagnostics(lastRawPointer); }
+      if (movement.moved) {
+        const renderStartedAt = measureCircle ? performance.now() : 0;
+        renderTrace();
+        if (measureCircle) inkRenderMs = performance.now() - renderStartedAt;
+        updateTraceDiagnostics(lastRawPointer);
+      }
+      if (measureCircle) {
+        const metrics = movement.movementMetrics ?? {};
+        circleMotionMetrics.record({
+          frameProcessingMs: performance.now() - frameStartedAt,
+          collisionQueryMs: Number(metrics.geometryQueryMs ?? tracerProcessingMs),
+          inkRenderMs,
+          requestedDistance: Number(metrics.requestedDistance ?? Math.hypot(delta.x, delta.y)),
+          acceptedDistance: Number(metrics.acceptedDistance ?? Math.hypot(movement.acceptedMovement.x, movement.acceptedMovement.y)),
+          frameIntervalMs,
+          requestedSpeed: Number(delta.speed ?? 0),
+          acceptedSpeed: Number(movement.steeringMetrics.acceptedSpeed ?? 0),
+          blocked: Number(metrics.blocked ?? movement.blocked), geometryQueries: Number(metrics.geometryQueries ?? 0),
+        });
+      }
       if (movement.blocked) {
         if (!steeringHadBlock || movement.reason !== lastSteeringBlockReason) recordSteeringEvent('steering-blocked', movement, movement.reason);
         steeringHadBlock = true;
@@ -979,6 +1040,7 @@ steeringPad.addEventListener('pointerdown', event => {
   }
   if (began) {
     activePointerId = event.pointerId;
+    lastCircleFrameTimestamp = null;
     updateSteeringIndicator({ x: event.clientX, y: event.clientY });
     scheduleSteeringFrameLoop(event.pointerId);
     try { steeringPad.setPointerCapture(event.pointerId); } catch { /* Older embedded WebViews may lack pointer capture. */ }
