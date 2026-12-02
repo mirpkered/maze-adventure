@@ -1,0 +1,365 @@
+{
+  "format": "maze-adventure-organic-circle-phase4d-audit-v1",
+  "label": "seed110",
+  "generatedAt": "2026-12-02T04:26:36.534Z",
+  "method": "Actual registered Circle generator (shape selection mode chosen), shared organic tracer, public Circle gameplay adapter",
+  "summary": {
+    "sampleCount": 1,
+    "seeds": [
+      110,
+      110
+    ],
+    "validSamples": 1,
+    "uniqueLayouts": 1,
+    "geometryAndTracerPasses": {
+      "publicCircleRegistryAdapter": 1,
+      "connectedTopology": 1,
+      "legalRouteCompletion": 1,
+      "curvedWallStops": 1,
+      "collisionRedirections": 1,
+      "unauthorizedPerimeterStops": 1,
+      "duplicateInkPointsOnRepeatedProbe": 0,
+      "curvedWallCrossings": 0,
+      "prematureCompletions": 0
+    },
+    "nodeCount": {
+      "min": 42,
+      "p10": 42,
+      "median": 42,
+      "mean": 42,
+      "p90": 42,
+      "p95": 42,
+      "max": 42
+    },
+    "edgeCount": {
+      "min": 42,
+      "p10": 42,
+      "median": 42,
+      "mean": 42,
+      "p90": 42,
+      "p95": 42,
+      "max": 42
+    },
+    "cycleRank": {
+      "min": 1,
+      "p10": 1,
+      "median": 1,
+      "mean": 1,
+      "p90": 1,
+      "p95": 1,
+      "max": 1
+    },
+    "activeJunctionCount": {
+      "min": 7,
+      "p10": 7,
+      "median": 7,
+      "mean": 7,
+      "p90": 7,
+      "p95": 7,
+      "max": 7
+    },
+    "solutionLength": {
+      "min": 4.04567,
+      "p10": 4.04567,
+      "median": 4.04567,
+      "mean": 4.04567,
+      "p90": 4.04567,
+      "p95": 4.04567,
+      "max": 4.04567
+    },
+    "meaningfulDecisions": {
+      "min": 4,
+      "p10": 4,
+      "median": 4,
+      "mean": 4,
+      "p90": 4,
+      "p95": 4,
+      "max": 4
+    },
+    "optionalBranchCount": {
+      "min": 5,
+      "p10": 5,
+      "median": 5,
+      "mean": 5,
+      "p90": 5,
+      "p95": 5,
+      "max": 5
+    },
+    "largestOptionalBranchLength": {
+      "min": 2.4602,
+      "p10": 2.4602,
+      "median": 2.4602,
+      "mean": 2.4602,
+      "p90": 2.4602,
+      "p95": 2.4602,
+      "max": 2.4602
+    },
+    "largestOptionalBranchDepth": {
+      "min": 1.42129,
+      "p10": 1.42129,
+      "median": 1.42129,
+      "mean": 1.42129,
+      "p90": 1.42129,
+      "p95": 1.42129,
+      "max": 1.42129
+    },
+    "largestDeadEndLength": {
+      "min": 1.42129,
+      "p10": 1.42129,
+      "median": 1.42129,
+      "mean": 1.42129,
+      "p90": 1.42129,
+      "p95": 1.42129,
+      "max": 1.42129
+    },
+    "deadEndCount": {
+      "min": 7,
+      "p10": 7,
+      "median": 7,
+      "mean": 7,
+      "p90": 7,
+      "p95": 7,
+      "max": 7
+    },
+    "interiorCoveragePercent": {
+      "min": 50.69,
+      "p10": 50.69,
+      "median": 50.69,
+      "mean": 50.69,
+      "p90": 50.69,
+      "p95": 50.69,
+      "max": 50.69
+    },
+    "largestUnusedRegionPercent": {
+      "min": 10.248,
+      "p10": 10.248,
+      "median": 10.248,
+      "mean": 10.248,
+      "p90": 10.248,
+      "p95": 10.248,
+      "max": 10.248
+    },
+    "radialCoveragePercent": [
+      {
+        "min": 64.983,
+        "p10": 64.983,
+        "median": 64.983,
+        "mean": 64.983,
+        "p90": 64.983,
+        "p95": 64.983,
+        "max": 64.983
+      },
+      {
+        "min": 56.25,
+        "p10": 56.25,
+        "median": 56.25,
+        "mean": 56.25,
+        "p90": 56.25,
+        "p95": 56.25,
+        "max": 56.25
+      },
+      {
+        "min": 44.307,
+        "p10": 44.307,
+        "median": 44.307,
+        "mean": 44.307,
+        "p90": 44.307,
+        "p95": 44.307,
+        "max": 44.307
+      }
+    ],
+    "enclosedRegionCount": {
+      "min": 1,
+      "p10": 1,
+      "median": 1,
+      "mean": 1,
+      "p90": 1,
+      "p95": 1,
+      "max": 1
+    },
+    "enclosedArea": {
+      "min": 0.22026603954081633,
+      "p10": 0.22026603954081633,
+      "median": 0.22026603954081633,
+      "mean": 0.22026603954081633,
+      "p90": 0.22026603954081633,
+      "p95": 0.22026603954081633,
+      "max": 0.22026603954081633
+    },
+    "enclosedPerimeter": {
+      "min": 4.045357142857143,
+      "p10": 4.045357142857143,
+      "median": 4.045357142857143,
+      "mean": 4.045357142857143,
+      "p90": 4.045357142857143,
+      "p95": 4.045357142857143,
+      "max": 4.045357142857143
+    },
+    "enclosedCompactness": {
+      "min": 0.16913896502772477,
+      "p10": 0.16913896502772477,
+      "median": 0.16913896502772477,
+      "mean": 0.16913896502772477,
+      "p90": 0.16913896502772477,
+      "p95": 0.16913896502772477,
+      "max": 0.16913896502772477
+    },
+    "quadrantCoverage": [
+      {
+        "min": 52.14568327077204,
+        "p10": 52.14568327077204,
+        "median": 52.14568327077204,
+        "mean": 52.14568327077204,
+        "p90": 52.14568327077204,
+        "p95": 52.14568327077204,
+        "max": 52.14568327077204
+      },
+      {
+        "min": 46.88038957086334,
+        "p10": 46.88038957086334,
+        "median": 46.88038957086334,
+        "mean": 46.88038957086334,
+        "p90": 46.88038957086334,
+        "p95": 46.88038957086334,
+        "max": 46.88038957086334
+      },
+      {
+        "min": 51.13117581414224,
+        "p10": 51.13117581414224,
+        "median": 51.13117581414224,
+        "mean": 51.13117581414224,
+        "p90": 51.13117581414224,
+        "p95": 51.13117581414224,
+        "max": 51.13117581414224
+      },
+      {
+        "min": 52.3688749112306,
+        "p10": 52.3688749112306,
+        "median": 52.3688749112306,
+        "mean": 52.3688749112306,
+        "p90": 52.3688749112306,
+        "p95": 52.3688749112306,
+        "max": 52.3688749112306
+      }
+    ],
+    "minimumWallClearance": 0.079811435693592,
+    "minimumJunctionAngle": 2.0555551862748462,
+    "offCenterSamples": 2042,
+    "maximumContourError": 0.0023396673355509656,
+    "generationDurationMs": {
+      "min": 568.6790000000001,
+      "p10": 568.6790000000001,
+      "median": 568.6790000000001,
+      "mean": 568.6790000000001,
+      "p90": 568.6790000000001,
+      "p95": 568.6790000000001,
+      "max": 568.6790000000001
+    },
+    "generationAttempts": {
+      "min": 1,
+      "p10": 1,
+      "median": 1,
+      "mean": 1,
+      "p90": 1,
+      "p95": 1,
+      "max": 1
+    },
+    "retrySamples": 0,
+    "maxAttempts": 1,
+    "contourSegmentCount": {
+      "min": 2726,
+      "p10": 2726,
+      "median": 2726,
+      "mean": 2726,
+      "p90": 2726,
+      "p95": 2726,
+      "max": 2726
+    },
+    "recordedSampleCount": 1,
+    "timingEnvironment": "win32 x64; Node v24.20.0",
+    "coverageMethod": "Uniform square raster cell-center samples inside the circular playable radius; samples within corridor half-width of a passage centerline count as traversable. Largest unused region is the largest 4-neighbor connected complement component, normalized by all interior raster samples."
+  },
+  "samples": [
+    {
+      "seed": 110,
+      "regions": {
+        "resolution": 224,
+        "interiorCoverage": 50.63153089175205,
+        "largestUnusedRegionPercent": 21.27675763416861,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.22026603954081633,
+        "largestEnclosedArea": 0.22026603954081633,
+        "enclosedPerimeter": 4.045357142857143,
+        "enclosedCompactness": [
+          0.16913896502772477
+        ],
+        "quadrantCoverage": [
+          52.14568327077204,
+          46.88038957086334,
+          51.13117581414224,
+          52.3688749112306
+        ]
+      },
+      "minimumWallClearance": 0.079811435693592,
+      "lateralSamples": 2042,
+      "maxContourError": 0.0023396673355509656,
+      "minimumJunctionAngle": 2.0555551862748462,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "97bba5c4",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 7,
+      "solutionLength": 4.04567,
+      "meaningfulDecisions": 4,
+      "routeJunctions": 6,
+      "optionalBranchCount": 5,
+      "optionalBranchLengths": [
+        2.4602,
+        1.42129,
+        0.62037,
+        0.22425,
+        0.21942
+      ],
+      "optionalBranchDepths": [
+        1.42129,
+        1.03946,
+        0.62037,
+        0.22425,
+        0.21942
+      ],
+      "largestOptionalBranchDepth": 1.42129,
+      "largestDeadEndLength": 1.42129,
+      "largestOptionalBranch": 2.4602,
+      "deadEndCount": 7,
+      "loopCount": 1,
+      "interiorCoverage": 50.69,
+      "largestUnusedRegionPercent": 10.248,
+      "radialCoveragePercent": [
+        64.983,
+        56.25,
+        44.307
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": 2.33958,
+      "exitAngle": -1.83296,
+      "entranceExitAngularSeparation": 2.11065,
+      "entranceExitArcSeparation": 1.98401,
+      "generationAttempts": 1,
+      "generationDurationMs": 568.679,
+      "rejectedCandidates": {},
+      "contourSegmentCount": 2726,
+      "solutionTracePointCount": 486,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 296,
+        "blockedInk": 322,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    }
+  ]
+}

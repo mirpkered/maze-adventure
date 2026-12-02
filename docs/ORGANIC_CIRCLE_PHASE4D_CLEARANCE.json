@@ -1,0 +1,561 @@
+{
+  "baselineRevision": "adafeecc13eb72453d426ba21eedf4b90219f706",
+  "method": "20 historical seeds at 224-resolution with eight-connected complement regions; seed 0 .012-world-unit raster and contour-footprint probe",
+  "measurements": [
+    {
+      "phase": "4C",
+      "seed": 0,
+      "visibleRasterPoints": 11367,
+      "legalRasterPoints": 5236,
+      "blockedDespiteContourFootprintRoom": 221,
+      "example": {
+        "position": {
+          "x": -0.15999999999999925,
+          "y": -0.7359999999999998
+        },
+        "wallDistance": 0.09544241406239877,
+        "passageDistance": 0.030478493995006024
+      }
+    },
+    {
+      "phase": "4D",
+      "seed": 0,
+      "visibleRasterPoints": 9784,
+      "legalRasterPoints": 4871,
+      "blockedDespiteContourFootprintRoom": 0,
+      "example": null
+    }
+  ],
+  "historical": [
+    {
+      "seed": 0,
+      "fingerprint": "191b753d",
+      "resolution": 224,
+      "interiorCoverage": 58.86172263366136,
+      "largestUnusedRegionPercent": 19.514050928274322,
+      "enclosedRegionCount": 6,
+      "tinyEnclosedRegions": 0,
+      "enclosedArea": 0.405382493622449,
+      "largestEnclosedArea": 0.15926495535714286,
+      "enclosedPerimeter": 13.092857142857143,
+      "enclosedCompactness": [
+        0.1722234157922571,
+        0.09060128813477707,
+        0.406467790242235,
+        0.2769730666022021,
+        0.09862000747876123,
+        0.2595346872126516
+      ],
+      "quadrantCoverage": [
+        55.27036623719185,
+        53.403672516993,
+        60.42406411687126,
+        66.34878766358932
+      ]
+    },
+    {
+      "seed": 1,
+      "fingerprint": "441c2c0d",
+      "resolution": 224,
+      "interiorCoverage": 56.6678502586994,
+      "largestUnusedRegionPercent": 18.398092725981535,
+      "enclosedRegionCount": 7,
+      "tinyEnclosedRegions": 0,
+      "enclosedArea": 0.28246460459183675,
+      "largestEnclosedArea": 0.13728765943877552,
+      "enclosedPerimeter": 10.172142857142857,
+      "enclosedCompactness": [
+        0.294450105098363,
+        0.3630284844148206,
+        0.12202973696282102,
+        0.24216855783815464,
+        0.32657353323183325,
+        0.13994060261556251,
+        0.40801919402178555
+      ],
+      "quadrantCoverage": [
+        56.22400324642386,
+        58.19214771228568,
+        58.831287409962464,
+        53.42396266612559
+      ]
+    },
+    {
+      "seed": 2,
+      "fingerprint": "ed610671",
+      "resolution": 224,
+      "interiorCoverage": 55.86638936796186,
+      "largestUnusedRegionPercent": 18.195191234655574,
+      "enclosedRegionCount": 5,
+      "tinyEnclosedRegions": 0,
+      "enclosedArea": 0.3760089923469388,
+      "largestEnclosedArea": 0.16461839923469387,
+      "enclosedPerimeter": 10.205714285714286,
+      "enclosedCompactness": [
+        0.12034129442277938,
+        0.40770891326587533,
+        0.12679073489824277,
+        0.4728417514331577,
+        0.37442655299927324
+      ],
+      "quadrantCoverage": [
+        56.77183727300395,
+        54.77325758344323,
+        48.412295830374354,
+        63.508166785025864
+      ]
+    },
+    {
+      "seed": 3,
+      "fingerprint": "311adf75",
+      "resolution": 224,
+      "interiorCoverage": 54.339555645733995,
+      "largestUnusedRegionPercent": 26.76017043725271,
+      "enclosedRegionCount": 7,
+      "tinyEnclosedRegions": 3,
+      "enclosedArea": 0.14567002551020408,
+      "largestEnclosedArea": 0.06734068877551021,
+      "enclosedPerimeter": 6.966071428571428,
+      "enclosedCompactness": [
+        0.5130402548341677,
+        0.41626102660064757,
+        0.4327704165659409,
+        0.0773883010856204,
+        0.5017821599483697,
+        0.15707963267948968,
+        0.47404004375154624
+      ],
+      "quadrantCoverage": [
+        45.033985999797096,
+        53.34280206959521,
+        57.92837577356194,
+        61.053058739981736
+      ]
+    },
+    {
+      "seed": 4,
+      "fingerprint": "1ce62c37",
+      "resolution": 224,
+      "interiorCoverage": 56.20371309729126,
+      "largestUnusedRegionPercent": 18.603530485949072,
+      "enclosedRegionCount": 7,
+      "tinyEnclosedRegions": 1,
+      "enclosedArea": 0.4287685905612245,
+      "largestEnclosedArea": 0.13707633928571428,
+      "enclosedPerimeter": 14.905714285714286,
+      "enclosedCompactness": [
+        0.345431262202293,
+        0.18839685471291842,
+        0.13862900915840673,
+        0.17240286256548648,
+        0.059903182671623985,
+        0.46473264106357887,
+        0.26797953601341223
+      ],
+      "quadrantCoverage": [
+        54.77325758344323,
+        57.87765040073044,
+        62.08785634574414,
+        50.07608805924724
+      ]
+    },
+    {
+      "seed": 5,
+      "fingerprint": "56268178",
+      "resolution": 224,
+      "interiorCoverage": 55.85370802475398,
+      "largestUnusedRegionPercent": 17.383585269351727,
+      "enclosedRegionCount": 6,
+      "tinyEnclosedRegions": 2,
+      "enclosedArea": 0.3251512755102041,
+      "largestEnclosedArea": 0.1649001594387755,
+      "enclosedPerimeter": 10.256071428571428,
+      "enclosedCompactness": [
+        0.08566749061787214,
+        0.12484884797527461,
+        0.3577203756153667,
+        0.41989430896317864,
+        0.3804696985316358,
+        0.44138078604154124
+      ],
+      "quadrantCoverage": [
+        58.851577559095055,
+        55.990666531399,
+        60.41391904230496,
+        48.1586689662169
+      ]
+    },
+    {
+      "seed": 6,
+      "fingerprint": "9dfb33ba",
+      "resolution": 224,
+      "interiorCoverage": 56.7971999594197,
+      "largestUnusedRegionPercent": 16.70386527340976,
+      "enclosedRegionCount": 6,
+      "tinyEnclosedRegions": 0,
+      "enclosedArea": 0.4005925701530612,
+      "largestEnclosedArea": 0.1999793048469388,
+      "enclosedPerimeter": 13.730714285714289,
+      "enclosedCompactness": [
+        0.17782599925979958,
+        0.06342386875407235,
+        0.1164762739363852,
+        0.3468574746106281,
+        0.46421036088423584,
+        0.205161788449965
+      ],
+      "quadrantCoverage": [
+        52.04423252510906,
+        56.10226235162828,
+        68.15461093639038,
+        50.88769402455108
+      ]
+    },
+    {
+      "seed": 7,
+      "fingerprint": "87dda1bc",
+      "resolution": 224,
+      "interiorCoverage": 54.21781475093842,
+      "largestUnusedRegionPercent": 20.71370599573907,
+      "enclosedRegionCount": 6,
+      "tinyEnclosedRegions": 1,
+      "enclosedArea": 0.2371716517857143,
+      "largestEnclosedArea": 0.13482225765306124,
+      "enclosedPerimeter": 9.265714285714285,
+      "enclosedCompactness": [
+        0.06681120376634295,
+        0.4261044856239464,
+        0.3113708695125978,
+        0.2637937044652094,
+        0.36257972188983734,
+        0.3191281465887605
+      ],
+      "quadrantCoverage": [
+        49.31520746677488,
+        55.513848026782995,
+        50.74566298062291,
+        61.296540529572894
+      ]
+    },
+    {
+      "seed": 8,
+      "fingerprint": "bfae258c",
+      "resolution": 224,
+      "interiorCoverage": 55.108045044131075,
+      "largestUnusedRegionPercent": 22.593081059145785,
+      "enclosedRegionCount": 7,
+      "tinyEnclosedRegions": 1,
+      "enclosedArea": 0.31944563137755105,
+      "largestEnclosedArea": 0.13911910076530612,
+      "enclosedPerimeter": 11.917857142857143,
+      "enclosedCompactness": [
+        0.07364925413786608,
+        0.3513454641157564,
+        0.320570678937734,
+        0.23323729976854957,
+        0.22374524938103066,
+        0.10252900870579419,
+        0.31395271751850656
+      ],
+      "quadrantCoverage": [
+        51.810895810084205,
+        60.2211626255453,
+        54.39788982449021,
+        54.00223191640458
+      ]
+    },
+    {
+      "seed": 9,
+      "fingerprint": "4b61898b",
+      "resolution": 224,
+      "interiorCoverage": 53.99715937912144,
+      "largestUnusedRegionPercent": 23.83838896215887,
+      "enclosedRegionCount": 7,
+      "tinyEnclosedRegions": 0,
+      "enclosedArea": 0.34360656887755103,
+      "largestEnclosedArea": 0.15694043367346938,
+      "enclosedPerimeter": 12.085714285714287,
+      "enclosedCompactness": [
+        0.10119372019543522,
+        0.22726077395618627,
+        0.16657857776893234,
+        0.3200576079834477,
+        0.3451081876959308,
+        0.18189821464284903,
+        0.2806766203006107
+      ],
+      "quadrantCoverage": [
+        56.0008116059653,
+        52.66308207365324,
+        56.0109566805316,
+        51.3137871563356
+      ]
+    },
+    {
+      "seed": 10,
+      "fingerprint": "4d7a4d82",
+      "resolution": 224,
+      "interiorCoverage": 52.49568834330932,
+      "largestUnusedRegionPercent": 19.534341077406918,
+      "enclosedRegionCount": 6,
+      "tinyEnclosedRegions": 1,
+      "enclosedArea": 0.42996607142857146,
+      "largestEnclosedArea": 0.20237426658163266,
+      "enclosedPerimeter": 11.54857142857143,
+      "enclosedCompactness": [
+        0.2637782191506169,
+        0.35774929022282026,
+        0.3063701926641285,
+        0.08705099816522775,
+        0.24460179096357199,
+        0.7853981633974483
+      ],
+      "quadrantCoverage": [
+        54.4384701227554,
+        53.43410774069189,
+        46.748503601501476,
+        55.36167190828852
+      ]
+    },
+    {
+      "seed": 11,
+      "fingerprint": "6cb9dd03",
+      "resolution": 224,
+      "interiorCoverage": 55.92979608400122,
+      "largestUnusedRegionPercent": 19.615501673937302,
+      "enclosedRegionCount": 6,
+      "tinyEnclosedRegions": 1,
+      "enclosedArea": 0.367767506377551,
+      "largestEnclosedArea": 0.1751139668367347,
+      "enclosedPerimeter": 11.75,
+      "enclosedCompactness": [
+        0.3769911184307751,
+        0.43228314913395555,
+        0.07171716562740334,
+        0.3063230932071681,
+        0.20241688366324767,
+        0.18772758274053988
+      ],
+      "quadrantCoverage": [
+        58.55737039667241,
+        55.83849041290454,
+        54.42832504818911,
+        54.89499847823881
+      ]
+    },
+    {
+      "seed": 12,
+      "fingerprint": "b338d015",
+      "resolution": 224,
+      "interiorCoverage": 56.53342802069595,
+      "largestUnusedRegionPercent": 14.565790808562443,
+      "enclosedRegionCount": 7,
+      "tinyEnclosedRegions": 2,
+      "enclosedArea": 0.45292952806122444,
+      "largestEnclosedArea": 0.20807991071428572,
+      "enclosedPerimeter": 13.932142857142857,
+      "enclosedCompactness": [
+        0.1307883846360547,
+        0.3119094268700804,
+        0.0700418480460108,
+        0.2077086051960194,
+        0.36835822952731573,
+        0.3095565297849179,
+        0.40892631647966327
+      ],
+      "quadrantCoverage": [
+        54.20513340773054,
+        58.05011666835751,
+        55.026884447600686,
+        58.851577559095055
+      ]
+    },
+    {
+      "seed": 13,
+      "fingerprint": "55f67409",
+      "resolution": 224,
+      "interiorCoverage": 54.59571877853302,
+      "largestUnusedRegionPercent": 25.867403875418482,
+      "enclosedRegionCount": 6,
+      "tinyEnclosedRegions": 0,
+      "enclosedArea": 0.2521753826530612,
+      "largestEnclosedArea": 0.11453552295918368,
+      "enclosedPerimeter": 9.668571428571429,
+      "enclosedCompactness": [
+        0.4860381361586853,
+        0.09740908172492904,
+        0.20365179650078466,
+        0.3983798625050769,
+        0.20785584664582754,
+        0.13270698750371085
+      ],
+      "quadrantCoverage": [
+        57.634168611139295,
+        55.5239931013493,
+        42.86294004260932,
+        62.36177335903419
+      ]
+    },
+    {
+      "seed": 14,
+      "fingerprint": "4898f7fe",
+      "resolution": 224,
+      "interiorCoverage": 56.325453992086835,
+      "largestUnusedRegionPercent": 25.530080146089073,
+      "enclosedRegionCount": 7,
+      "tinyEnclosedRegions": 1,
+      "enclosedArea": 0.2582332270408163,
+      "largestEnclosedArea": 0.09178338647959183,
+      "enclosedPerimeter": 10.793214285714287,
+      "enclosedCompactness": [
+        0.38930203081897735,
+        0.42453954778240444,
+        0.1603327611669347,
+        0.14945189743003295,
+        0.0644604312740536,
+        0.3223516271540548,
+        0.6283185307179585
+      ],
+      "quadrantCoverage": [
+        60.708126204727606,
+        55.80805518920564,
+        49.71086537486051,
+        59.074769199553614
+      ]
+    },
+    {
+      "seed": 15,
+      "fingerprint": "fc7cfa95",
+      "resolution": 224,
+      "interiorCoverage": 53.93628893172365,
+      "largestUnusedRegionPercent": 18.740488992594095,
+      "enclosedRegionCount": 7,
+      "tinyEnclosedRegions": 0,
+      "enclosedArea": 0.3955208864795919,
+      "largestEnclosedArea": 0.1413027423469388,
+      "enclosedPerimeter": 12.052142857142856,
+      "enclosedCompactness": [
+        0.16786601649309313,
+        0.33133985018329853,
+        0.14737363924350272,
+        0.2910911092919943,
+        0.34761227457923954,
+        0.20815282280027497,
+        0.18252759220737838
+      ],
+      "quadrantCoverage": [
+        59.91681038855635,
+        54.65151668864766,
+        53.49497818808968,
+        47.681850461600895
+      ]
+    },
+    {
+      "seed": 16,
+      "fingerprint": "76d0fb82",
+      "resolution": 224,
+      "interiorCoverage": 56.79212742213655,
+      "largestUnusedRegionPercent": 16.536471543065844,
+      "enclosedRegionCount": 7,
+      "tinyEnclosedRegions": 2,
+      "enclosedArea": 0.3121198660714286,
+      "largestEnclosedArea": 0.10213807397959185,
+      "enclosedPerimeter": 8.89642857142857,
+      "enclosedCompactness": [
+        0.20727075791435623,
+        0.2860400718546262,
+        0.5235987755982989,
+        0.22591298094153944,
+        0.4398229715025709,
+        0.2422551810602334,
+        0.320570678937734
+      ],
+      "quadrantCoverage": [
+        60.251597849244185,
+        54.884853403672516,
+        51.161611037841126,
+        60.870447397788375
+      ]
+    },
+    {
+      "seed": 17,
+      "fingerprint": "55937256",
+      "resolution": 224,
+      "interiorCoverage": 54.87217206046464,
+      "largestUnusedRegionPercent": 21.565892259308107,
+      "enclosedRegionCount": 6,
+      "tinyEnclosedRegions": 2,
+      "enclosedArea": 0.1262285714285714,
+      "largestEnclosedArea": 0.07036961096938775,
+      "enclosedPerimeter": 5.925357142857143,
+      "enclosedCompactness": [
+        0.24717324018326306,
+        0.4327704165659409,
+        0.31958917858740615,
+        0.44767695313654543,
+        0.12107754565549951,
+        0.24747980178397605
+      ],
+      "quadrantCoverage": [
+        56.46748503601502,
+        58.33417875621386,
+        49.43694836157046,
+        55.25007608805925
+      ]
+    },
+    {
+      "seed": 18,
+      "fingerprint": "36579ab2",
+      "resolution": 224,
+      "interiorCoverage": 54.1493354976159,
+      "largestUnusedRegionPercent": 19.891954955868925,
+      "enclosedRegionCount": 7,
+      "tinyEnclosedRegions": 0,
+      "enclosedArea": 0.29887713647959185,
+      "largestEnclosedArea": 0.09206514668367348,
+      "enclosedPerimeter": 11.162500000000001,
+      "enclosedCompactness": [
+        0.17266728413383844,
+        0.1325562241167956,
+        0.25007077522574755,
+        0.28604511674204675,
+        0.2090919383383197,
+        0.1340568293739615,
+        0.3201254418836538
+      ],
+      "quadrantCoverage": [
+        56.66024145277467,
+        49.72101044942681,
+        56.31530891752055,
+        53.90078117074161
+      ]
+    },
+    {
+      "seed": 19,
+      "fingerprint": "9a5295ad",
+      "resolution": 224,
+      "interiorCoverage": 56.22400324642386,
+      "largestUnusedRegionPercent": 19.26549660140002,
+      "enclosedRegionCount": 7,
+      "tinyEnclosedRegions": 1,
+      "enclosedArea": 0.2682357142857143,
+      "largestEnclosedArea": 0.10403995535714286,
+      "enclosedPerimeter": 9.735714285714284,
+      "enclosedCompactness": [
+        0.3405560793713907,
+        0.24134631062734088,
+        0.45680222397876274,
+        0.11197711910116682,
+        0.43156545917350325,
+        0.3769911184307751,
+        0.1258716457615051
+      ],
+      "quadrantCoverage": [
+        58.425484427310536,
+        57.01531906259512,
+        49.09201582631632,
+        60.36319366947347
+      ]
+    }
+  ]
+}

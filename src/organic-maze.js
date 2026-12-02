@@ -1,5 +1,5 @@
 const RADIUS = 0.94;
-const CORRIDOR_WIDTH = 0.13;
+const CORRIDOR_WIDTH = 0.16;
 const HALF_WIDTH = CORRIDOR_WIDTH / 2;
 const SEGMENT_STEP = 0.012;
 const RENDER_STEP = 0.008;
@@ -12,20 +12,14 @@ const LEGAL_RADIUS = HALF_WIDTH - CENTER_CLEARANCE;
 const CLEARANCE = CORRIDOR_WIDTH * 1.16;
 const WORLD_VIEW_RADIUS = 1.16;
 const EPSILON = 1e-9;
-const INTERIOR_NODE_COUNT = 46;
-const TARGET_RECONNECTION_LOOPS = 7;
-const MIN_SOLUTION_LENGTH = 2.0;
-const MIN_ROUTE_DECISIONS = 3;
+const INTERIOR_NODE_COUNT = 42;
+const TARGET_RECONNECTION_LOOPS = 1;
+const MIN_SOLUTION_LENGTH = 3.0;
+const MIN_ROUTE_DECISIONS = 4;
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const copy = point => ({ x: point.x, y: point.y });
 const pointKey = point => `${point.x.toFixed(4)},${point.y.toFixed(4)}`;
-
-function pointSegmentDistanceXY(x, y, a, b) {
-  const dx = b.x - a.x, dy = b.y - a.y, length2 = dx * dx + dy * dy;
-  const t = length2 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / length2)) : 0;
-  return Math.hypot(x - a.x - dx * t, y - a.y - dy * t);
-}
 
 function pointSegmentDistanceSquaredXY(x, y, segment) {
   const t = segment.length2 ? Math.max(0, Math.min(1, ((x - segment.a.x) * segment.dx + (y - segment.a.y) * segment.dy) / segment.length2)) : 0;
@@ -51,42 +45,25 @@ function fingerprint(text) {
   return (hash >>> 0).toString(16).padStart(8, '0');
 }
 
-function sampleDisk(random, count = INTERIOR_NODE_COUNT) {
-  const points = [];
-  let attempts = 0;
-  while (points.length < count && attempts++ < 30000) {
-    const angle = random() * Math.PI * 2, radius = Math.sqrt(random()) * 0.835;
-    const point = { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
-    if (points.every(other => distance(point, other) >= 0.17)) points.push(point);
-  }
-  if (points.length !== count) throw new Error('Organic point placement did not meet its bounded spacing rule.');
-  return points;
-}
-
-function delaunayEdges(points) {
-  const pairs = new Map();
-  for (let a = 0; a < points.length - 2; a++) for (let b = a + 1; b < points.length - 1; b++) for (let c = b + 1; c < points.length; c++) {
-    const pa = points[a], pb = points[b], pc = points[c];
-    const determinant = 2 * (pa.x * (pb.y - pc.y) + pb.x * (pc.y - pa.y) + pc.x * (pa.y - pb.y));
-    if (Math.abs(determinant) < 1e-10) continue;
-    const aa = pa.x * pa.x + pa.y * pa.y, bb = pb.x * pb.x + pb.y * pb.y, cc = pc.x * pc.x + pc.y * pc.y;
-    const center = {
-      x: (aa * (pb.y - pc.y) + bb * (pc.y - pa.y) + cc * (pa.y - pb.y)) / determinant,
-      y: (aa * (pc.x - pb.x) + bb * (pa.x - pc.x) + cc * (pb.x - pa.x)) / determinant,
-    };
-    const radiusSquared = (center.x - pa.x) ** 2 + (center.y - pa.y) ** 2;
-    let empty = true;
-    for (let other = 0; other < points.length; other++) {
-      if (other === a || other === b || other === c) continue;
-      if ((center.x - points[other].x) ** 2 + (center.y - points[other].y) ** 2 < radiusSquared - 1e-9) { empty = false; break; }
-    }
-    if (!empty) continue;
-    for (const [from, to] of [[a, b], [b, c], [c, a]]) {
-      const key = from < to ? `${from}:${to}` : `${to}:${from}`;
-      if (!pairs.has(key)) pairs.set(key, { a: Math.min(from, to), b: Math.max(from, to), length: distance(points[from], points[to]) });
+// A deformed three-valent planar scaffold establishes readable junctions before
+// carving. It is neither a square lattice nor a set of concentric passage rings.
+function sampleDisk(random) {
+  const side = 0.22, vertices = new Map();
+  // Integer honeycomb vertex identities avoid signed-zero and trigonometric
+  // deduplication differences between JavaScript engines.
+  const corners = [[2,0],[1,1],[-1,1],[-2,0],[-1,-1],[1,-1]];
+  for (let q = -4; q <= 4; q++) for (let r = -4; r <= 4; r++) {
+    for (const [dx,dy] of corners) {
+      const ix = 3*q+dx, iy = 2*r+q+dy;
+      const x = ix*side/2, y = iy*Math.sqrt(3)*side/2;
+      if (Math.hypot(x,y)<0.91) vertices.set(`${ix},${iy}`, {x,y});
     }
   }
-  return [...pairs.values()];
+  const angle = random() * Math.PI * 2, phase = random() * Math.PI * 2;
+  return [...vertices.values()].map(point => {
+    const x = point.x + 0.006 * Math.sin(point.y * 6 + phase), y = point.y + 0.006 * Math.sin(point.x * 5 - phase);
+    return { x: x * Math.cos(angle) - y * Math.sin(angle), y: x * Math.sin(angle) + y * Math.cos(angle) };
+  });
 }
 
 function createCurveClearanceIndex(binSize = CLEARANCE * 1.25) {
@@ -115,43 +92,44 @@ function createCurveClearanceIndex(binSize = CLEARANCE * 1.25) {
   };
 }
 
-function fitClearCurve(points, edge, random, existing, clearanceIndex) {
-  const offsetRange = Math.min(0.125, edge.length * 0.30);
-  for (let fit = 0; fit < 9; fit++) {
-    const scale = fit === 8 ? 0 : 1 - fit / 8;
-    const firstBend = (random() - 0.5) * 2 * offsetRange * scale;
-    const secondBend = (random() - 0.5) * 2 * offsetRange * scale;
-    const path = bezier(points[edge.a], points[edge.b], firstBend, secondBend);
-    if (path.some(point => Math.hypot(point.x, point.y) > RADIUS - HALF_WIDTH)) continue;
-    const length = path.slice(1).reduce((sum, point, index) => sum + distance(point, path[index]), 0);
-    const candidate = { ...edge, points: path, length, curvature: (firstBend + secondBend) / 2, firstBend, secondBend };
-    if (candidateCurveIsClear(candidate, existing, clearanceIndex)) return candidate;
+function makeSafeSpatialNetwork(points) {
+  const edges = [];
+  for (let a = 0; a < points.length; a++) for (let b = a + 1; b < points.length; b++) {
+    const length = distance(points[a], points[b]);
+    if (length < 0.24) edges.push({ a, b, length, curvature: 0, points: linePoints(points[a], points[b]) });
   }
-  return null;
+  return edges;
 }
 
-function makeSafeSpatialNetwork(points, random) {
-  const candidates = delaunayEdges(points).map(edge => ({ ...edge, tie: random() * 0.04 }));
-  const parent = points.map((_, id) => id);
-  const root = id => { while (parent[id] !== id) { parent[id] = parent[parent[id]]; id = parent[id]; } return id; };
-  const safeEdges = [];
-  const clearanceIndex = createCurveClearanceIndex();
-  const byLength = [...candidates].sort((a, b) => a.length + a.tie - b.length - b.tie);
-  for (const edge of byLength) {
-    const aRoot = root(edge.a), bRoot = root(edge.b);
-    if (aRoot === bRoot) continue;
-    const fitted = fitClearCurve(points, edge, random, safeEdges, clearanceIndex);
-    if (!fitted) continue;
-    parent[aRoot] = bRoot; safeEdges.push(fitted); clearanceIndex.add(fitted);
-    if (new Set(parent.map((_, id) => root(id))).size === 1) break;
+// Round forced bends in the actual passage centerline. Both incident edges
+// meet at the same quadratic midpoint with matching tangents; collision and
+// contours receive these exact sampled curves. Three-way forks stay explicit.
+function flowCurves(nodes, edges, graph) {
+  const original = nodes.map(copy), arms = new Map();
+  for (let id = 0; id < nodes.length; id++) {
+    const neighbors = graph[id];
+    const mids = neighbors.map(next => ({ x: (original[id].x + original[next].x) / 2, y: (original[id].y + original[next].y) / 2 }));
+    if (neighbors.length === 2) {
+      const [a, b] = mids, v = original[id];
+      const evaluate = t => ({ x: (1-t)**2*a.x + 2*t*(1-t)*v.x + t*t*b.x, y: (1-t)**2*a.y + 2*t*(1-t)*v.y + t*t*b.y });
+      nodes[id] = evaluate(0.5);
+      for (let arm = 0; arm < 2; arm++) {
+        const count = 14;
+        arms.set(`${id}:${neighbors[arm]}`, Array.from({length: count+1}, (_, i) => evaluate(0.5 + (arm ? 0.5 : -0.5)*i/count)));
+      }
+    } else {
+      if (neighbors.length === 1 && Math.hypot(original[id].x, original[id].y) > 0.83) {
+        const to = original[neighbors[0]], length = distance(original[id], to);
+        nodes[id] = { x: original[id].x + (to.x-original[id].x)*0.025/length, y: original[id].y + (to.y-original[id].y)*0.025/length };
+      }
+      for (let arm = 0; arm < neighbors.length; arm++) arms.set(`${id}:${neighbors[arm]}`, linePoints(nodes[id], mids[arm]));
+    }
   }
-  if (new Set(parent.map((_, id) => root(id))).size !== 1) return null;
-  for (const edge of candidates.sort((a, b) => a.tie - b.tie)) {
-    if (safeEdges.some(existing => existing.a === edge.a && existing.b === edge.b)) continue;
-    const fitted = fitClearCurve(points, edge, random, safeEdges, clearanceIndex);
-    if (fitted) { safeEdges.push(fitted); clearanceIndex.add(fitted); }
-  }
-  return safeEdges;
+  return edges.map(edge => {
+    const points = [...arms.get(`${edge.a}:${edge.b}`), ...[...arms.get(`${edge.b}:${edge.a}`)].reverse().slice(1)];
+    const length = points.slice(1).reduce((total, point, i) => total + distance(point, points[i]), 0);
+    return { ...edge, points, length, curvature: 0 };
+  });
 }
 
 function makeOrganicTree(points, candidates, random) {
@@ -170,23 +148,6 @@ function makeOrganicTree(points, candidates, random) {
     tree.push({ ...edge });
   }
   return reached.size === points.length ? tree : null;
-}
-
-function bezier(p0, p3, firstOffset, secondOffset = firstOffset) {
-  const dx = p3.x - p0.x, dy = p3.y - p0.y, length = Math.hypot(dx, dy) || 1;
-  const nx = -dy / length, ny = dx / length;
-  const p1 = { x: p0.x + dx / 3 + nx * firstOffset, y: p0.y + dy / 3 + ny * firstOffset };
-  const p2 = { x: p0.x + dx * 2 / 3 + nx * secondOffset, y: p0.y + dy * 2 / 3 + ny * secondOffset };
-  const count = Math.max(10, Math.ceil(length / SEGMENT_STEP));
-  const points = [];
-  for (let index = 0; index <= count; index++) {
-    const t = index / count, u = 1 - t;
-    points.push({
-      x: u ** 3 * p0.x + 3 * u ** 2 * t * p1.x + 3 * u * t ** 2 * p2.x + t ** 3 * p3.x,
-      y: u ** 3 * p0.y + 3 * u ** 2 * t * p1.y + 3 * u * t ** 2 * p2.y + t ** 3 * p3.y,
-    });
-  }
-  return points;
 }
 
 function linePoints(a, b) {
@@ -256,28 +217,6 @@ function segmentDistance(a, b, c, d) {
   return Math.min(pointSegmentDistance(a, c, d), pointSegmentDistance(b, c, d), pointSegmentDistance(c, a, b), pointSegmentDistance(d, a, b));
 }
 
-function curvesAreClear(edges, polylines) {
-  for (let edgeIndex = 0; edgeIndex < edges.length; edgeIndex++) {
-    const edge = edges[edgeIndex], points = polylines[edgeIndex];
-    // Ignore nearby tessellation segments along the same simple curve; only
-    // compare points separated by at least one full corridor diameter.
-    const nonlocalOffset = Math.ceil(CORRIDOR_WIDTH * 2.2 / SEGMENT_STEP);
-    for (let a = 0; a < points.length - 1; a++) for (let b = a + nonlocalOffset; b < points.length - 1; b++) {
-      if (segmentDistance(points[a], points[a + 1], points[b], points[b + 1]) < HALF_WIDTH * 1.7) return false;
-    }
-    for (let otherIndex = edgeIndex + 1; otherIndex < edges.length; otherIndex++) {
-      const other = edges[otherIndex];
-      // Edges sharing an explicit graph node intentionally form one open
-      // junction; distinct graph edges must keep the full capsule clearance.
-      if (edge.a === other.a || edge.a === other.b || edge.b === other.a || edge.b === other.b) continue;
-      for (let a = 0; a < points.length - 1; a++) for (let b = 0; b < polylines[otherIndex].length - 1; b++) {
-        if (segmentDistance(points[a], points[a + 1], polylines[otherIndex][b], polylines[otherIndex][b + 1]) < CLEARANCE) return false;
-      }
-    }
-  }
-  return true;
-}
-
 function candidateCurveIsClear(candidate, existing, clearanceIndex = null) {
   const nonlocalOffset = Math.ceil(CORRIDOR_WIDTH * 2.2 / SEGMENT_STEP);
   for (let a = 0; a < candidate.points.length - 1; a++) {
@@ -292,7 +231,12 @@ function candidateCurveIsClear(candidate, existing, clearanceIndex = null) {
       : existing.flatMap(edge => edge.points.slice(0, -1).map((point, index) => ({ a: point, b: edge.points[index + 1], edge })));
     for (const segment of possible) {
       // Curves joined at the same explicit node form a genuine open junction.
-      if (sharesNode(segment.edge)) continue;
+      if (sharesNode(segment.edge)) {
+        const shared = [candidate.a, candidate.b].filter(id => id === segment.edge.a || id === segment.edge.b);
+        const node = shared.map(id => candidate.a === id ? candidate.points[0] : candidate.points.at(-1));
+        if (node.some(point => Math.min(distance(start, point), distance(end, point)) < 0.24
+          && Math.min(distance(segment.a, point), distance(segment.b, point)) < 0.24)) continue;
+      }
       if (segmentDistance(start, end, segment.a, segment.b) < CLEARANCE) return false;
     }
   }
@@ -384,6 +328,16 @@ function buildSpatialIndex(edges, extensions) {
 
 function attachOrganicGeometryQueries(geometry, exit, spatial = buildSpatialIndex(geometry.edges, geometry.extensions)) {
   geometry.spatial = spatial;
+  // The visible contour is the boundary of the UNION. Eroding each tube
+  // separately creates false barriers inside broad junctions. Query the same
+  // contour here, reserving the full footprint plus the contour error bound.
+  const walls = buildSpatialIndex(geometry.wallPaths[0].map(points => ({ points })), geometry.boundaryPaths.map(points => ({ kind: 'rim', points })));
+  geometry.wallClearance = point => walls.distanceTo(point);
+  geometry.clearanceAt = point => ({
+    passageDistance: spatial.distanceTo(point), wallDistance: walls.distanceTo(point),
+    requiredFootprint: CENTER_CLEARANCE, contourTolerance: 0.004,
+    legalCenterWidth: 2 * (geometry.legalRadius - 0.004),
+  });
   geometry.isLegalPoint = (point, tolerance = 0) => {
     const radial = Math.hypot(point.x, point.y);
     if (radial > geometry.radius + Math.max(tolerance, 1e-8)) {
@@ -391,7 +345,13 @@ function attachOrganicGeometryQueries(geometry, exit, spatial = buildSpatialInde
       const crossExit = Math.abs((point.x - exit.position.x) * exit.direction.y - (point.y - exit.position.y) * exit.direction.x);
       if (alongExit < -tolerance || alongExit > 0.126 + tolerance || crossExit > geometry.legalRadius + tolerance) return false;
     }
-    return spatial.distanceTo(point) <= geometry.legalRadius + tolerance;
+    const passageDistance = spatial.distanceTo(point);
+    if (passageDistance > geometry.halfWidth + tolerance) return false;
+    // Reserve the footprint from the actual union contour and the rim; broad
+    // junctions no longer inherit the narrower individual-tube center limit.
+    const wallClearance = walls.distanceTo(point);
+    return wallClearance + tolerance >= CENTER_CLEARANCE + 0.004;
+
   };
   geometry.distanceToPassage = point => spatial.distanceTo(point);
   geometry.containsMazePoint = point => geometry.isLegalPoint(point);
@@ -512,7 +472,25 @@ function makeBoundaryPaths(portals) {
 }
 
 function qualityFor(path, graph, nodes, routeEdges, allEdges) {
-  const decisions = path.slice(0, -1).filter(node => graph[node].length >= 3).length;
+  const routeSet = new Set(path);
+  const alternativeDepth = (origin, next) => {
+    const pending = [[next, 0]], visited = new Set([origin]); let depth = 0;
+    while (pending.length) {
+      const [node, length] = pending.pop();
+      if (visited.has(node)) continue;
+      visited.add(node); depth = Math.max(depth, length);
+      for (const to of graph[node]) if (!visited.has(to)) {
+        const edge = allEdges.find(item => item.a === node && item.b === to || item.b === node && item.a === to);
+        const total = length + edge.length;
+        if (routeSet.has(to)) depth = Math.max(depth, total);
+        else pending.push([to, total]);
+      }
+    }
+    const initial = allEdges.find(item => item.a === origin && item.b === next || item.b === origin && item.a === next);
+    return depth + initial.length;
+  };
+  const decisions = path.slice(1, -1).filter((node, index) => graph[node].some(next => next !== path[index] && next !== path[index + 2] && alternativeDepth(node, next) >= 0.38)).length;
+  const rawJunctions = path.slice(1, -1).filter(node => graph[node].length >= 3).length;
   const routeNodes = new Set(path), visited = new Set(routeNodes), branches = [];
   for (let node = 0; node < graph.length; node++) {
     if (visited.has(node)) continue;
@@ -531,7 +509,7 @@ function qualityFor(path, graph, nodes, routeEdges, allEdges) {
   return {
     solutionLength: routeEdges.reduce((sum, id) => sum + allEdges[id].length, 0),
     meaningfulDecisions: decisions,
-    routeJunctions: decisions,
+    routeJunctions: rawJunctions,
     branchCount: branches.length,
     optionalBranchLengths: branches.map(branch => branch.length),
     optionalBranchNodeCounts: branches.map(branch => branch.nodes),
@@ -544,7 +522,7 @@ function generateCandidate(seed, attempt, selectionMode = 'qa-prototype') {
   const random = createOrganicRandom((Number(seed) + Math.imul(attempt + 1, 0x9e3779b1)) >>> 0);
   let nodes;
   try { nodes = sampleDisk(random); } catch { return { rejected: 'point-spacing' }; }
-  const spatialEdges = makeSafeSpatialNetwork(nodes, random);
+  const spatialEdges = makeSafeSpatialNetwork(nodes);
   if (!spatialEdges) return { rejected: 'spatial-graph' };
   const tree = makeOrganicTree(nodes, spatialEdges, random);
   if (!tree) return { rejected: 'spatial-tree' };
@@ -552,21 +530,36 @@ function generateCandidate(seed, attempt, selectionMode = 'qa-prototype') {
   const curved = tree;
   const reconnects = addSpatialLoops(random, nodes, tree, spatialEdges, curved, graph);
   if (reconnects.length < TARGET_RECONNECTION_LOOPS) return { rejected: `insufficient-safe-reconnections-${reconnects.length}` };
-  const mazeEdges = [...curved, ...reconnects];
-  const allCurves = [...curved, ...reconnects];
+  const allCurves = flowCurves(nodes, [...curved, ...reconnects], graph);
+  const junctionAngles = [];
+  for (let node = 0; node < nodes.length; node++) {
+    const arms = allCurves.filter(edge => edge.a === node || edge.b === node).map(edge => {
+      const points = edge.a === node ? edge.points : [...edge.points].reverse();
+      const point = points.find(point => distance(point, nodes[node]) >= 0.04) ?? points.at(-1);
+      return Math.atan2(point.y - nodes[node].y, point.x - nodes[node].x);
+    });
+    for (let a = 0; a < arms.length; a++) for (let b = a + 1; b < arms.length; b++) junctionAngles.push(angularDistance(arms[a], arms[b]));
+  }
+  if (Math.min(...junctionAngles) < Math.PI / 2) return { rejected: 'acute-junction' };
+  const clearanceIndex = createCurveClearanceIndex();
+  for (const edge of allCurves) {
+    if (!candidateCurveIsClear(edge, [], clearanceIndex)) return { rejected: 'flow-clearance' };
+    clearanceIndex.add(edge);
+  }
+  const mazeEdges = allCurves;
 
   const entrancePortals = [];
   const exitPortals = [];
   const allCurvePolylines = allCurves.map(edge => edge.points);
   for (let nodeId = 0; nodeId < graph.length; nodeId++) {
-    for (const neighborId of graph[nodeId]) {
-      const entrance = radialPortal(nodes[nodeId], nodes[neighborId]);
+    for (const neighborId of graph[nodeId].length === 1 ? graph[nodeId] : []) {
+      const entrance = radialPortal(nodes[nodeId], { x: nodes[nodeId].x * 0.9, y: nodes[nodeId].y * 0.9 });
       if (!entrance) continue;
       const points = linePoints(nodes[nodeId], entrance.boundary);
       if (extensionIsClear(nodeId, neighborId, points, allCurves, allCurvePolylines, nodes)) entrancePortals.push({ nodeId, ...entrance, points });
     }
     if (graph[nodeId].length === 1) {
-      const parent = nodes[graph[nodeId][0]], exit = radialPortal(nodes[nodeId], parent);
+      const exit = radialPortal(nodes[nodeId], { x: nodes[nodeId].x * 0.9, y: nodes[nodeId].y * 0.9 });
       if (!exit) continue;
       const points = linePoints(nodes[nodeId], exit.boundary);
       if (extensionIsClear(nodeId, graph[nodeId][0], points, allCurves, allCurvePolylines, nodes)) exitPortals.push({ nodeId, ...exit, points });
@@ -574,7 +567,7 @@ function generateCandidate(seed, attempt, selectionMode = 'qa-prototype') {
   }
   const pairs = [];
   for (const entrance of entrancePortals) for (const exit of exitPortals) {
-    if (entrance.nodeId === exit.nodeId || angularDistance(entrance.angle, exit.angle) < 1.0) continue;
+    if (entrance.nodeId === exit.nodeId || angularDistance(entrance.angle, exit.angle) < 1.9) continue;
     let portalClear = true;
     for (let a = 0; a < entrance.points.length - 1 && portalClear; a++) for (let b = 0; b < exit.points.length - 1; b++) {
       if (segmentDistance(entrance.points[a], entrance.points[a + 1], exit.points[b], exit.points[b + 1]) < CLEARANCE) { portalClear = false; break; }
@@ -584,6 +577,11 @@ function generateCandidate(seed, attempt, selectionMode = 'qa-prototype') {
     const routeEdges = [];
     for (let index = 1; index < path.length; index++) routeEdges.push(mazeEdges.findIndex(edge => (edge.a === path[index - 1] && edge.b === path[index]) || (edge.b === path[index - 1] && edge.a === path[index])));
     const quality = qualityFor(path, graph, nodes, routeEdges, mazeEdges);
+    const routePoints = routeEdges.flatMap(id => mazeEdges[id].points);
+    const quadrants = new Set(routePoints.map(point => Number(point.x >= 0) + 2 * Number(point.y >= 0)));
+    quality.routeQuadrants = quadrants.size;
+    quality.perimeterRouteFraction = routePoints.filter(point => Math.hypot(point.x, point.y) > 0.74).length / routePoints.length;
+    if (quality.routeQuadrants < 3 || quality.perimeterRouteFraction > 0.5) continue;
     if (quality.solutionLength < MIN_SOLUTION_LENGTH || quality.meaningfulDecisions < MIN_ROUTE_DECISIONS
       || quality.branchCount < 2 || quality.largestOptionalBranch < 0.52) continue;
     const score = quality.meaningfulDecisions * 2 + Math.min(quality.solutionLength, 5) * 0.7
@@ -619,8 +617,18 @@ function generateCandidate(seed, attempt, selectionMode = 'qa-prototype') {
   }, exit, spatial);
   const portalLength = chosen.entrance.points.slice(1).reduce((sum, point, i) => sum + distance(point, chosen.entrance.points[i]), 0)
     + chosen.exit.points.slice(1).reduce((sum, point, i) => sum + distance(point, chosen.exit.points[i]), 0);
-  const quality = { ...chosen.quality, solutionLength: chosen.quality.solutionLength + portalLength,
-    minimumCorridorClearance: CLEARANCE, exitInternalDegree: 1, exitGatedCells: 0 };
+  let minimumCenterlineWallClearance = Infinity;
+  for (const edge of allCurves) for (let index = 0; index < edge.points.length; index++) {
+    const point = edge.points[index];
+    minimumCenterlineWallClearance = Math.min(minimumCenterlineWallClearance, geometry.wallClearance(point));
+    if (index > 0 && index < edge.points.length - 1) {
+      const a = edge.points[index-1], b = edge.points[index+1], length = distance(a,b);
+      for (const sign of [-1,1]) if (!geometry.isLegalPoint({ x: point.x-sign*(b.y-a.y)/length*0.02, y:point.y+sign*(b.x-a.x)/length*0.02 })) return { rejected: 'usable-corridor-clearance' };
+    }
+  }
+  if (minimumCenterlineWallClearance < CENTER_CLEARANCE + 0.024) return { rejected: 'rim-footprint-clearance' };
+  const quality = { ...chosen.quality, minimumCenterlineWallClearance, solutionLength: chosen.quality.solutionLength + portalLength,
+    minimumCorridorClearance: CLEARANCE, minimumJunctionAngle: Math.min(...junctionAngles), usableCenterWidth: 2 * (LEGAL_RADIUS - 0.004), cycleRank: TARGET_RECONNECTION_LOOPS, exitInternalDegree: 1, exitGatedCells: 0 };
   const geometryFingerprint = fingerprint(JSON.stringify({ nodes: nodes.map(pointKey), edges: allCurves.map(edge => [edge.a, edge.b, edge.curvature.toFixed(5), edge.firstBend?.toFixed(5), edge.secondBend?.toFixed(5)]), entrance: chosen.entrance.nodeId, exit: chosen.exit.nodeId }));
   const curveLengths = allCurves.map(edge => edge.points.slice(1).reduce((sum, point, i) => sum + distance(point, edge.points[i]), 0));
   const qaPrototype = selectionMode === 'qa-prototype';
@@ -715,12 +723,12 @@ export function getOrganicSolutionPolyline(maze) {
 /** Structural and geometric checks used by the deterministic prototype audit. */
 export function validateOrganicMaze(maze) {
   if (maze?.mazeFormat !== 'organic' || !['organic-circle', 'circle'].includes(maze.shapeId) || !maze.geometry || !maze.nodes?.length || !maze.edges?.length) return false;
-  if (maze.nodes.length < INTERIOR_NODE_COUNT || maze.graph.length !== maze.nodes.length) return false;
+  if (maze.nodes.length !== INTERIOR_NODE_COUNT || maze.graph.length !== maze.nodes.length || maze.graph.some(neighbors => neighbors.length > 3)) return false;
   if (maze.graph.some(neighbors => neighbors.some(id => !Number.isInteger(id) || !maze.nodes[id]))) return false;
   const reached = new Set([0]), queue = [0];
   for (let index = 0; index < queue.length; index++) for (const next of maze.graph[queue[index]]) if (!reached.has(next)) { reached.add(next); queue.push(next); }
   const internalEdgeCount = maze.edges.length - 2; // Exclude entrance and exit portal connectors.
-  if (reached.size !== maze.nodes.length || internalEdgeCount !== maze.graph.reduce((sum, neighbors) => sum + neighbors.length, 0) / 2 || internalEdgeCount - maze.nodes.length + 1 < TARGET_RECONNECTION_LOOPS) return false;
+  if (reached.size !== maze.nodes.length || internalEdgeCount !== maze.graph.reduce((sum, neighbors) => sum + neighbors.length, 0) / 2 || internalEdgeCount - maze.nodes.length + 1 !== TARGET_RECONNECTION_LOOPS) return false;
   for (let node = 0; node < maze.graph.length; node++) {
     if (new Set(maze.graph[node]).size !== maze.graph[node].length) return false;
     for (const neighbor of maze.graph[node]) if (!maze.graph[neighbor]?.includes(node)) return false;
@@ -754,5 +762,5 @@ export const ORGANIC_CIRCLE_CONSTANTS = Object.freeze({
   pencilRadius: PENCIL_RADIUS, inkRadius: INK_RADIUS, legalRadius: LEGAL_RADIUS,
   viewRadius: WORLD_VIEW_RADIUS, unitsPerSecond: 0.42,
   interiorNodeCount: INTERIOR_NODE_COUNT, targetReconnectionLoops: TARGET_RECONNECTION_LOOPS,
-  minimumSolutionLength: MIN_SOLUTION_LENGTH, minimumRouteDecisions: MIN_ROUTE_DECISIONS,
+  minimumSolutionLength: MIN_SOLUTION_LENGTH, minimumRouteDecisions: MIN_ROUTE_DECISIONS, minimumUsableCenterWidth: 2 * (LEGAL_RADIUS - 0.004), minimumEndpointAngle: 1.9,
 });

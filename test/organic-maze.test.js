@@ -23,9 +23,12 @@ test('organic circle generation is seeded, connected, valid, and varies between 
   assert.notEqual(first.layoutFingerprint, another.layoutFingerprint);
   for (const maze of [first, repeated, another]) {
     assert.equal(validateOrganicMaze(maze), true);
-    assert.equal(maze.nodes.length, 46);
-    assert.ok(maze.edges.length >= maze.nodes.length + 7, 'the maze has a substantially looped spatial passage network and two portals');
-    assert.ok(maze.graph.reduce((sum, neighbors) => sum + neighbors.length, 0) / 2 - maze.nodes.length + 1 >= 7, 'internal geometry has at least seven independent cycles');
+    assert.equal(maze.nodes.length, ORGANIC_CIRCLE_CONSTANTS.interiorNodeCount);
+    assert.equal(maze.edges.length, maze.nodes.length + 2, 'one deliberate cycle and two portals');
+    assert.equal(maze.graph.reduce((sum, neighbors) => sum + neighbors.length, 0) / 2 - maze.nodes.length + 1, 1);
+    assert.ok(maze.graph.every(neighbors => neighbors.length <= 3));
+    assert.ok(maze.quality.minimumJunctionAngle >= Math.PI / 2);
+    assert.ok(maze.quality.usableCenterWidth >= 0.078);
     assert.equal(maze.quality.exitInternalDegree, 1);
     assert.equal(maze.quality.exitGatedCells, 0);
     assert.ok(maze.quality.solutionLength >= ORGANIC_CIRCLE_CONSTANTS.minimumSolutionLength);
@@ -192,10 +195,11 @@ test('background-generation payload hydrates the same collision geometry and tra
   assert.equal(completed, true);
 });
 
-test('dense Organic Circle quality improves on the Phase 4B decision baseline', () => {
+test('maze-first Circle counts substantial alternatives rather than short decorative stubs', () => {
   const batch = Array.from({ length: 24 }, (_, seed) => createOrganicCircleMaze({ seed }));
   const meanDecisions = batch.reduce((total, maze) => total + maze.quality.meaningfulDecisions, 0) / batch.length;
-  assert.ok(meanDecisions >= 5.5, `mean real route decisions ${meanDecisions.toFixed(2)} exceeds the historic 4.07 average`);
+  assert.ok(meanDecisions >= 4, `every accepted route has substantial choices (${meanDecisions.toFixed(2)} mean)`);
+  assert.ok(batch.every(maze => maze.quality.meaningfulDecisions <= maze.quality.routeJunctions));
   assert.ok(Math.min(...batch.map(maze => maze.quality.meaningfulDecisions)) >= ORGANIC_CIRCLE_CONSTANTS.minimumRouteDecisions);
-  assert.ok(batch.every(maze => maze.nodes.length === 46 && maze.quality.exitInternalDegree === 1 && maze.quality.exitGatedCells === 0));
+  assert.ok(batch.every(maze => maze.nodes.length === ORGANIC_CIRCLE_CONSTANTS.interiorNodeCount && maze.quality.exitInternalDegree === 1 && maze.quality.exitGatedCells === 0));
 });

@@ -1,5 +1,7 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { mkdir, writeFile, mkdtemp, rm } from 'node:fs/promises';
+import { dirname, resolve, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { organicWallGeometry } from '../src/organic-maze.js';
 import { getShape } from '../src/shapes.js';
@@ -12,7 +14,17 @@ const firstSeed = Number(args.get('from') ?? 0);
 const count = Number(args.get('count') ?? 20);
 const columns = Number(args.get('columns') ?? 5);
 const output = resolve(args.get('output') ?? 'docs/assets/ORGANIC_CIRCLE_CONTACT.svg');
-const circle = getShape('circle');
+let circle = getShape('circle');
+let baselineFolder = null;
+if (args.has('revision')) {
+  const revision = args.get('revision');
+  if (!/^[a-f0-9]{7,40}$/.test(revision)) throw new TypeError('Use a verified commit SHA for --revision.');
+  baselineFolder = await mkdtemp(join(tmpdir(), 'maze-circle-comparison-'));
+  const file = join(baselineFolder, 'organic.mjs');
+  await writeFile(file, execFileSync('git', ['show', `${revision}:src/organic-maze.js`], { encoding: 'utf8' }));
+  const module = await import(pathToFileURL(file));
+  circle = { generator: (_random, seed) => module.createOrganicCircleMaze({ seed }) };
+}
 if (!circle) throw new Error('The public Circle shape is not registered.');
 if (!Number.isSafeInteger(firstSeed) || !Number.isSafeInteger(count) || count < 1 || count > 100 || !Number.isSafeInteger(columns) || columns < 1) {
   throw new RangeError('Use integer --from, --count (1–100), and --columns values.');
@@ -38,4 +50,8 @@ for (let index = 0; index < count; index++) {
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${cellWidth * columns}" height="${cellHeight * rows + 42}" viewBox="0 0 ${cellWidth * columns} ${cellHeight * rows + 42}"><rect width="100%" height="100%" fill="${colors.paper}"/><text x="24" y="30" fill="${colors.ink}" font-family="Georgia, serif" font-size="20" font-weight="700">Organic Circle · production wall geometry</text><g transform="translate(0,42)">${tiles.join('')}</g></svg>`;
 await mkdir(dirname(output), { recursive: true });
 await writeFile(output, svg);
+if (baselineFolder) {
+  if (dirname(resolve(baselineFolder)) !== resolve(tmpdir())) throw new Error('Unexpected comparison directory');
+  await rm(baselineFolder, { recursive: true });
+}
 console.log(`Rendered ${count} production geometry mazes (seeds ${firstSeed}–${firstSeed + count - 1}) to ${output}`);

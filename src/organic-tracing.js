@@ -97,7 +97,7 @@ export function createOrganicTraceSession(maze) {
     exitBoundaryReached: completionCommitted, completionCommitted,
     exitCell: null, exitSide: 'circular', finishPosition: completionCommitted ? copy(position) : null,
     completionReason: completionCommitted ? 'designated-organic-exit-crossing' : null,
-    invalidPerimeterAttempts, strokeCells: [], strokeBreaks: [],
+    invalidPerimeterAttempts, clearance: maze.geometry.clearanceAt?.(position) ?? null, strokeCells: [], strokeBreaks: [],
   });
   return {
     get path() { return route; }, get stroke() { return stroke; }, get strokeBreaks() { return []; },

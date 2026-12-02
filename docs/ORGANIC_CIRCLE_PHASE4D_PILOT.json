@@ -1,0 +1,1892 @@
+{
+  "format": "maze-adventure-organic-circle-phase4d-audit-v1",
+  "label": "pilot",
+  "generatedAt": "2026-12-02T04:23:27.875Z",
+  "method": "Actual registered Circle generator (shape selection mode chosen), shared organic tracer, public Circle gameplay adapter",
+  "summary": {
+    "sampleCount": 20,
+    "seeds": [
+      0,
+      19
+    ],
+    "validSamples": 20,
+    "uniqueLayouts": 20,
+    "geometryAndTracerPasses": {
+      "publicCircleRegistryAdapter": 20,
+      "connectedTopology": 20,
+      "legalRouteCompletion": 20,
+      "curvedWallStops": 20,
+      "collisionRedirections": 20,
+      "unauthorizedPerimeterStops": 20,
+      "duplicateInkPointsOnRepeatedProbe": 0,
+      "curvedWallCrossings": 0,
+      "prematureCompletions": 0
+    },
+    "nodeCount": {
+      "min": 42,
+      "p10": 42,
+      "median": 42,
+      "mean": 42,
+      "p90": 42,
+      "p95": 42,
+      "max": 42
+    },
+    "edgeCount": {
+      "min": 42,
+      "p10": 42,
+      "median": 42,
+      "mean": 42,
+      "p90": 42,
+      "p95": 42,
+      "max": 42
+    },
+    "cycleRank": {
+      "min": 1,
+      "p10": 1,
+      "median": 1,
+      "mean": 1,
+      "p90": 1,
+      "p95": 1,
+      "max": 1
+    },
+    "activeJunctionCount": {
+      "min": 5,
+      "p10": 5,
+      "median": 6,
+      "mean": 6.35,
+      "p90": 7,
+      "p95": 7,
+      "max": 8
+    },
+    "solutionLength": {
+      "min": 3.40053,
+      "p10": 3.40833,
+      "median": 4.61022,
+      "mean": 4.425678000000001,
+      "p90": 4.86677,
+      "p95": 5.2331,
+      "max": 5.24764
+    },
+    "meaningfulDecisions": {
+      "min": 4,
+      "p10": 4,
+      "median": 5,
+      "mean": 4.55,
+      "p90": 5,
+      "p95": 5,
+      "max": 5
+    },
+    "optionalBranchCount": {
+      "min": 3,
+      "p10": 3,
+      "median": 4,
+      "mean": 4.15,
+      "p90": 6,
+      "p95": 6,
+      "max": 6
+    },
+    "largestOptionalBranchLength": {
+      "min": 1.2286,
+      "p10": 1.59481,
+      "median": 2.06718,
+      "mean": 2.2748514999999996,
+      "p90": 3.27711,
+      "p95": 3.44502,
+      "max": 3.46989
+    },
+    "largestOptionalBranchDepth": {
+      "min": 0.84543,
+      "p10": 1.03966,
+      "median": 1.44102,
+      "mean": 1.7018285,
+      "p90": 2.6253,
+      "p95": 3.22463,
+      "max": 3.2533
+    },
+    "largestDeadEndLength": {
+      "min": 0.84235,
+      "p10": 0.84543,
+      "median": 1.44102,
+      "mean": 1.6835650000000002,
+      "p90": 2.6253,
+      "p95": 3.22463,
+      "max": 3.2533
+    },
+    "deadEndCount": {
+      "min": 5,
+      "p10": 5,
+      "median": 6,
+      "mean": 6.35,
+      "p90": 7,
+      "p95": 7,
+      "max": 8
+    },
+    "interiorCoveragePercent": {
+      "min": 50.152,
+      "p10": 50.162,
+      "median": 50.578,
+      "mean": 50.533100000000005,
+      "p90": 50.72,
+      "p95": 50.741,
+      "max": 50.802
+    },
+    "largestUnusedRegionPercent": {
+      "min": 12.114,
+      "p10": 12.449,
+      "median": 18.07,
+      "mean": 18.1108,
+      "p90": 22.504,
+      "p95": 24.432,
+      "max": 24.645
+    },
+    "radialCoveragePercent": [
+      {
+        "min": 55.139,
+        "p10": 55.401,
+        "median": 59.756,
+        "mean": 60.22199999999998,
+        "p90": 65.331,
+        "p95": 65.592,
+        "max": 66.812
+      },
+      {
+        "min": 53.75,
+        "p10": 54.085,
+        "median": 56.921,
+        "mean": 56.60965000000001,
+        "p90": 58.72,
+        "p95": 58.78,
+        "max": 59.146
+      },
+      {
+        "min": 43.662,
+        "p10": 44.123,
+        "median": 44.584,
+        "mean": 44.812,
+        "p90": 45.578,
+        "p95": 45.744,
+        "max": 46.039
+      }
+    ],
+    "enclosedRegionCount": {
+      "min": 1,
+      "p10": 1,
+      "median": 1,
+      "mean": 1,
+      "p90": 1,
+      "p95": 1,
+      "max": 1
+    },
+    "enclosedArea": {
+      "min": 0.0397281887755102,
+      "p10": 0.0397281887755102,
+      "median": 0.04085522959183673,
+      "mean": 0.08575371811224489,
+      "p90": 0.2209,
+      "p95": 0.281478443877551,
+      "max": 0.33642168367346936
+    },
+    "enclosedPerimeter": {
+      "min": 0.8728571428571429,
+      "p10": 0.9064285714285715,
+      "median": 0.94,
+      "mean": 1.705428571428571,
+      "p90": 3.9614285714285713,
+      "p95": 5.102857142857143,
+      "max": 6.277857142857143
+    },
+    "enclosedCompactness": {
+      "min": 0.10726819835815186,
+      "p10": 0.1358401601859506,
+      "median": 0.5850414890613646,
+      "mean": 0.49511952389811154,
+      "p90": 0.6248709667634018,
+      "p95": 0.6248709667634018,
+      "max": 0.6552730238996461
+    },
+    "quadrantCoverage": [
+      {
+        "min": 43.95292207792208,
+        "p10": 45.2922077922078,
+        "median": 49.95941558441558,
+        "mean": 50.67167207792207,
+        "p90": 54.99188311688312,
+        "p95": 55.39772727272727,
+        "max": 56.69642857142857
+      },
+      {
+        "min": 44.19642857142857,
+        "p10": 45.8198051948052,
+        "median": 50.04058441558441,
+        "mean": 50.70413961038961,
+        "p90": 55.31655844155844,
+        "p95": 55.7224025974026,
+        "max": 56.61525974025974
+      },
+      {
+        "min": 44.76461038961039,
+        "p10": 44.92694805194805,
+        "median": 50.121753246753244,
+        "mean": 50.49107142857144,
+        "p90": 54.05844155844156,
+        "p95": 54.788961038961034,
+        "max": 57.62987012987013
+      },
+      {
+        "min": 43.18181818181818,
+        "p10": 45.3327922077922,
+        "median": 50.771103896103895,
+        "mean": 50.265827922077925,
+        "p90": 54.342532467532465,
+        "p95": 54.6672077922078,
+        "max": 56.574675324675326
+      }
+    ],
+    "minimumWallClearance": 0.0702466698116449,
+    "minimumJunctionAngle": 2.045780496688714,
+    "offCenterSamples": 41208,
+    "maximumContourError": 0.003275365970665148,
+    "generationDurationMs": {
+      "min": 180.59810000000016,
+      "p10": 231.99249999999984,
+      "median": 409.2387999999992,
+      "mean": 671.486535,
+      "p90": 1609.3162000000011,
+      "p95": 1904.801,
+      "max": 2405.4946
+    },
+    "generationAttempts": {
+      "min": 1,
+      "p10": 1,
+      "median": 2,
+      "mean": 3.35,
+      "p90": 11,
+      "p95": 13,
+      "max": 13
+    },
+    "retrySamples": 11,
+    "maxAttempts": 13,
+    "contourSegmentCount": {
+      "min": 2674,
+      "p10": 2682,
+      "median": 2717,
+      "mean": 2721.25,
+      "p90": 2746,
+      "p95": 2760,
+      "max": 2769
+    },
+    "recordedSampleCount": 20,
+    "timingEnvironment": "win32 x64; Node v24.20.0",
+    "coverageMethod": "Uniform square raster cell-center samples inside the circular playable radius; samples within corridor half-width of a passage centerline count as traversable. Largest unused region is the largest 4-neighbor connected complement component, normalized by all interior raster samples."
+  },
+  "samples": [
+    {
+      "seed": 0,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.659496753246756,
+        "largestUnusedRegionPercent": 16.842532467532468,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.04057346938775511,
+        "largestEnclosedArea": 0.04057346938775511,
+        "enclosedPerimeter": 0.94,
+        "enclosedCompactness": [
+          0.5770272220879213
+        ],
+        "quadrantCoverage": [
+          56.69642857142857,
+          44.19642857142857,
+          49.107142857142854,
+          52.63798701298701
+        ]
+      },
+      "minimumWallClearance": 0.0798025970019129,
+      "lateralSamples": 2042,
+      "maxContourError": 0.002530199639634814,
+      "minimumJunctionAngle": 2.059237044951447,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "8e279056",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 7,
+      "solutionLength": 4.2685,
+      "meaningfulDecisions": 4,
+      "routeJunctions": 7,
+      "optionalBranchCount": 6,
+      "optionalBranchLengths": [
+        2.02686,
+        1.22406,
+        0.82401,
+        0.22289,
+        0.22117,
+        0.21956
+      ],
+      "optionalBranchDepths": [
+        2.02686,
+        1.22406,
+        0.4113,
+        0.22289,
+        0.22117,
+        0.21956
+      ],
+      "largestOptionalBranchDepth": 2.02686,
+      "largestDeadEndLength": 2.02686,
+      "largestOptionalBranch": 2.02686,
+      "deadEndCount": 7,
+      "loopCount": 1,
+      "interiorCoverage": 50.659,
+      "largestUnusedRegionPercent": 16.843,
+      "radialCoveragePercent": [
+        56.533,
+        57.378,
+        45.357
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -2.20622,
+      "exitAngle": 1.42509,
+      "entranceExitAngularSeparation": 2.65187,
+      "entranceExitArcSeparation": 2.49276,
+      "generationAttempts": 2,
+      "generationDurationMs": 842.162,
+      "rejectedCandidates": {
+        "portal-or-route-quality": 1
+      },
+      "contourSegmentCount": 2736,
+      "solutionTracePointCount": 505,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 359,
+        "blockedInk": 366,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 1,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.41599025974026,
+        "largestUnusedRegionPercent": 12.44926948051948,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.10199719387755102,
+        "largestEnclosedArea": 0.10199719387755102,
+        "enclosedPerimeter": 2.0142857142857142,
+        "enclosedCompactness": [
+          0.3159045946109737
+        ],
+        "quadrantCoverage": [
+          48.29545454545455,
+          54.423701298701296,
+          53.61201298701299,
+          45.3327922077922
+        ]
+      },
+      "minimumWallClearance": 0.07980182118907327,
+      "lateralSamples": 2074,
+      "maxContourError": 0.002938099802797217,
+      "minimumJunctionAngle": 2.058706357964721,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "3ac5cb3c",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 6,
+      "solutionLength": 4.61606,
+      "meaningfulDecisions": 4,
+      "routeJunctions": 5,
+      "optionalBranchCount": 4,
+      "optionalBranchLengths": [
+        2.65842,
+        0.82454,
+        0.62411,
+        0.22001
+      ],
+      "optionalBranchDepths": [
+        1.23744,
+        0.82454,
+        0.62411,
+        0.22001
+      ],
+      "largestOptionalBranchDepth": 1.23744,
+      "largestDeadEndLength": 1.23744,
+      "largestOptionalBranch": 2.65842,
+      "deadEndCount": 6,
+      "loopCount": 1,
+      "interiorCoverage": 50.416,
+      "largestUnusedRegionPercent": 12.449,
+      "radialCoveragePercent": [
+        64.808,
+        55.579,
+        44.252
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -2.45755,
+      "exitAngle": 1.17317,
+      "entranceExitAngularSeparation": 2.65247,
+      "entranceExitArcSeparation": 2.49332,
+      "generationAttempts": 1,
+      "generationDurationMs": 337.964,
+      "rejectedCandidates": {},
+      "contourSegmentCount": 2724,
+      "solutionTracePointCount": 576,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 352,
+        "blockedInk": 376,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 2,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.8015422077922,
+        "largestUnusedRegionPercent": 12.11444805194805,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.33642168367346936,
+        "largestEnclosedArea": 0.33642168367346936,
+        "enclosedPerimeter": 6.277857142857143,
+        "enclosedCompactness": [
+          0.10726819835815186
+        ],
+        "quadrantCoverage": [
+          43.95292207792208,
+          55.27597402597403,
+          57.62987012987013,
+          46.3474025974026
+        ]
+      },
+      "minimumWallClearance": 0.07980388697431322,
+      "lateralSamples": 2040,
+      "maxContourError": 0.002960167286841578,
+      "minimumJunctionAngle": 2.045780496688714,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "5756bf00",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 7,
+      "solutionLength": 3.44071,
+      "meaningfulDecisions": 5,
+      "routeJunctions": 5,
+      "optionalBranchCount": 4,
+      "optionalBranchLengths": [
+        2.66183,
+        1.22228,
+        0.86128,
+        0.82292
+      ],
+      "optionalBranchDepths": [
+        1.24049,
+        1.22228,
+        0.82292,
+        0.64127
+      ],
+      "largestOptionalBranchDepth": 1.24049,
+      "largestDeadEndLength": 1.24049,
+      "largestOptionalBranch": 2.66183,
+      "deadEndCount": 7,
+      "loopCount": 1,
+      "interiorCoverage": 50.802,
+      "largestUnusedRegionPercent": 12.114,
+      "radialCoveragePercent": [
+        65.331,
+        55.091,
+        45.136
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -0.51734,
+      "exitAngle": 2.61961,
+      "entranceExitAngularSeparation": 3.13696,
+      "entranceExitArcSeparation": 2.94874,
+      "generationAttempts": 1,
+      "generationDurationMs": 387.049,
+      "rejectedCandidates": {},
+      "contourSegmentCount": 2769,
+      "solutionTracePointCount": 410,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 259,
+        "blockedInk": 267,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 3,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.59862012987013,
+        "largestUnusedRegionPercent": 22.311282467532468,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.04085522959183673,
+        "largestEnclosedArea": 0.04085522959183673,
+        "enclosedPerimeter": 0.9064285714285715,
+        "enclosedCompactness": [
+          0.6248709667634018
+        ],
+        "quadrantCoverage": [
+          49.310064935064936,
+          49.95941558441558,
+          50.40584415584416,
+          52.71915584415584
+        ]
+      },
+      "minimumWallClearance": 0.0798036201139279,
+      "lateralSamples": 2042,
+      "maxContourError": 0.002119755623155445,
+      "minimumJunctionAngle": 2.061388704189916,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "008c518e",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 7,
+      "solutionLength": 4.86677,
+      "meaningfulDecisions": 5,
+      "routeJunctions": 7,
+      "optionalBranchCount": 6,
+      "optionalBranchLengths": [
+        1.2286,
+        0.82999,
+        0.81968,
+        0.8187,
+        0.22132,
+        0.22
+      ],
+      "optionalBranchDepths": [
+        1.2286,
+        0.82999,
+        0.8187,
+        0.40632,
+        0.22132,
+        0.22
+      ],
+      "largestOptionalBranchDepth": 1.2286,
+      "largestDeadEndLength": 1.2286,
+      "largestOptionalBranch": 1.2286,
+      "deadEndCount": 7,
+      "loopCount": 1,
+      "interiorCoverage": 50.599,
+      "largestUnusedRegionPercent": 22.311,
+      "radialCoveragePercent": [
+        56.359,
+        58.14,
+        44.823
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -2.34201,
+      "exitAngle": 1.83508,
+      "entranceExitAngularSeparation": 2.1061,
+      "entranceExitArcSeparation": 1.97973,
+      "generationAttempts": 1,
+      "generationDurationMs": 376.345,
+      "rejectedCandidates": {},
+      "contourSegmentCount": 2734,
+      "solutionTracePointCount": 590,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 342,
+        "blockedInk": 350,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 4,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.30438311688312,
+        "largestUnusedRegionPercent": 20.758928571428573,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.040291709183673474,
+        "largestEnclosedArea": 0.040291709183673474,
+        "enclosedPerimeter": 0.9064285714285715,
+        "enclosedCompactness": [
+          0.6162520568770101
+        ],
+        "quadrantCoverage": [
+          45.2922077922078,
+          56.61525974025974,
+          53.73376623376623,
+          45.576298701298704
+        ]
+      },
+      "minimumWallClearance": 0.07295123889735844,
+      "lateralSamples": 2102,
+      "maxContourError": 0.002382716178328609,
+      "minimumJunctionAngle": 2.061342953380752,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "31384db1",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 5,
+      "solutionLength": 4.61022,
+      "meaningfulDecisions": 4,
+      "routeJunctions": 4,
+      "optionalBranchCount": 3,
+      "optionalBranchLengths": [
+        3.27711,
+        0.62224,
+        0.39585
+      ],
+      "optionalBranchDepths": [
+        2.45564,
+        0.62224,
+        0.39585
+      ],
+      "largestOptionalBranchDepth": 2.45564,
+      "largestDeadEndLength": 2.45564,
+      "largestOptionalBranch": 3.27711,
+      "deadEndCount": 5,
+      "loopCount": 1,
+      "interiorCoverage": 50.304,
+      "largestUnusedRegionPercent": 20.759,
+      "radialCoveragePercent": [
+        57.404,
+        55.64,
+        45.578
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -0.13238,
+      "exitAngle": 3.00923,
+      "entranceExitAngularSeparation": 3.14158,
+      "entranceExitArcSeparation": 2.95308,
+      "generationAttempts": 1,
+      "generationDurationMs": 231.992,
+      "rejectedCandidates": {},
+      "contourSegmentCount": 2682,
+      "solutionTracePointCount": 586,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 344,
+        "blockedInk": 354,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 5,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.15219155844156,
+        "largestUnusedRegionPercent": 20.72849025974026,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.0397281887755102,
+        "largestEnclosedArea": 0.0397281887755102,
+        "enclosedPerimeter": 0.8728571428571429,
+        "enclosedCompactness": [
+          0.6552730238996461
+        ],
+        "quadrantCoverage": [
+          51.94805194805194,
+          46.26623376623377,
+          50.121753246753244,
+          52.27272727272727
+        ]
+      },
+      "minimumWallClearance": 0.07455669440606118,
+      "lateralSamples": 2102,
+      "maxContourError": 0.002727415058470184,
+      "minimumJunctionAngle": 2.055055203643655,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "4497470e",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 5,
+      "solutionLength": 3.80336,
+      "meaningfulDecisions": 4,
+      "routeJunctions": 4,
+      "optionalBranchCount": 3,
+      "optionalBranchLengths": [
+        3.44502,
+        1.0232,
+        0.62324
+      ],
+      "optionalBranchDepths": [
+        3.22463,
+        0.62324,
+        0.41259
+      ],
+      "largestOptionalBranchDepth": 3.22463,
+      "largestDeadEndLength": 3.22463,
+      "largestOptionalBranch": 3.44502,
+      "deadEndCount": 5,
+      "loopCount": 1,
+      "interiorCoverage": 50.152,
+      "largestUnusedRegionPercent": 20.728,
+      "radialCoveragePercent": [
+        59.756,
+        54.756,
+        45.339
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -2.75613,
+      "exitAngle": -0.09653,
+      "entranceExitAngularSeparation": 2.65959,
+      "entranceExitArcSeparation": 2.50002,
+      "generationAttempts": 13,
+      "generationDurationMs": 1904.801,
+      "rejectedCandidates": {
+        "portal-or-route-quality": 12
+      },
+      "contourSegmentCount": 2674,
+      "solutionTracePointCount": 473,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 323,
+        "blockedInk": 330,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 6,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.60876623376623,
+        "largestUnusedRegionPercent": 13.981331168831169,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.04254579081632653,
+        "largestEnclosedArea": 0.04254579081632653,
+        "enclosedPerimeter": 0.94,
+        "enclosedCompactness": [
+          0.6050771564949728
+        ],
+        "quadrantCoverage": [
+          50.04058441558441,
+          50.04058441558441,
+          50.04058441558441,
+          52.31331168831169
+        ]
+      },
+      "minimumWallClearance": 0.07981377018756411,
+      "lateralSamples": 2040,
+      "maxContourError": 0.002847019616863289,
+      "minimumJunctionAngle": 2.0542016713609823,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "024ef2e2",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 7,
+      "solutionLength": 3.40833,
+      "meaningfulDecisions": 4,
+      "routeJunctions": 5,
+      "optionalBranchCount": 4,
+      "optionalBranchLengths": [
+        3.46989,
+        1.26408,
+        0.61952,
+        0.22003
+      ],
+      "optionalBranchDepths": [
+        3.2533,
+        0.84289,
+        0.61952,
+        0.22003
+      ],
+      "largestOptionalBranchDepth": 3.2533,
+      "largestDeadEndLength": 3.2533,
+      "largestOptionalBranch": 3.46989,
+      "deadEndCount": 7,
+      "loopCount": 1,
+      "interiorCoverage": 50.609,
+      "largestUnusedRegionPercent": 13.981,
+      "radialCoveragePercent": [
+        60.017,
+        57.317,
+        44.565
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -2.35542,
+      "exitAngle": 0.7759,
+      "entranceExitAngularSeparation": 3.13132,
+      "entranceExitArcSeparation": 2.94344,
+      "generationAttempts": 1,
+      "generationDurationMs": 250.624,
+      "rejectedCandidates": {},
+      "contourSegmentCount": 2716,
+      "solutionTracePointCount": 408,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 251,
+        "blockedInk": 258,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 7,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.62905844155844,
+        "largestUnusedRegionPercent": 17.907873376623375,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.041136989795918365,
+        "largestEnclosedArea": 0.041136989795918365,
+        "enclosedPerimeter": 0.94,
+        "enclosedCompactness": [
+          0.5850414890613646
+        ],
+        "quadrantCoverage": [
+          54.74837662337663,
+          48.336038961038966,
+          44.76461038961039,
+          54.6672077922078
+        ]
+      },
+      "minimumWallClearance": 0.07981162521483272,
+      "lateralSamples": 2004,
+      "maxContourError": 0.0024833326264548233,
+      "minimumJunctionAngle": 2.05040721279863,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "4d7cc392",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 8,
+      "solutionLength": 4.85344,
+      "meaningfulDecisions": 5,
+      "routeJunctions": 7,
+      "optionalBranchCount": 6,
+      "optionalBranchLengths": [
+        1.8607,
+        0.62465,
+        0.62252,
+        0.62181,
+        0.22398,
+        0.21413
+      ],
+      "optionalBranchDepths": [
+        1.04091,
+        0.62465,
+        0.62252,
+        0.62181,
+        0.22398,
+        0.21413
+      ],
+      "largestOptionalBranchDepth": 1.04091,
+      "largestDeadEndLength": 1.04091,
+      "largestOptionalBranch": 1.8607,
+      "deadEndCount": 8,
+      "loopCount": 1,
+      "interiorCoverage": 50.629,
+      "largestUnusedRegionPercent": 17.908,
+      "radialCoveragePercent": [
+        59.233,
+        59.146,
+        43.662
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -1.03052,
+      "exitAngle": 1.06475,
+      "entranceExitAngularSeparation": 2.09527,
+      "entranceExitArcSeparation": 1.96955,
+      "generationAttempts": 4,
+      "generationDurationMs": 659.471,
+      "rejectedCandidates": {
+        "portal-or-route-quality": 3
+      },
+      "contourSegmentCount": 2760,
+      "solutionTracePointCount": 588,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 379,
+        "blockedInk": 393,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 8,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.74066558441559,
+        "largestUnusedRegionPercent": 24.431818181818183,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.04057346938775511,
+        "largestEnclosedArea": 0.04057346938775511,
+        "enclosedPerimeter": 0.9735714285714285,
+        "enclosedCompactness": [
+          0.5379183616134725
+        ],
+        "quadrantCoverage": [
+          52.96266233766234,
+          50.771103896103895,
+          47.767857142857146,
+          51.461038961038966
+        ]
+      },
+      "minimumWallClearance": 0.07980274278360375,
+      "lateralSamples": 2040,
+      "maxContourError": 0.0023400820603136085,
+      "minimumJunctionAngle": 2.0674363472173622,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "1fb825a3",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 7,
+      "solutionLength": 3.40053,
+      "meaningfulDecisions": 4,
+      "routeJunctions": 4,
+      "optionalBranchCount": 3,
+      "optionalBranchLengths": [
+        2.6253,
+        2.34776,
+        0.61844
+      ],
+      "optionalBranchDepths": [
+        2.6253,
+        1.28514,
+        0.61844
+      ],
+      "largestOptionalBranchDepth": 2.6253,
+      "largestDeadEndLength": 2.6253,
+      "largestOptionalBranch": 2.6253,
+      "deadEndCount": 7,
+      "loopCount": 1,
+      "interiorCoverage": 50.741,
+      "largestUnusedRegionPercent": 24.432,
+      "radialCoveragePercent": [
+        64.808,
+        54.085,
+        45.744
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": 2.49547,
+      "exitAngle": -1.1382,
+      "entranceExitAngularSeparation": 2.64952,
+      "entranceExitArcSeparation": 2.49055,
+      "generationAttempts": 1,
+      "generationDurationMs": 265.393,
+      "rejectedCandidates": {},
+      "contourSegmentCount": 2735,
+      "solutionTracePointCount": 416,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 255,
+        "blockedInk": 288,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 9,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.66964285714286,
+        "largestUnusedRegionPercent": 12.875405844155843,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.2209,
+        "largestEnclosedArea": 0.2209,
+        "enclosedPerimeter": 3.9614285714285713,
+        "enclosedCompactness": [
+          0.17688944559138164
+        ],
+        "quadrantCoverage": [
+          53.53084415584416,
+          48.25487012987013,
+          46.55032467532468,
+          54.342532467532465
+        ]
+      },
+      "minimumWallClearance": 0.07284987263163224,
+      "lateralSamples": 2066,
+      "maxContourError": 0.0030108102715629,
+      "minimumJunctionAngle": 2.0677770492143837,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "f81f855a",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 6,
+      "solutionLength": 4.80068,
+      "meaningfulDecisions": 4,
+      "routeJunctions": 4,
+      "optionalBranchCount": 3,
+      "optionalBranchLengths": [
+        1.86651,
+        1.63692,
+        0.62485
+      ],
+      "optionalBranchDepths": [
+        1.41721,
+        0.81605,
+        0.62485
+      ],
+      "largestOptionalBranchDepth": 1.41721,
+      "largestDeadEndLength": 1.41721,
+      "largestOptionalBranch": 1.86651,
+      "deadEndCount": 6,
+      "loopCount": 1,
+      "interiorCoverage": 50.67,
+      "largestUnusedRegionPercent": 12.875,
+      "radialCoveragePercent": [
+        61.847,
+        54.421,
+        46.039
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": 0.61675,
+      "exitAngle": 2.69553,
+      "entranceExitAngularSeparation": 2.07878,
+      "entranceExitArcSeparation": 1.95406,
+      "generationAttempts": 1,
+      "generationDurationMs": 180.598,
+      "rejectedCandidates": {},
+      "contourSegmentCount": 2708,
+      "solutionTracePointCount": 611,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 351,
+        "blockedInk": 360,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 10,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.39569805194806,
+        "largestUnusedRegionPercent": 17.00487012987013,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.04057346938775511,
+        "largestEnclosedArea": 0.04057346938775511,
+        "enclosedPerimeter": 0.9064285714285715,
+        "enclosedCompactness": [
+          0.6205615118202061
+        ],
+        "quadrantCoverage": [
+          49.228896103896105,
+          54.38311688311688,
+          54.788961038961034,
+          43.18181818181818
+        ]
+      },
+      "minimumWallClearance": 0.0769391062269989,
+      "lateralSamples": 2068,
+      "maxContourError": 0.0028983744624886815,
+      "minimumJunctionAngle": 2.048841252573051,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "42cdd9a1",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 6,
+      "solutionLength": 5.24764,
+      "meaningfulDecisions": 5,
+      "routeJunctions": 6,
+      "optionalBranchCount": 5,
+      "optionalBranchLengths": [
+        1.59481,
+        0.82247,
+        0.62378,
+        0.4143,
+        0.22179
+      ],
+      "optionalBranchDepths": [
+        1.59481,
+        0.62378,
+        0.4143,
+        0.40596,
+        0.22179
+      ],
+      "largestOptionalBranchDepth": 1.59481,
+      "largestDeadEndLength": 1.59481,
+      "largestOptionalBranch": 1.59481,
+      "deadEndCount": 6,
+      "loopCount": 1,
+      "interiorCoverage": 50.396,
+      "largestUnusedRegionPercent": 17.005,
+      "radialCoveragePercent": [
+        55.139,
+        58.72,
+        44.363
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -0.40006,
+      "exitAngle": 2.17769,
+      "entranceExitAngularSeparation": 2.57775,
+      "entranceExitArcSeparation": 2.42309,
+      "generationAttempts": 11,
+      "generationDurationMs": 1609.316,
+      "rejectedCandidates": {
+        "portal-or-route-quality": 10
+      },
+      "contourSegmentCount": 2697,
+      "solutionTracePointCount": 653,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 370,
+        "blockedInk": 378,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 11,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.58847402597403,
+        "largestUnusedRegionPercent": 18.577516233766232,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.04085522959183673,
+        "largestEnclosedArea": 0.04085522959183673,
+        "enclosedPerimeter": 0.9064285714285715,
+        "enclosedCompactness": [
+          0.6248709667634018
+        ],
+        "quadrantCoverage": [
+          49.14772727272727,
+          50.16233766233766,
+          53.327922077922075,
+          49.715909090909086
+        ]
+      },
+      "minimumWallClearance": 0.07980306357171071,
+      "lateralSamples": 2042,
+      "maxContourError": 0.0027912228621513185,
+      "minimumJunctionAngle": 2.0503977158094244,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "f6cd69ad",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 7,
+      "solutionLength": 3.62691,
+      "meaningfulDecisions": 5,
+      "routeJunctions": 5,
+      "optionalBranchCount": 4,
+      "optionalBranchLengths": [
+        1.86629,
+        1.83601,
+        0.8629,
+        0.82627
+      ],
+      "optionalBranchDepths": [
+        1.83601,
+        1.042,
+        0.82627,
+        0.64286
+      ],
+      "largestOptionalBranchDepth": 1.83601,
+      "largestDeadEndLength": 1.83601,
+      "largestOptionalBranch": 1.86629,
+      "deadEndCount": 7,
+      "loopCount": 1,
+      "interiorCoverage": 50.588,
+      "largestUnusedRegionPercent": 18.578,
+      "radialCoveragePercent": [
+        61.498,
+        56.921,
+        44.455
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": 2.34755,
+      "exitAngle": -1.34493,
+      "entranceExitAngularSeparation": 2.59071,
+      "entranceExitArcSeparation": 2.43527,
+      "generationAttempts": 2,
+      "generationDurationMs": 409.239,
+      "rejectedCandidates": {
+        "portal-or-route-quality": 1
+      },
+      "contourSegmentCount": 2733,
+      "solutionTracePointCount": 437,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 295,
+        "blockedInk": 325,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 12,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.578327922077925,
+        "largestUnusedRegionPercent": 20.708198051948052,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.0397281887755102,
+        "largestEnclosedArea": 0.0397281887755102,
+        "enclosedPerimeter": 0.9064285714285715,
+        "enclosedCompactness": [
+          0.6076331469906183
+        ],
+        "quadrantCoverage": [
+          54.99188311688312,
+          45.8198051948052,
+          44.92694805194805,
+          56.574675324675326
+        ]
+      },
+      "minimumWallClearance": 0.0798083794945342,
+      "lateralSamples": 2072,
+      "maxContourError": 0.002102969701220786,
+      "minimumJunctionAngle": 2.057833437283353,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "d965b043",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 6,
+      "solutionLength": 4.63434,
+      "meaningfulDecisions": 5,
+      "routeJunctions": 5,
+      "optionalBranchCount": 4,
+      "optionalBranchLengths": [
+        1.86542,
+        1.02229,
+        0.81869,
+        0.62348
+      ],
+      "optionalBranchDepths": [
+        1.24151,
+        0.81869,
+        0.62348,
+        0.41209
+      ],
+      "largestOptionalBranchDepth": 1.24151,
+      "largestDeadEndLength": 1.24151,
+      "largestOptionalBranch": 1.86542,
+      "deadEndCount": 6,
+      "loopCount": 1,
+      "interiorCoverage": 50.578,
+      "largestUnusedRegionPercent": 20.708,
+      "radialCoveragePercent": [
+        60.453,
+        57.256,
+        44.455
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -3.05823,
+      "exitAngle": 0.56301,
+      "entranceExitAngularSeparation": 2.66195,
+      "entranceExitArcSeparation": 2.50223,
+      "generationAttempts": 1,
+      "generationDurationMs": 303.564,
+      "rejectedCandidates": {},
+      "contourSegmentCount": 2712,
+      "solutionTracePointCount": 577,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 345,
+        "blockedInk": 354,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 13,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.37540584415584,
+        "largestUnusedRegionPercent": 18.110795454545457,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.1034059948979592,
+        "largestEnclosedArea": 0.1034059948979592,
+        "enclosedPerimeter": 1.9135714285714285,
+        "enclosedCompactness": [
+          0.3548674988819496
+        ],
+        "quadrantCoverage": [
+          46.875,
+          52.27272727272727,
+          53.6525974025974,
+          48.701298701298704
+        ]
+      },
+      "minimumWallClearance": 0.07980641413070529,
+      "lateralSamples": 2074,
+      "maxContourError": 0.0031871523971630233,
+      "minimumJunctionAngle": 2.0550429843722386,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "91633cb5",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 6,
+      "solutionLength": 5.2331,
+      "meaningfulDecisions": 4,
+      "routeJunctions": 5,
+      "optionalBranchCount": 4,
+      "optionalBranchLengths": [
+        2.26317,
+        0.63276,
+        0.62348,
+        0.22036
+      ],
+      "optionalBranchDepths": [
+        1.44102,
+        0.63276,
+        0.62348,
+        0.22036
+      ],
+      "largestOptionalBranchDepth": 1.44102,
+      "largestDeadEndLength": 1.44102,
+      "largestOptionalBranch": 2.26317,
+      "deadEndCount": 6,
+      "loopCount": 1,
+      "interiorCoverage": 50.375,
+      "largestUnusedRegionPercent": 18.111,
+      "radialCoveragePercent": [
+        65.592,
+        53.75,
+        45.118
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": 1.1746,
+      "exitAngle": -0.91739,
+      "entranceExitAngularSeparation": 2.09199,
+      "entranceExitArcSeparation": 1.96647,
+      "generationAttempts": 1,
+      "generationDurationMs": 277.951,
+      "rejectedCandidates": {},
+      "contourSegmentCount": 2746,
+      "solutionTracePointCount": 662,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 414,
+        "blockedInk": 461,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 14,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.517451298701296,
+        "largestUnusedRegionPercent": 18.07021103896104,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.10227895408163265,
+        "largestEnclosedArea": 0.10227895408163265,
+        "enclosedPerimeter": 1.9807142857142856,
+        "enclosedCompactness": [
+          0.3276064732126099
+        ],
+        "quadrantCoverage": [
+          49.95941558441558,
+          50.689935064935064,
+          50.649350649350644,
+          50.771103896103895
+        ]
+      },
+      "minimumWallClearance": 0.07980707615451162,
+      "lateralSamples": 2072,
+      "maxContourError": 0.003275365970665148,
+      "minimumJunctionAngle": 2.0537527630974965,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "8af6d15f",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 6,
+      "solutionLength": 4.82152,
+      "meaningfulDecisions": 5,
+      "routeJunctions": 5,
+      "optionalBranchCount": 4,
+      "optionalBranchLengths": [
+        2.26819,
+        0.82143,
+        0.62375,
+        0.42511
+      ],
+      "optionalBranchDepths": [
+        0.84543,
+        0.82143,
+        0.62375,
+        0.42511
+      ],
+      "largestOptionalBranchDepth": 0.84543,
+      "largestDeadEndLength": 0.84543,
+      "largestOptionalBranch": 2.26819,
+      "deadEndCount": 6,
+      "loopCount": 1,
+      "interiorCoverage": 50.517,
+      "largestUnusedRegionPercent": 18.07,
+      "radialCoveragePercent": [
+        59.843,
+        57.835,
+        44.123
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": 0.78743,
+      "exitAngle": 2.88159,
+      "entranceExitAngularSeparation": 2.09416,
+      "entranceExitArcSeparation": 1.96851,
+      "generationAttempts": 4,
+      "generationDurationMs": 704.286,
+      "rejectedCandidates": {
+        "portal-or-route-quality": 3
+      },
+      "contourSegmentCount": 2731,
+      "solutionTracePointCount": 604,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 372,
+        "blockedInk": 381,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 15,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.72037337662337,
+        "largestUnusedRegionPercent": 22.504058441558442,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.041136989795918365,
+        "largestEnclosedArea": 0.041136989795918365,
+        "enclosedPerimeter": 0.94,
+        "enclosedCompactness": [
+          0.5850414890613646
+        ],
+        "quadrantCoverage": [
+          51.94805194805194,
+          55.7224025974026,
+          47.36201298701299,
+          47.84902597402597
+        ]
+      },
+      "minimumWallClearance": 0.07980830484655066,
+      "lateralSamples": 2040,
+      "maxContourError": 0.0028102812179235243,
+      "minimumJunctionAngle": 2.0513505340473213,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "6f478f1b",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 7,
+      "solutionLength": 4.41607,
+      "meaningfulDecisions": 5,
+      "routeJunctions": 5,
+      "optionalBranchCount": 4,
+      "optionalBranchLengths": [
+        2.30015,
+        1.02136,
+        0.62259,
+        0.61943
+      ],
+      "optionalBranchDepths": [
+        1.03966,
+        1.02136,
+        0.62259,
+        0.61943
+      ],
+      "largestOptionalBranchDepth": 1.03966,
+      "largestDeadEndLength": 1.03966,
+      "largestOptionalBranch": 2.30015,
+      "deadEndCount": 7,
+      "loopCount": 1,
+      "interiorCoverage": 50.72,
+      "largestUnusedRegionPercent": 22.504,
+      "radialCoveragePercent": [
+        58.885,
+        58.445,
+        44.326
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -1.25153,
+      "exitAngle": 0.86155,
+      "entranceExitAngularSeparation": 2.11309,
+      "entranceExitArcSeparation": 1.9863,
+      "generationAttempts": 2,
+      "generationDurationMs": 536.277,
+      "rejectedCandidates": {
+        "portal-or-route-quality": 1
+      },
+      "contourSegmentCount": 2713,
+      "solutionTracePointCount": 549,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 366,
+        "blockedInk": 373,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 16,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.16233766233766,
+        "largestUnusedRegionPercent": 14.71185064935065,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.04057346938775511,
+        "largestEnclosedArea": 0.04057346938775511,
+        "enclosedPerimeter": 0.9064285714285715,
+        "enclosedCompactness": [
+          0.6205615118202061
+        ],
+        "quadrantCoverage": [
+          55.39772727272727,
+          47.159090909090914,
+          46.95616883116883,
+          51.13636363636363
+        ]
+      },
+      "minimumWallClearance": 0.0702466698116449,
+      "lateralSamples": 2104,
+      "maxContourError": 0.0020393748806650236,
+      "minimumJunctionAngle": 2.0676395542555994,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "61b241cd",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 5,
+      "solutionLength": 4.61096,
+      "meaningfulDecisions": 4,
+      "routeJunctions": 4,
+      "optionalBranchCount": 3,
+      "optionalBranchLengths": [
+        1.86065,
+        1.60058,
+        0.8176
+      ],
+      "optionalBranchDepths": [
+        1.60058,
+        1.03795,
+        0.8176
+      ],
+      "largestOptionalBranchDepth": 1.60058,
+      "largestDeadEndLength": 1.60058,
+      "largestOptionalBranch": 1.86065,
+      "deadEndCount": 5,
+      "loopCount": 1,
+      "interiorCoverage": 50.162,
+      "largestUnusedRegionPercent": 14.712,
+      "radialCoveragePercent": [
+        55.401,
+        57.378,
+        44.694
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -0.87514,
+      "exitAngle": 2.75657,
+      "entranceExitAngularSeparation": 2.65148,
+      "entranceExitArcSeparation": 2.49239,
+      "generationAttempts": 3,
+      "generationDurationMs": 616.574,
+      "rejectedCandidates": {
+        "portal-or-route-quality": 2
+      },
+      "contourSegmentCount": 2692,
+      "solutionTracePointCount": 585,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 356,
+        "blockedInk": 368,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 17,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.5073051948052,
+        "largestUnusedRegionPercent": 19.135551948051948,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.040009948979591835,
+        "largestEnclosedArea": 0.040009948979591835,
+        "enclosedPerimeter": 0.9064285714285715,
+        "enclosedCompactness": [
+          0.6119426019338142
+        ],
+        "quadrantCoverage": [
+          53.73376623376623,
+          48.62012987012987,
+          47.28084415584416,
+          52.394480519480524
+        ]
+      },
+      "minimumWallClearance": 0.07981855167283157,
+      "lateralSamples": 2076,
+      "maxContourError": 0.003200183417771188,
+      "minimumJunctionAngle": 2.0602152549095,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "3ef482ed",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 6,
+      "solutionLength": 4.6057,
+      "meaningfulDecisions": 5,
+      "routeJunctions": 5,
+      "optionalBranchCount": 4,
+      "optionalBranchLengths": [
+        1.62674,
+        1.26259,
+        0.82509,
+        0.62114
+      ],
+      "optionalBranchDepths": [
+        1.62674,
+        0.82509,
+        0.63776,
+        0.62114
+      ],
+      "largestOptionalBranchDepth": 1.62674,
+      "largestDeadEndLength": 1.62674,
+      "largestOptionalBranch": 1.62674,
+      "deadEndCount": 6,
+      "loopCount": 1,
+      "interiorCoverage": 50.507,
+      "largestUnusedRegionPercent": 19.136,
+      "radialCoveragePercent": [
+        66.812,
+        54.909,
+        44.399
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": -0.60584,
+      "exitAngle": 2.53562,
+      "entranceExitAngularSeparation": 3.14146,
+      "entranceExitArcSeparation": 2.95297,
+      "generationAttempts": 2,
+      "generationDurationMs": 596.207,
+      "rejectedCandidates": {
+        "portal-or-route-quality": 1
+      },
+      "contourSegmentCount": 2734,
+      "solutionTracePointCount": 577,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 379,
+        "blockedInk": 387,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 18,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.5275974025974,
+        "largestUnusedRegionPercent": 24.644886363636363,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.040009948979591835,
+        "largestEnclosedArea": 0.040009948979591835,
+        "enclosedPerimeter": 0.9064285714285715,
+        "enclosedCompactness": [
+          0.6119426019338142
+        ],
+        "quadrantCoverage": [
+          45.77922077922078,
+          55.31655844155844,
+          53.08441558441559,
+          47.9301948051948
+        ]
+      },
+      "minimumWallClearance": 0.0798079027983534,
+      "lateralSamples": 2070,
+      "maxContourError": 0.0027809329931083593,
+      "minimumJunctionAngle": 2.048772175507881,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "ef607cc9",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 6,
+      "solutionLength": 4.81009,
+      "meaningfulDecisions": 5,
+      "routeJunctions": 5,
+      "optionalBranchCount": 4,
+      "optionalBranchLengths": [
+        2.06718,
+        1.02301,
+        0.62218,
+        0.42157
+      ],
+      "optionalBranchDepths": [
+        1.85281,
+        0.62218,
+        0.42157,
+        0.41248
+      ],
+      "largestOptionalBranchDepth": 1.85281,
+      "largestDeadEndLength": 1.85281,
+      "largestOptionalBranch": 2.06718,
+      "deadEndCount": 6,
+      "loopCount": 1,
+      "interiorCoverage": 50.528,
+      "largestUnusedRegionPercent": 24.645,
+      "radialCoveragePercent": [
+        58.101,
+        56.646,
+        45.228
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": 1.48036,
+      "exitAngle": -0.61782,
+      "entranceExitAngularSeparation": 2.09818,
+      "entranceExitArcSeparation": 1.97229,
+      "generationAttempts": 2,
+      "generationDurationMs": 534.423,
+      "rejectedCandidates": {
+        "portal-or-route-quality": 1
+      },
+      "contourSegmentCount": 2712,
+      "solutionTracePointCount": 604,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 365,
+        "blockedInk": 373,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    },
+    {
+      "seed": 19,
+      "regions": {
+        "resolution": 112,
+        "interiorCoverage": 50.71022727272727,
+        "largestUnusedRegionPercent": 14.346590909090908,
+        "enclosedRegionCount": 1,
+        "tinyEnclosedRegions": 0,
+        "enclosedArea": 0.281478443877551,
+        "largestEnclosedArea": 0.281478443877551,
+        "enclosedPerimeter": 5.102857142857143,
+        "enclosedCompactness": [
+          0.1358401601859506
+        ],
+        "quadrantCoverage": [
+          49.59415584415584,
+          49.79707792207792,
+          54.05844155844156,
+          49.39123376623377
+        ]
+      },
+      "minimumWallClearance": 0.07980705671556526,
+      "lateralSamples": 2038,
+      "maxContourError": 0.003138532101570876,
+      "minimumJunctionAngle": 2.0465713242761896,
+      "usableCenterWidth": 0.07819999999999999,
+      "fingerprint": "449b79fd",
+      "nodeCount": 42,
+      "edgeCount": 42,
+      "cycleRank": 1,
+      "junctionCount": 7,
+      "solutionLength": 4.43863,
+      "meaningfulDecisions": 5,
+      "routeJunctions": 6,
+      "optionalBranchCount": 5,
+      "optionalBranchLengths": [
+        2.66419,
+        0.62377,
+        0.62329,
+        0.42037,
+        0.22001
+      ],
+      "optionalBranchDepths": [
+        1.20762,
+        0.62377,
+        0.62329,
+        0.42037,
+        0.22001
+      ],
+      "largestOptionalBranchDepth": 1.20762,
+      "largestDeadEndLength": 0.84235,
+      "largestOptionalBranch": 2.66419,
+      "deadEndCount": 7,
+      "loopCount": 1,
+      "interiorCoverage": 50.71,
+      "largestUnusedRegionPercent": 14.347,
+      "radialCoveragePercent": [
+        56.62,
+        58.78,
+        44.584
+      ],
+      "minimumCorridorClearance": 0.1856,
+      "entranceAngle": 2.86062,
+      "exitAngle": 0.29293,
+      "entranceExitAngularSeparation": 2.56769,
+      "entranceExitArcSeparation": 2.41362,
+      "generationAttempts": 13,
+      "generationDurationMs": 2405.495,
+      "rejectedCandidates": {
+        "portal-or-route-quality": 12
+      },
+      "contourSegmentCount": 2717,
+      "solutionTracePointCount": 539,
+      "collisionStopAndRedirect": {
+        "wallStop": true,
+        "inkBeforeProbe": 304,
+        "blockedInk": 311,
+        "repeatedBlocked": true,
+        "legalPartialInkPoints": 0,
+        "redirected": true
+      },
+      "valid": true
+    }
+  ]
+}

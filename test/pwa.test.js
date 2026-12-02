@@ -61,7 +61,7 @@ test('service worker is app-scoped, refreshes from network, and removes obsolete
   assert.match(worker, /name\.startsWith\(CACHE_PREFIX\) && name !== CACHE_NAME/);
   assert.match(worker, /await self\.skipWaiting\(\)/);
   assert.match(worker, /await self\.clients\.claim\(\)/);
-  assert.match(worker, /shell-v54/);
+  assert.match(worker, /shell-v55/);
   assert.match(worker, /src\/shapes\.js/);
   assert.match(worker, /src\/shape-masks\.js/);
   assert.match(worker, /src\/shaped-mazes\.js/);
@@ -92,4 +92,21 @@ test('service worker is app-scoped, refreshes from network, and removes obsolete
   for (const icon of ['maze-adventure-icon-180.png', 'maze-adventure-icon-192.png', 'maze-adventure-icon-512.png']) {
     assert.ok(worker.includes(icon), `Service worker should cache ${icon}`);
   }
+});
+
+
+test('offline shell includes the entire module dependency closure of both gameplay and Circle worker', async () => {
+  const worker = await readFile(new URL('../service-worker.js', import.meta.url), 'utf8');
+  const entries = new Set([...worker.matchAll(/['"](\.\/[^'"\n]+)['"]/g)].map(match => match[1]));
+  const visited = new Set(), pending = ['./src/game.js', './src/pwa.js', './src/organic-maze-worker.js'];
+  while (pending.length) {
+    const path = pending.pop(); if (visited.has(path)) continue; visited.add(path);
+    assert.ok(entries.has(path), `${path} must be present for offline startup and worker generation`);
+    const url = new URL(`../${path}`, import.meta.url), source = await readFile(url, 'utf8');
+    for (const match of source.matchAll(/(?:from\s*|import\s*)['"](\.[^'"]+\.js)['"]/g)) {
+      const dependency = new URL(match[1], url);
+      pending.push(`./${dependency.pathname.slice(new URL('../', import.meta.url).pathname.length)}`);
+    }
+  }
+  assert.ok(visited.size > 12, 'the check traverses actual imports, including the hydrated worker backend');
 });

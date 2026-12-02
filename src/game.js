@@ -14,7 +14,9 @@ import { captureQaReturnState, restoreQaReturnState } from './qa-view-state.js';
 import { captureGameplayLayout, compareMazeLayout } from './game-layout.js';
 import { chooseSurpriseShape, createShapeRoute, getPlayableShapes, getShape } from './shapes.js';
 import { getShapeMask } from './shape-masks.js';
-import { createOrganicCircleMaze, createOrganicCircleMazeAsync, hydrateOrganicCircleMaze, organicPointToSvg, organicWallGeometry } from './organic-maze.js';
+import { createOrganicCircleMaze, createOrganicCircleMazeAsync, organicPointToSvg, organicWallGeometry } from './organic-maze.js';
+
+import { requestOrganicCircleGeneration } from './organic-generation-client.js';
 
 const $ = selector => document.querySelector(selector);
 const screens = ['home', 'free-play-categories', 'difficulty', 'shaped-maze-options', 'shape-selection', 'play', 'qa-config', 'settings', 'help', 'about'].map(id => $(`#${id}`));
@@ -484,11 +486,11 @@ function renderShapeSelection() {
     const activeCount = mask.flat().filter(Boolean).length;
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'shape-option-card'; button.dataset.shapeId = shape.id;
-    button.setAttribute('aria-label', `Start ${shape.name} maze, ${activeCount} cells`);
+    button.setAttribute('aria-label', shape.id === 'circle' ? 'Start Circle maze with curved passages' : `Start ${shape.name} maze, ${activeCount} cells`);
     const preview = document.createElement('span'); preview.className = 'shape-preview'; preview.append(renderShapePreview(shape));
     const copy = document.createElement('span'); copy.className = 'shape-option-copy';
     const name = document.createElement('strong'); name.textContent = shape.name;
-    const details = document.createElement('small'); details.textContent = `${mask[0].length}×${mask.length} outline · ${activeCount} paths`;
+    const details = document.createElement('small'); details.textContent = shape.id === 'circle' ? 'Flowing corridors · round outline' : `${mask[0].length}×${mask.length} outline · ${activeCount} paths`;
     copy.append(name, details); button.append(preview, copy); list.append(button);
   }
 }
@@ -639,30 +641,10 @@ function cancelPublicCircleGeneration({ restoreCurrentGame = true } = {}) {
 }
 
 function requestOrganicCircleFromWorker(seed, selectionMode) {
-  return new Promise((resolve, reject) => {
-    if (typeof Worker !== 'function') { reject(new Error('Background maze generation is not available in this browser.')); return; }
-    const worker = new Worker(new URL('./organic-maze-worker.js', import.meta.url), { type: 'module' });
-    const requestId = `${seed}-${Date.now()}`;
-    let settled = false;
-    const finish = (callback, value) => {
-      if (settled) return;
-      settled = true;
-      worker.terminate();
-      if (shapeGenerationCancel === cancel) shapeGenerationCancel = null;
-      callback(value);
-    };
-    const cancel = () => finish(reject, new DOMException('Generation cancelled.', 'AbortError'));
-    shapeGenerationCancel = cancel;
-    worker.addEventListener('message', event => {
-      if (event.data?.requestId !== requestId) return;
-      if (event.data.error) finish(reject, new Error(event.data.error));
-      else {
-        try { finish(resolve, hydrateOrganicCircleMaze(event.data.maze)); }
-        catch (error) { finish(reject, error); }
-      }
-    }, { once: true });
-    worker.addEventListener('error', event => finish(reject, new Error(event.message || 'Background maze generation failed.')), { once: true });
-    worker.postMessage({ requestId, seed, selectionMode });
+  const request = requestOrganicCircleGeneration(seed, selectionMode);
+  shapeGenerationCancel = request.cancel;
+  return request.promise.finally(() => {
+    if (shapeGenerationCancel === request.cancel) shapeGenerationCancel = null;
   });
 }
 
