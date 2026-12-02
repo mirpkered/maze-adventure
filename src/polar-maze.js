@@ -1,14 +1,28 @@
-const RADIUS = 0.92;
 const VIEW_RADIUS = 1.16;
-const CENTER_RADIUS = 0.17;
-const RING_RADII = Object.freeze([0.17, 0.32, 0.47, 0.62, 0.77, 0.92]);
-const SECTOR_COUNTS = Object.freeze([6, 6, 12, 12, 24]);
-const CORRIDOR_WIDTH = 0.15;
+export const POLAR_CIRCLE_DENSITY_PROFILES = Object.freeze({
+  phase5Baseline: Object.freeze({ id: 'phase5-baseline', radius: 0.92, centerRadius: 0.17,
+    ringRadii: Object.freeze([0.17, 0.32, 0.47, 0.62, 0.77, 0.92]),
+    sectorCounts: Object.freeze([6, 6, 12, 12, 24]), outsideDistance: 0.12, expectedPlayable: true }),
+  sixBandBalanced: Object.freeze({ id: 'six-band-balanced', radius: 1.07, centerRadius: 0.17,
+    ringRadii: Object.freeze([0.17, 0.32, 0.47, 0.62, 0.77, 0.92, 1.07]),
+    sectorCounts: Object.freeze([6, 6, 12, 12, 24, 24]), outsideDistance: 0.06, expectedPlayable: true }),
+  sevenBandExperimental: Object.freeze({ id: 'seven-band-experimental', radius: 1.07, centerRadius: 0.17,
+    ringRadii: Object.freeze(Array.from({ length: 8 }, (_, index) => 0.17 + (1.07 - 0.17) * index / 7)),
+    sectorCounts: Object.freeze([6, 6, 12, 12, 24, 24, 24]), outsideDistance: 0.06, expectedPlayable: false }),
+  eightBandExperimental: Object.freeze({ id: 'eight-band-experimental', radius: 1.07, centerRadius: 0.17,
+    ringRadii: Object.freeze(Array.from({ length: 9 }, (_, index) => 0.17 + (1.07 - 0.17) * index / 8)),
+    sectorCounts: Object.freeze([6, 6, 12, 12, 24, 24, 24, 24]), outsideDistance: 0.06, expectedPlayable: false }),
+});
+// The released Circle uses six bands. The five-band profile remains as a
+// reproducible comparison/fallback configuration; seven/eight are experiments.
+const ACTIVE_DENSITY_PROFILE = POLAR_CIRCLE_DENSITY_PROFILES.sixBandBalanced;
+const { radius: RADIUS, centerRadius: CENTER_RADIUS, ringRadii: RING_RADII,
+  sectorCounts: SECTOR_COUNTS, outsideDistance: OUTSIDE_DISTANCE } = ACTIVE_DENSITY_PROFILE;
+const CORRIDOR_WIDTH = Math.min(...RING_RADII.slice(1).map((radius, index) => radius - RING_RADII[index]));
 const WALL_HALF_WIDTH = 2.7 / (2 * (400 / (2 * VIEW_RADIUS)));
 const PENCIL_RADIUS = 0.0238;
 const INK_RADIUS = 0.0131;
 const REQUIRED_WALL_CLEARANCE = PENCIL_RADIUS + INK_RADIUS + WALL_HALF_WIDTH;
-const OUTSIDE_DISTANCE = 0.12;
 const ANGLE_STEP = 0.018;
 const WALL_QUERY_RADIUS = REQUIRED_WALL_CLEARANCE + 0.005;
 const DIAGNOSTIC_CLEARANCE_RANGE = 0.14;
@@ -121,7 +135,13 @@ function topologyFor(cells, baseEdges, random) {
   return { edges: selected, graph };
 }
 
-function dijkstra(source, graph, edges, cells) {
+function edgeKey(a, b) { return `${Math.min(a, b)}:${Math.max(a, b)}`; }
+
+function indexEdges(edges) {
+  return new Map(edges.map(edge => [edgeKey(edge.a, edge.b), edge]));
+}
+
+function dijkstra(source, graph, edgeLookup, cells) {
   const distances = Array(cells.length).fill(Infinity), parent = Array(cells.length).fill(null), parentEdge = Array(cells.length).fill(null), done = new Set();
   distances[source] = 0;
   while (done.size < cells.length) {
@@ -131,7 +151,7 @@ function dijkstra(source, graph, edges, cells) {
     done.add(current);
     for (const next of graph[current]) {
       if (done.has(next)) continue;
-      const edge = edges.find(item => item.a === current && item.b === next || item.a === next && item.b === current);
+      const edge = edgeLookup.get(edgeKey(current, next));
       const cost = edge?.length ?? distance(cells[current].center, cells[next].center);
       if (distances[current] + cost < distances[next]) {
         distances[next] = distances[current] + cost; parent[next] = current; parentEdge[next] = edge.selectedId;
@@ -176,7 +196,7 @@ function measureOptionalTopology(path, graph, edges) {
   return components;
 }
 
-function topologyQuality(start, exit, path, pathEdgeIds, graph, edges, cells) {
+function topologyQuality(start, exit, path, pathEdgeIds, graph, edges, cells, edgeLookup) {
   const routeNodes = new Set(path), components = measureOptionalTopology(path, graph, edges);
   let meaningfulDecisions = 0, ringTransitions = 0, outerRingEdges = 0;
   for (let i = 1; i < path.length - 1; i++) {
@@ -188,11 +208,11 @@ function topologyQuality(start, exit, path, pathEdgeIds, graph, edges, cells) {
         if (seen.has(current) || routeNodes.has(current)) { depth = Math.max(depth, walked); continue; }
         seen.add(current); offRoute.add(current); depth = Math.max(depth, walked);
         for (const neighbor of graph[current]) if (!seen.has(neighbor)) {
-          const edge = edges.find(item => item.a === current && item.b === neighbor || item.a === neighbor && item.b === current);
+          const edge = edgeLookup.get(edgeKey(current, neighbor));
           queue.push([neighbor, walked + (edge?.length ?? 0)]);
         }
       }
-      const firstEdge = edges.find(edge => edge.a === node && edge.b === next || edge.a === next && edge.b === node);
+      const firstEdge = edgeLookup.get(edgeKey(node, next));
       return offRoute.size >= 2 || (depth + (firstEdge?.length ?? 0)) >= 0.28;
     })) meaningfulDecisions++;
   }
@@ -227,14 +247,15 @@ function chooseEndpoints(cells, graph, edges) {
   const outerRing = SECTOR_COUNTS.length - 1;
   const starts = cells.filter(cell => cell.ring === outerRing).map(cell => cell.id);
   const exits = starts.filter(id => graph[id].length === 1);
+  const edgeLookup = indexEdges(edges);
   const pairs = [];
   for (const exit of exits) {
-    const shortest = dijkstra(exit, graph, edges, cells);
+    const shortest = dijkstra(exit, graph, edgeLookup, cells);
     for (const start of starts) {
       if (start === exit || shortest.distances[start] < 2.1) continue;
       const path = pathTo(start, exit, shortest);
       const routeCells = [...path.cells].reverse(), routeEdges = [...path.edges].reverse();
-      const quality = topologyQuality(start, exit, routeCells, routeEdges, graph, edges, cells);
+      const quality = topologyQuality(start, exit, routeCells, routeEdges, graph, edges, cells, edgeLookup);
       if (quality.solutionLength < 2.1 || quality.meaningfulDecisions < MIN_DECISIONS
         || quality.ringTransitions < 3 || quality.quadrantCount < 3
         || quality.angularSeparation < 1.05 || quality.outerRingFraction > 0.5
@@ -400,7 +421,7 @@ function makeCandidate(seed, attempt) {
   const start = pointAt(RADIUS - 0.05, entranceAngle);
   const minimumCorridorWidth = Math.min(...RING_RADII.slice(1).map((radius, index) => 2 * RING_RADII[index] * Math.sin(Math.PI / SECTOR_COUNTS[index])), ...RING_RADII.slice(1).map((radius, index) => radius - RING_RADII[index]));
   const geometry = {
-    model: 'polar-annular-sectors-v1', radius: RADIUS, worldViewRadius: VIEW_RADIUS,
+    model: 'polar-annular-sectors-v1', densityProfile: ACTIVE_DENSITY_PROFILE.id, radius: RADIUS, worldViewRadius: VIEW_RADIUS,
     corridorWidth: minimumCorridorWidth, halfWidth: minimumCorridorWidth / 2,
     legalRadius: minimumCorridorWidth / 2 - REQUIRED_WALL_CLEARANCE,
     pencilRadius: PENCIL_RADIUS, inkRadius: INK_RADIUS, wallHalfWidth: WALL_HALF_WIDTH,
@@ -414,7 +435,7 @@ function makeCandidate(seed, attempt) {
   const maze = {
     mazeFormat: 'organic', shapeId: 'circle', shapeName: 'Circle', selectionMode: 'chosen',
     seed: Number(seed) >>> 0, attempt: attempt + 1, width: null, height: null, cells: [], mask: null,
-    layoutFingerprint: hash(JSON.stringify({ rings: SECTOR_COUNTS, edges: mazeEdges.map(edge => [edge.a, edge.b]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), entrance: selected.start, exit: selected.exit })),
+    layoutFingerprint: hash(JSON.stringify({ profile: ACTIVE_DENSITY_PROFILE.id, radii: RING_RADII, rings: SECTOR_COUNTS, edges: mazeEdges.map(edge => [edge.a, edge.b]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), entrance: selected.start, exit: selected.exit })),
     nodes: cells.map(cell => ({ id: cell.id, ...cell.center, ring: cell.ring, sector: cell.sector, degree: topology.graph[cell.id].length })),
     edges: mazeEdges.map((edge, id) => ({ ...edge, id, points: edge.points.map(copy) })),
     graph: topology.graph, solutionNodePath: selected.path, solutionEdgePath: selected.routeEdges,
@@ -494,7 +515,7 @@ export function getPolarCircleSolutionPolyline(maze) { return routeFor(maze); }
 
 export function validatePolarCircleMaze(maze) {
   if (maze?.mazeFormat !== 'organic' || maze.shapeId !== 'circle' || maze.geometry?.model !== 'polar-annular-sectors-v1') return false;
-  if (maze.graph.length !== maze.nodes.length || maze.nodes.length !== 61) return false;
+  if (maze.graph.length !== maze.nodes.length || maze.nodes.length !== 1 + maze.geometry.sectorCounts.reduce((sum, count) => sum + count, 0)) return false;
   const reached = new Set([0]), queue = [0];
   for (let index = 0; index < queue.length; index++) for (const next of maze.graph[queue[index]]) if (!reached.has(next)) { reached.add(next); queue.push(next); }
   if (reached.size !== maze.nodes.length) return false;
@@ -508,6 +529,7 @@ export function validatePolarCircleMaze(maze) {
 }
 
 export const POLAR_CIRCLE_CONSTANTS = Object.freeze({
+  densityProfile: ACTIVE_DENSITY_PROFILE.id,
   radius: RADIUS, viewRadius: VIEW_RADIUS, centerRadius: CENTER_RADIUS,
   ringRadii: RING_RADII, sectorCounts: SECTOR_COUNTS, corridorWidth: CORRIDOR_WIDTH,
   pencilRadius: PENCIL_RADIUS, inkRadius: INK_RADIUS, wallHalfWidth: WALL_HALF_WIDTH,

@@ -116,7 +116,7 @@ function auditOffCenterPassage(maze) {
 
 function validateReciprocalTopology(maze) {
   const n = maze.nodes.length;
-  requireCheck(maze.graph.length === n && n === 61, maze.seed, 'expected 61 polar regions');
+  requireCheck(maze.graph.length === n && n === 1 + maze.geometry.sectorCounts.reduce((sum, count) => sum + count, 0), maze.seed, 'expected one center plus every polar sector');
   const reached = new Set([0]), queue = [0];
   for (let at = 0; at < queue.length; at++) for (const next of maze.graph[queue[at]]) if (!reached.has(next)) { reached.add(next); queue.push(next); }
   requireCheck(reached.size === n, maze.seed, 'all polar regions connected');
@@ -244,7 +244,7 @@ const successful = records.filter(record => record.pass);
 const by = key => successful.map(record => record[key]);
 const generation = summarize(durations), traceTime = summarize(traceDurations), collisionTime = summarize(collisionDurations);
 const report = {
-  audit: 'Maze Adventure Phase 5 true polar Circle production audit',
+  audit: 'Maze Adventure Phase 5B six-band polar Circle production audit',
   generatedAt: new Date().toISOString(),
   productionPath: 'getShape("circle").generator(random, seed, "chosen") → createTraceSession → designated outward exit crossing',
   seedRange: { first: firstSeed, last: firstSeed + sampleCount - 1 }, sampleCount,
@@ -268,6 +268,6 @@ const report = {
   failures, seeds: records,
 };
 await mkdir(new URL('../docs/', import.meta.url), { recursive: true });
-await writeFile(new URL('../docs/CIRCLE_PHASE5_500_SEED_AUDIT.json', import.meta.url), `${JSON.stringify(report, null, 2)}\n`);
-console.log(JSON.stringify({ results: report.results, distributions: report.distributions, movementMicrobench: report.movementMicrobench, failures: report.failures.slice(0, 10), reportPath: 'docs/CIRCLE_PHASE5_500_SEED_AUDIT.json' }, null, 2));
+await writeFile(new URL('../docs/CIRCLE_PHASE5B_500_SEED_AUDIT.json', import.meta.url), `${JSON.stringify(report, null, 2)}\n`);
+console.log(JSON.stringify({ results: report.results, distributions: report.distributions, movementMicrobench: report.movementMicrobench, failures: report.failures.slice(0, 10), reportPath: 'docs/CIRCLE_PHASE5B_500_SEED_AUDIT.json' }, null, 2));
 if (failures.length) process.exitCode = 1;

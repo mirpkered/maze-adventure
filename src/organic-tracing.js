@@ -3,7 +3,10 @@ import { ORGANIC_CIRCLE_CONSTANTS } from './organic-maze.js';
 const copy = point => ({ x: point.x, y: point.y });
 const magnitude = vector => Math.hypot(vector.x, vector.y);
 const distance = (a, b) => magnitude({ x: a.x - b.x, y: a.y - b.y });
-const MIN_INK_POINT = 0.004;
+// At the Circle cap of 0.42 world units/s, a maximum-speed frame at 120 Hz is
+// 0.0035 world units. Keep the append threshold below that so the visible ink
+// can follow every accepted high-refresh-rate frame instead of every second.
+export const ORGANIC_INK_SAMPLE_DISTANCE = 0.0025;
 
 function exitCrossing(from, to, maze) {
   const radius = maze.geometry.radius, direction = maze.exit.direction, portal = maze.exit.position;
@@ -34,11 +37,12 @@ function clampLastLegal(from, blocked, isLegalPoint) {
 }
 
 /** Geometry-backed continuous trace session. No cell coordinates are fabricated. */
-export function createOrganicTraceSession(maze, { collectMetrics = false } = {}) {
+export function createOrganicTraceSession(maze, { collectMetrics = false, inkSampleDistance = ORGANIC_INK_SAMPLE_DISTANCE } = {}) {
+  if (!Number.isFinite(inkSampleDistance) || inkSampleDistance < 0) throw new RangeError('Organic ink sample distance must be a finite nonnegative value.');
   let position = copy(maze.start), stroke = [copy(maze.start)], route = [copy(maze.start)];
   let pointerId = null, completionCommitted = false, lastBlocked = false, lastReason = null, invalidPerimeterAttempts = 0, lastMovementMetrics = null;
   const pushInk = point => {
-    if (distance(point, stroke.at(-1)) > MIN_INK_POINT) stroke.push(copy(point));
+    if (distance(point, stroke.at(-1)) > inkSampleDistance) stroke.push(copy(point));
   };
   const end = id => { if (pointerId !== id) return false; pointerId = null; return true; };
   const move = to => {

@@ -17,6 +17,7 @@ import { getShapeMask } from './shape-masks.js';
 import { createOrganicCircleMaze, createOrganicCircleMazeAsync, organicPointToSvg, organicWallGeometry } from './organic-maze.js';
 import { createIncrementalInkPathBuffer } from './incremental-ink.js';
 import { createCircleMotionMetrics } from './circle-motion-metrics.js';
+import { ORGANIC_INK_SAMPLE_DISTANCE } from './organic-tracing.js';
 
 import { requestOrganicCircleGeneration } from './organic-generation-client.js';
 
@@ -222,6 +223,7 @@ function diagnosticReportObject() {
     mazeFormat: 'organic', shapeId: maze.shapeId, shapeName: maze.shapeName, seed: maze.seed,
     geometryModel: maze.geometry.model, layoutFingerprint: maze.layoutFingerprint,
     radius: maze.geometry.radius, corridorWidth: maze.geometry.corridorWidth,
+    permanentInkSampleDistance: ORGANIC_INK_SAMPLE_DISTANCE,
     pencilRadius: maze.geometry.pencilRadius, inkRadius: maze.geometry.inkRadius,
     legalCenterlineRadius: maze.geometry.legalRadius, contourResolution: maze.geometry.renderStep,
     renderedWallContourSegments: maze.geometry.wallPaths[0]?.length ?? 0,
@@ -440,9 +442,14 @@ function renderOrganicMaze() {
     x: portal.x + Math.cos(portal.angle) * distancePx,
     y: portal.y + Math.sin(portal.angle) * distancePx,
   });
-  const startLabel = radialLabel({ ...geometry.entrance, angle: maze.entrance.angle }, 13);
-  const exitLabel = radialLabel({ ...geometry.exit, angle: maze.exit.angle }, 13);
-  svg.append(create('text', { x: startLabel.x, y: startLabel.y, 'text-anchor': 'middle', class: 'marker marker-start organic-marker' }, 'START'));
+  // The denser Circle uses more of the existing SVG margin. Keep its labels
+  // beside the openings and orient START tangentially so neither label is
+  // clipped at the outermost points of the circle.
+  const startLabel = radialLabel({ ...geometry.entrance, angle: maze.entrance.angle }, 6);
+  const tangentDegrees = maze.entrance.angle * 180 / Math.PI + 90;
+  const startRotation = ((tangentDegrees + 90) % 180 + 180) % 180 - 90;
+  const exitLabel = radialLabel({ ...geometry.exit, angle: maze.exit.angle }, 5);
+  svg.append(create('text', { x: startLabel.x, y: startLabel.y, transform: `rotate(${startRotation} ${startLabel.x} ${startLabel.y})`, 'text-anchor': 'middle', class: 'marker marker-start organic-marker' }, 'START'));
   svg.append(create('circle', { id: 'player', cx: geometry.start.x, cy: geometry.start.y, r: 4.1, class: 'player' }));
   svg.append(create('text', { x: exitLabel.x, y: exitLabel.y, 'text-anchor': 'middle', class: 'marker marker-end organic-marker' }, '✿'));
   svg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE}`);

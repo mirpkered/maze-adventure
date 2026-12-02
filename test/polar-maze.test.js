@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createOrganicTraceSession } from '../src/organic-tracing.js';
+import { createOrganicTraceSession, ORGANIC_INK_SAMPLE_DISTANCE } from '../src/organic-tracing.js';
 import { createTraceSession } from '../src/tracing.js';
 import { getPlayableShapes, getShape } from '../src/shapes.js';
 import {
   createPolarCircleMaze, getPolarCircleSolutionPolyline, hydratePolarCircleMaze,
-  polarPointToSvg, serializePolarCircleMaze, validatePolarCircleMaze, POLAR_CIRCLE_CONSTANTS as constants,
+  polarPointToSvg, serializePolarCircleMaze, validatePolarCircleMaze,
+  POLAR_CIRCLE_CONSTANTS as constants, POLAR_CIRCLE_DENSITY_PROFILES,
 } from '../src/polar-maze.js';
 import { createIncrementalInkPathBuffer } from '../src/incremental-ink.js';
 import { createCircleMotionMetrics } from '../src/circle-motion-metrics.js';
@@ -36,8 +37,10 @@ test('public Circle is a deterministic polar-sector maze, not the Phase 4D tube 
   const repeat = circle.generator(Math.random, 601, 'chosen');
   const other = circle.generator(Math.random, 602, 'chosen');
   assert.equal(first.geometry.model, 'polar-annular-sectors-v1');
-  assert.equal(first.nodes.length, 61);
-  assert.deepEqual(first.geometry.ringRadii, [0.17, 0.32, 0.47, 0.62, 0.77, 0.92]);
+  assert.equal(first.nodes.length, 85);
+  assert.deepEqual(first.geometry.ringRadii, [0.17, 0.32, 0.47, 0.62, 0.77, 0.92, 1.07]);
+  assert.deepEqual(first.geometry.sectorCounts, [6, 6, 12, 12, 24, 24]);
+  assert.equal(first.geometry.densityProfile, 'six-band-balanced');
   assert.equal(first.layoutFingerprint, repeat.layoutFingerprint);
   assert.notEqual(first.layoutFingerprint, other.layoutFingerprint);
   assert.equal(validatePolarCircleMaze(first), true);
@@ -46,7 +49,13 @@ test('public Circle is a deterministic polar-sector maze, not the Phase 4D tube 
   assert.equal(first.quality.exitGatedCells, 0);
   assert.ok(first.quality.meaningfulDecisions >= 3);
   assert.ok(first.quality.ringTransitions >= 3);
-  assert.ok(first.quality.minimumUsableCenterWidth > 0.06);
+  assert.ok(Math.abs(first.quality.minimumUsableCenterWidth - 0.06054) < 1e-6,
+    'the selected profile preserves Phase 5 minimum legal center width');
+  assert.equal(first.geometry.radius, 1.07);
+  assert.ok(Math.abs(first.exit.outside.x - first.exit.position.x - first.exit.direction.x * 0.06) < 1e-12);
+  assert.equal(POLAR_CIRCLE_DENSITY_PROFILES.phase5Baseline.sectorCounts.reduce((sum, count) => sum + count, 1), 61);
+  assert.equal(POLAR_CIRCLE_DENSITY_PROFILES.sevenBandExperimental.expectedPlayable, false);
+  assert.equal(POLAR_CIRCLE_DENSITY_PROFILES.eightBandExperimental.expectedPlayable, false);
   assert.ok(getPlayableShapes().filter(shape => shape.id === 'circle').length === 1);
   assert.equal(getPlayableShapes().some(shape => shape.id === 'organic-circle'), false);
   assert.equal(getShape('circle').fallbackGenerator().mazeFormat, 'shaped');
@@ -56,7 +65,7 @@ test('polar topology is connected and reciprocal across same-ring, wraparound, c
   const maze = createPolarCircleMaze({ seed: 47 });
   const seen = new Set([0]), queue = [0];
   for (let i = 0; i < queue.length; i++) for (const next of maze.graph[queue[i]]) if (!seen.has(next)) { seen.add(next); queue.push(next); }
-  assert.equal(seen.size, 61);
+  assert.equal(seen.size, 85);
   for (let cell = 0; cell < maze.graph.length; cell++) {
     assert.equal(new Set(maze.graph[cell]).size, maze.graph[cell].length);
     for (const next of maze.graph[cell]) assert.ok(maze.graph[next].includes(cell));
@@ -154,6 +163,29 @@ test('tracer timing and geometry counters are opt-in for QA and can be toggled d
   assert.ok(trace.diagnostics.movementMetrics.geometryQueryMs >= 0);
   trace.setMetricsEnabled(false);
   assert.equal(trace.diagnostics.movementMetrics, null, 'turning QA metrics off clears the last instrumented sample');
+});
+
+test('Circle permanent ink follows accepted 120 Hz movement samples without changing the authoritative pencil path', () => {
+  const maze = createPolarCircleMaze({ seed: 41 });
+  const centerStart = { ...maze, start: { x: 0, y: 0 } };
+  const updated = createOrganicTraceSession(centerStart);
+  const previous = createOrganicTraceSession(centerStart, { inkSampleDistance: 0.004 });
+  assert.equal(ORGANIC_INK_SAMPLE_DISTANCE, 0.0025);
+  assert.equal(updated.beginSteering(120), true);
+  assert.equal(previous.beginSteering(120), true);
+  for (let frame = 0; frame < 30; frame++) {
+    const delta = { x: 0.42 / 120, y: 0 };
+    const next = updated.steer(120, delta), old = previous.steer(120, delta);
+    assert.equal(next.blocked, false, `new threshold accepts center passage frame ${frame}`);
+    assert.equal(old.blocked, false, `previous threshold accepts center passage frame ${frame}`);
+  }
+  assert.ok(Math.abs(updated.position.x - 0.105) < 1e-12);
+  assert.deepEqual(updated.position, previous.position, 'ink resampling does not change the accepted pencil endpoint');
+  assert.equal(updated.stroke.length, 31, 'all accepted 120 Hz points appear in permanent ink');
+  assert.equal(previous.stroke.length, 16, 'the prior 0.004 threshold only sampled every other 120 Hz point');
+  assert.ok(updated.stroke.every(point => maze.geometry.isLegalPoint(point)), 'every new ink point remains inside authoritative collision geometry');
+  assert.equal(updated.path.length, previous.path.length, 'canonical route sampling is unchanged');
+  updated.end(120); previous.end(120);
 });
 
 test('swept collision blocks crossing a wall even when the far-side destination is individually legal', () => {
