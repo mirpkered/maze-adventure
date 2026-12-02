@@ -2,6 +2,10 @@
 
 **Status:** development baseline; public Circle uses the polar maze. Phase 4D remains available in the QA comparison tool and the original masked-grid Circle remains the registry fallback.
 
+## Baseline feedback
+
+The player reported that Phase 4D Circle worked, but felt “very jerky” and did not match the intended circular-maze design. The supplied images showed the irregular tube-network/cavity appearance. This report records the engineering findings and desktop/browser evidence for the replacement; it does not claim physical iPhone acceptance or subjective approval of the polar build.
+
 ## Design direction
 
 The supplied reference descriptions ask for a traditional branching circular maze: concentric curved wall runs, radial passages, clear openings, readable dead ends, and perimeter entrance and exit. Phase 4D instead builds an irregular network from curved passage tubes. That prototype is playable but its rounded cavities and less regular wall language do not resemble the requested circular maze.
