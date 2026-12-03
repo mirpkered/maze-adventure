@@ -561,7 +561,7 @@ function renderShapeSelection() {
     const copy = document.createElement('span'); copy.className = 'shape-option-copy';
     const name = document.createElement('strong'); name.textContent = shape.name;
     const details = document.createElement('small'); details.textContent = shape.id === 'circle' ? 'Flowing corridors · round outline'
-      : shape.id === 'heart' ? 'Curved bands · heart outline' : `${mask[0].length}×${mask.length} outline · ${activeCount} paths`;
+      : shape.id === 'heart' ? 'Flowing, even-width passages · heart outline' : `${mask[0].length}×${mask.length} outline · ${activeCount} paths`;
     copy.append(name, details); button.append(preview, copy); list.append(button);
   }
 }

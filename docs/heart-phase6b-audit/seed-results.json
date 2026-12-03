@@ -1,0 +1,180 @@
+{
+  "format": "maze-adventure-heart-phase6b-uniform-width-audit-v1",
+  "generatedAt": "2026-12-03T23:29:21.437Z",
+  "sampleRange": {
+    "firstSeed": 0,
+    "lastSeed": 499
+  },
+  "requestedSamples": 500,
+  "validSamples": 500,
+  "invalidSamples": 0,
+  "uniqueFingerprints": 500,
+  "completedTraces": 500,
+  "traceFailures": 0,
+  "collisionReferenceComparisons": 18291,
+  "falsePositiveRejections": 0,
+  "falseNegativePenetrations": 0,
+  "renderedWallSweepComparisons": 10291,
+  "renderedWallSweepFalsePositiveRejections": 0,
+  "renderedWallSweepFalseNegativePenetrations": 0,
+  "offCenterPassageSweeps": 8291,
+  "productionOrdinaryCorridorWidths": {
+    "count": 8291,
+    "min": 0.1499409189475781,
+    "mean": 0.15003722017592536,
+    "median": 0.15001206328580757,
+    "p10": 0.14998330871015067,
+    "p90": 0.1500550088116016,
+    "max": 0.15651136841208008
+  },
+  "independentOrdinaryRenderedWidths": {
+    "count": 1348,
+    "min": 0.1499370351802944,
+    "mean": 0.15030314195878833,
+    "median": 0.1502177473366582,
+    "p10": 0.15004141695865675,
+    "p90": 0.15069852880355894,
+    "max": 0.15148776031941413
+  },
+  "junctionTransitionWidths": {
+    "count": 30927,
+    "min": 0.1499408048305977,
+    "mean": 0.24645329557970305,
+    "median": 0.15008376227388345,
+    "p10": 0.149991300529791,
+    "p90": 0.4892168988871348,
+    "max": 1.3344324828261547
+  },
+  "unboundedJunctionSections": 889,
+  "unboundedOrdinarySections": 0,
+  "generationAttempts": {
+    "min": 1,
+    "mean": 1.432,
+    "median": 1,
+    "p10": 1,
+    "p90": 2,
+    "p95": 3,
+    "max": 7
+  },
+  "generationDurationMs": {
+    "min": 355.531,
+    "mean": 499.79686800000013,
+    "median": 433.493,
+    "p10": 385.855,
+    "p90": 718.302,
+    "p95": 843.828,
+    "max": 1921.264
+  },
+  "totalSampleDurationMs": {
+    "min": 411.411,
+    "mean": 578.0949660000005,
+    "median": 508.916,
+    "p10": 460.184,
+    "p90": 794.942,
+    "p95": 919.024,
+    "max": 2005.06
+  },
+  "solutionLength": {
+    "min": 1.800599715500262,
+    "mean": 2.309254377273471,
+    "median": 2.2373682330801037,
+    "p10": 1.8588123274566513,
+    "p90": 2.789220121607489,
+    "p95": 2.924698526475075,
+    "max": 3.5336958061541615
+  },
+  "meaningfulDecisions": {
+    "min": 3,
+    "mean": 3.906,
+    "median": 4,
+    "p10": 3,
+    "p90": 5,
+    "p95": 5,
+    "max": 6
+  },
+  "routeJunctions": {
+    "min": 3,
+    "mean": 3.906,
+    "median": 4,
+    "p10": 3,
+    "p90": 5,
+    "p95": 5,
+    "max": 6
+  },
+  "optionalBranches": {
+    "min": 2,
+    "mean": 2.836,
+    "median": 3,
+    "p10": 2,
+    "p90": 4,
+    "p95": 4,
+    "max": 5
+  },
+  "largestOptionalBranch": {
+    "min": 0.2950591004525226,
+    "mean": 1.4724317155822981,
+    "median": 1.461272159188249,
+    "p10": 0.694459532844585,
+    "p90": 2.254408616426507,
+    "p95": 2.4513093886145088,
+    "max": 2.942653415108093
+  },
+  "largestOptionalDepth": {
+    "min": 0.30536345588192143,
+    "mean": 1.0381226806244142,
+    "median": 0.9905414317795247,
+    "p10": 0.6205376679790744,
+    "p90": 1.4506191338689467,
+    "p95": 1.6163944922275737,
+    "max": 2.201004374880959
+  },
+  "deadEnds": {
+    "min": 1,
+    "mean": 3.728,
+    "median": 4,
+    "p10": 3,
+    "p90": 5,
+    "p95": 5,
+    "max": 7
+  },
+  "usableClearance": {
+    "min": 0.0722309189475781,
+    "mean": 0.07226372003580832,
+    "median": 0.07226500081106269,
+    "p10": 0.07224983647934649,
+    "p90": 0.07227530631294385,
+    "p95": 0.07227837091200492,
+    "max": 0.07229003325921551
+  },
+  "lobeCoverage": {
+    "left": 462,
+    "right": 368,
+    "both": 330
+  },
+  "constants": {
+    "model": "heart-uniform-width-maze-v2",
+    "viewRadius": 1.16,
+    "corridorWidth": 0.15,
+    "corridorWidthTolerance": 0.015,
+    "siteSpacing": 0.28,
+    "siteBoundaryMargin": 0.1,
+    "internalWallHalfWidth": 0.006234999999999999,
+    "outerWallHalfWidth": 0.008119999999999999,
+    "markerOuterRadius": 0.0325,
+    "inkRadius": 0.0131,
+    "requiredInternalClearance": 0.038855,
+    "requiredOuterClearance": 0.040740000000000005,
+    "minimumUsableCenterWidth": 0.07229,
+    "openingWidth": 0.2,
+    "speed": 0.42,
+    "maxAttempts": 64,
+    "contourStep": 0.006,
+    "contourError": 0.008485281374238571,
+    "minimumSolutionLength": 1.8,
+    "minimumDecisions": 3,
+    "targetCycleRank": 2,
+    "minimumCenterlineClearance": 0.21,
+    "wallStep": 0.005
+  },
+  "failures": []
+}

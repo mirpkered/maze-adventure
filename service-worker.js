@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'mirpworks-maze-adventure-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v60`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v61`;
 const APP_BASE = new URL('./', self.registration.scope);
 const SHELL_FILES = [
   './',
@@ -15,6 +15,8 @@ const SHELL_FILES = [
   './src/organic-maze.js',
   './src/polar-maze.js',
   './src/heart-maze.js',
+  './src/heart-maze-uniform.js',
+  './src/heart-maze-phase6.js',
   './src/organic-maze-worker.js',
   './src/organic-generation-client.js',
   './src/organic-tracing.js',

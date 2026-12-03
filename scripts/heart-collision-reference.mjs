@@ -35,6 +35,10 @@ export function referenceHeartIsLegalPoint(maze, point, tolerance = 0) {
   const inside = insidePolygon(point, geometry.boundaryPolygon);
   const inExit = lane(point, exit, -0.03, geometry.outsideDistance + 0.005, geometry.exitUsableHalfWidth);
   if (!inside && !inExit) return false;
+  // Independent exhaustive scan of the authored centerline polylines. This
+  // also rejects the solid field outside the corridor union, which cannot be
+  // inferred from wall distance alone.
+  if (!inExit && minimumCenterlineDistance(point, geometry.centerlineEdges) > geometry.halfWidth + geometry.contourApproximationError) return false;
   for (const wall of visibleSegments(maze)) {
     const required = Math.max(geometry.markerOuterRadius, geometry.inkRadius) + wall.halfWidth + wall.margin;
     if (segmentDistance(point, wall.a, wall.b) + tolerance < required) return false;
@@ -46,6 +50,11 @@ export function referenceHeartIsLegalPoint(maze, point, tolerance = 0) {
 export function referenceHeartSweepIsLegal(maze, from, to) {
   const polygon = maze.geometry.boundaryPolygon;
   if (!insidePolygon(from, polygon) || !insidePolygon(to, polygon)) return false;
+  const movementLength = distance(from, to), sampleCount = Math.max(1, Math.ceil(movementLength / 0.002));
+  for (let index = 0; index <= sampleCount; index++) {
+    const t = index / sampleCount, point = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+    if (minimumCenterlineDistance(point, maze.geometry.centerlineEdges) > maze.geometry.halfWidth + maze.geometry.contourApproximationError) return false;
+  }
   for (let index = 0; index < polygon.length; index++) {
     if (segmentsIntersect(from, to, polygon[index], polygon[(index + 1) % polygon.length])) return false;
   }
@@ -60,18 +69,32 @@ function visibleSegments(maze) {
   let segments = visibleSegmentCache.get(maze);
   if (segments) return segments;
   const { geometry } = maze, worldRadius = geometry.worldViewRadius, scale = 400 / (2 * worldRadius), result = [];
-  const readPaths = (paths, halfWidth) => {
+  const readPaths = (paths, halfWidth, wallType) => {
     for (const path of paths) {
-      const points = [...path.matchAll(/[ML](-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)]
-        .map(match => ({ x: Number(match[1]) / scale - worldRadius, y: Number(match[2]) / scale - worldRadius }));
-      for (let index = 1; index < points.length; index++) result.push({ a: points[index - 1], b: points[index], halfWidth, margin: geometry.curveApproximationError });
+      let previous = null;
+      for (const match of path.matchAll(/([ML])(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)) {
+        const point = { x: Number(match[2]) / scale - worldRadius, y: Number(match[3]) / scale - worldRadius };
+        if (match[1] === 'M') previous = point;
+        else {
+          if (previous) result.push({ a: previous, b: point, halfWidth, margin: geometry.curveApproximationError, wallType });
+          previous = point;
+        }
+      }
     }
   };
-  readPaths(geometry.svgBoundaryPaths, geometry.outerWallHalfWidth);
-  readPaths(geometry.svgWallPaths, geometry.internalWallHalfWidth);
+  readPaths(geometry.svgBoundaryPaths, geometry.outerWallHalfWidth, 'outer-boundary');
+  readPaths(geometry.svgWallPaths, geometry.internalWallHalfWidth, 'internal-divider');
   segments = result;
   visibleSegmentCache.set(maze, segments);
   return segments;
+}
+
+function minimumCenterlineDistance(point, polylines) {
+  let nearest = Infinity;
+  for (const points of polylines ?? []) for (let index = 1; index < points.length; index++) {
+    nearest = Math.min(nearest, segmentDistance(point, points[index - 1], points[index]));
+  }
+  return nearest;
 }
 
 function segmentsIntersect(a, b, c, d) {
@@ -88,6 +111,75 @@ function segmentSegmentDistance(a, b, c, d) {
 }
 
 export function referenceMinimumPassageClearance(maze) { return maze.geometry.minimumUsableCenterWidth; }
+
+function raySegmentDistance(origin, direction, a, b) {
+  const sx = b.x - a.x, sy = b.y - a.y, qx = a.x - origin.x, qy = a.y - origin.y;
+  const denominator = direction.x * sy - direction.y * sx;
+  if (Math.abs(denominator) < 1e-12) return Infinity;
+  const rayDistance = (qx * sy - qy * sx) / denominator;
+  const segmentFraction = (qx * direction.y - qy * direction.x) / denominator;
+  return rayDistance >= 0 && segmentFraction >= -1e-8 && segmentFraction <= 1 + 1e-8 ? rayDistance : Infinity;
+}
+
+function pointAndTangentAtFraction(points, fraction) {
+  const lengths = points.slice(1).map((point, index) => distance(points[index], point));
+  const total = lengths.reduce((sum, value) => sum + value, 0), target = total * fraction;
+  let travelled = 0;
+  for (let index = 0; index < lengths.length; index++) {
+    const segmentLength = lengths[index];
+    if (travelled + segmentLength >= target || index === lengths.length - 1) {
+      if (!segmentLength) return null;
+      const amount = Math.max(0, Math.min(1, (target - travelled) / segmentLength));
+      return { point: { x: points[index].x + (points[index + 1].x - points[index].x) * amount,
+        y: points[index].y + (points[index + 1].y - points[index].y) * amount },
+      tangent: { x: (points[index + 1].x - points[index].x) / segmentLength,
+        y: (points[index + 1].y - points[index].y) / segmentLength } };
+    }
+    travelled += segmentLength;
+  }
+  return null;
+}
+
+/** Measures actual rendered wall-to-wall width at one or more edge fractions. */
+export function measureRenderedCorridorWidths(maze, fractions = [0.5]) {
+  // The silhouette itself closes outer-side passages, so width probes must
+  // include both internal dividers and the rendered perimeter. Excluding the
+  // rim made an ordinary outer corridor look artificially wide whenever one
+  // ray reached the boundary first.
+  const renderedWalls = visibleSegments(maze);
+  const measurements = [];
+  for (const edge of maze.edges) for (const fraction of fractions) {
+    const sample = pointAndTangentAtFraction(edge.points, fraction);
+    if (!sample) continue;
+    const { point, tangent } = sample, normal = { x: -tangent.y, y: tangent.x };
+    const negative = { x: -normal.x, y: -normal.y };
+    let left = Infinity, right = Infinity, leftWall = null, rightWall = null;
+    for (const wall of renderedWalls) {
+      const leftHit = raySegmentDistance(point, normal, wall.a, wall.b);
+      const rightHit = raySegmentDistance(point, negative, wall.a, wall.b);
+      if (leftHit < left) { left = leftHit; leftWall = wall; }
+      if (rightHit < right) { right = rightHit; rightWall = wall; }
+    }
+    const nearestTransition = Math.min(distance(point, maze.nodes[edge.a]), distance(point, maze.nodes[edge.b]));
+    const junction = nearestTransition <= (maze.geometry.junctionWidthRadius ?? 0.15);
+    if (Number.isFinite(left + right)) {
+      const width = left + right, footprint = Math.max(maze.geometry.markerOuterRadius, maze.geometry.inkRadius);
+      measurements.push({ edgeId: edge.id, fraction, point: { ...point }, normal, width, left, right,
+        visibleWidth: width - (leftWall?.halfWidth ?? 0) - (rightWall?.halfWidth ?? 0),
+        usableCenterWidth: width - 2 * footprint - (leftWall?.halfWidth ?? 0) - (rightWall?.halfWidth ?? 0)
+          - (leftWall?.margin ?? 0) - (rightWall?.margin ?? 0), junction,
+        leftWallType: leftWall?.wallType ?? null, rightWallType: rightWall?.wallType ?? null });
+    } else {
+      // A perpendicular line through a genuine fork may pass through open
+      // branch space without meeting two opposing walls. Preserve that fact
+      // in the audit instead of silently dropping the cross-section.
+      measurements.push({ edgeId: edge.id, fraction, point: { ...point }, normal,
+        width: null, visibleWidth: null, usableCenterWidth: null, junction, missingBoundary: true,
+        leftWallType: leftWall?.wallType ?? null, rightWallType: rightWall?.wallType ?? null });
+    }
+  }
+  return measurements;
+}
 
 export function distanceToRenderedWall(point, maze) {
   let nearest = Infinity, wall = null;

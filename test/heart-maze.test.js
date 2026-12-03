@@ -4,10 +4,11 @@ import { createTraceSession } from '../src/tracing.js';
 import { getShape, getPlayableShapes } from '../src/shapes.js';
 import {
   createHeartMaze, getHeartPassagePolyline, getHeartSolutionPolyline, heartBoundaryPoint, heartPointToSvg,
-  serializeHeartMaze, hydrateHeartMaze, HEART_MAZE_CONSTANTS,
+  serializeHeartMaze, hydrateHeartMaze, HEART_MAZE_CONSTANTS, validateHeartMaze,
 } from '../src/heart-maze.js';
 import { createPolarCircleMaze } from '../src/polar-maze.js';
-import { referenceHeartIsLegalPoint, referenceHeartSweepIsLegal, distanceToRenderedWall } from '../scripts/heart-collision-reference.mjs';
+import { referenceHeartIsLegalPoint, referenceHeartSweepIsLegal, distanceToRenderedWall, pointInHeartPolygonForReference,
+  measureRenderedCorridorWidths } from '../scripts/heart-collision-reference.mjs';
 import { requestOrganicMazeGeneration } from '../src/organic-generation-client.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -62,6 +63,22 @@ function independentlyMeasureLargestBranchDepth(maze) {
   return branches.sort((a, b) => b.length - a.length)[0]?.depth ?? 0;
 }
 
+function minimumGraphCycleLength(maze) {
+  let shortest = Infinity;
+  for (const edge of maze.edges) {
+    const queue = [[edge.a, 0]], seen = new Set([edge.a]);
+    for (let index = 0; index < queue.length; index++) {
+      const [node, depth] = queue[index];
+      if (node === edge.b) { shortest = Math.min(shortest, depth + 1); break; }
+      for (const next of maze.graph[node]) if (!seen.has(next)
+        && !((node === edge.a && next === edge.b) || (node === edge.b && next === edge.a))) {
+        seen.add(next); queue.push([next, depth + 1]);
+      }
+    }
+  }
+  return shortest;
+}
+
 test('Heart registry uses a validated shape-conforming backend and retains the grid Heart fallback', () => {
   const heart = getShape('heart');
   assert.ok(heart);
@@ -87,14 +104,18 @@ test('analytic Heart outline preserves two lobes, central notch, and a clear low
   assert.ok(svg.x > 0 && svg.x < 400 && svg.y > 0 && svg.y < 400);
 });
 
-test('Heart generation is deterministic, varies across seeds, and keeps its connected reciprocal bands', () => {
+test('Heart generation is deterministic, varies across seeds, and keeps its connected fixed-width corridor graph', () => {
   const first = createHeartMaze({ seed: 17 }), repeat = createHeartMaze({ seed: 17 }), other = createHeartMaze({ seed: 18 });
   assert.equal(first.layoutFingerprint, repeat.layoutFingerprint);
   assert.deepEqual(first.graph, repeat.graph);
   assert.notEqual(first.layoutFingerprint, other.layoutFingerprint);
-  assert.equal(first.nodes.length, 17);
-  assert.equal(first.edges.length, 19);
-  assert.equal(first.quality.cycleRank, 3);
+  assert.ok(first.nodes.length >= 10 && first.nodes.length <= 16);
+  assert.equal(first.edges.length, first.nodes.length - 1 + HEART_MAZE_CONSTANTS.targetCycleRank);
+  assert.equal(first.quality.cycleRank, HEART_MAZE_CONSTANTS.targetCycleRank);
+  assert.ok(minimumGraphCycleLength(first) >= 4, 'short triangular cycles that leave tiny wall pockets are avoided');
+  assert.equal(first.quality.minimumCycleLength, minimumGraphCycleLength(first));
+  assert.equal(first.quality.corridorWidthCrossSectionCount, first.edges.length);
+  assert.equal(first.geometry.corridorWidth, HEART_MAZE_CONSTANTS.corridorWidth);
   assert.equal(first.quality.exitInternalDegree, 1);
   assert.equal(first.quality.exitGatedCells, 0);
   assert.ok(first.quality.minimumUsableCenterWidth > 0.06);
@@ -103,8 +124,31 @@ test('Heart generation is deterministic, varies across seeds, and keeps its conn
   assert.equal(reached.size, first.nodes.length);
   for (let id = 0; id < first.graph.length; id++) for (const next of first.graph[id]) assert.ok(first.graph[next].includes(id));
   assert.ok(first.quality.meaningfulDecisions >= HEART_MAZE_CONSTANTS.minimumDecisions);
-  assert.ok(first.quality.usedLeftLobe || first.quality.usedRightLobe);
+  assert.ok(first.quality.upperLobeUse.some(Boolean));
+  assert.equal(first.geometry.siteSpacing, HEART_MAZE_CONSTANTS.siteSpacing);
+  assert.ok(first.quality.minimumOrdinaryCorridorWidth >= HEART_MAZE_CONSTANTS.corridorWidth - HEART_MAZE_CONSTANTS.corridorWidthTolerance);
+  assert.ok(first.quality.maximumOrdinaryCorridorWidth <= HEART_MAZE_CONSTANTS.corridorWidth + HEART_MAZE_CONSTANTS.corridorWidthTolerance);
+  assert.ok(first.quality.minimumMeasuredUsableCenterWidth > 0.06);
+  assert.equal(validateHeartMaze(first), true);
   assert.equal(first.quality.largestOptionalDepth, independentlyMeasureLargestBranchDepth(first));
+});
+
+test('rendered Heart passages retain uniform width and Circle-comparable usable clearance', () => {
+  for (const seed of [0, 2, 4, 8, 11]) {
+    const maze = createHeartMaze({ seed }), fractions = [0.2, 0.4, 0.6, 0.8];
+    const widths = measureRenderedCorridorWidths(maze, fractions);
+    assert.equal(widths.length, maze.edges.length * fractions.length, 'junction cross-sections are retained even when one side opens into a branch');
+    for (const section of widths) {
+      if (section.missingBoundary) {
+        assert.equal(section.junction, true, `seed ${seed}, edge ${section.edgeId}: an unbounded cross-section is allowed only in the junction transition`);
+        continue;
+      }
+      if (!section.junction) assert.ok(Math.abs(section.width - HEART_MAZE_CONSTANTS.corridorWidth) <= HEART_MAZE_CONSTANTS.corridorWidthTolerance,
+        `seed ${seed}, edge ${section.edgeId} at ${(section.fraction * 100).toFixed(0)}%: rendered width ${section.width.toFixed(4)}`);
+      assert.ok(section.visibleWidth > 0.13, `seed ${seed}, edge ${section.edgeId}: rendered opening is wide enough`);
+      assert.ok(section.usableCenterWidth >= 0.06, `seed ${seed}, edge ${section.edgeId}: pencil retains clearance`);
+    }
+  }
 });
 
 test('all selected Heart passages are physically traceable in both directions and retain ink on backtracking', () => {
@@ -163,40 +207,77 @@ test('Heart walls and its indexed collision query agree with an exhaustive indep
   }
 });
 
-test('Heart tracer agrees with an independent swept-pencil check across off-center passage moves', () => {
-  const directions = [
-    { x: 0.035, y: 0 }, { x: -0.035, y: 0 }, { x: 0, y: 0.035 }, { x: 0, y: -0.035 },
-    { x: 0.025, y: 0.025 }, { x: -0.025, y: 0.025 }, { x: 0.025, y: -0.025 }, { x: -0.025, y: -0.025 },
-  ];
+test('Heart tracer and independent sweep agree on off-center travel through every corridor', () => {
   for (const seed of [14, 64]) {
     const maze = createHeartMaze({ seed }); let comparisons = 0;
-    for (const node of maze.nodes.filter(item => item.ring === 0)) {
-      for (const delta of directions) {
-        const start = { x: node.x + delta.x * 0.18, y: node.y + delta.y * 0.18 };
-        if (!maze.geometry.isLegalPoint(start) || !referenceHeartIsLegalPoint(maze, start)) continue;
+    for (const edge of maze.edges) {
+      const index = Math.floor(edge.points.length / 2), center = edge.points[index];
+      const tangent = { x: edge.points[index + 1].x - edge.points[index - 1].x,
+        y: edge.points[index + 1].y - edge.points[index - 1].y };
+      const length = Math.hypot(tangent.x, tangent.y), normal = { x: -tangent.y / length, y: tangent.x / length };
+      for (const side of [-1, 0, 1]) {
+        const start = { x: center.x + normal.x * side * 0.018, y: center.y + normal.y * side * 0.018 };
+        const delta = { x: tangent.x / length * 0.008, y: tangent.y / length * 0.008 };
+        assert.equal(maze.geometry.isLegalPoint(start), true, `seed ${seed} edge ${edge.id} lateral offset ${side}`);
+        assert.equal(referenceHeartIsLegalPoint(maze, start), true);
         const target = { x: start.x + delta.x, y: start.y + delta.y };
         const referenceAllows = referenceHeartSweepIsLegal(maze, start, target);
         const trace = createTraceSession({ ...maze, start }), pointer = seed * 100 + comparisons;
         trace.beginSteering(pointer);
         const result = trace.steer(pointer, delta);
         assert.equal(!result.blocked && distance(trace.position, target) < 1e-5, referenceAllows,
-          `seed ${seed} region ${node.id} delta ${JSON.stringify(delta)}`);
+          `seed ${seed} edge ${edge.id} side ${side}`);
         comparisons++;
       }
     }
-    assert.ok(comparisons >= 40, `expected broad off-center coverage, got ${comparisons}`);
+    assert.equal(comparisons, maze.edges.length * 3, 'center and both legal lateral offsets are checked on every passage');
   }
 });
 
-test('Heart corridor offsets preserve the pencil envelope; unauthorized rim points remain blocked', () => {
+test('Heart ordinary corridors keep uniform width and exclude the solid field around them', () => {
   const maze = createHeartMaze({ seed: 122 });
-  const edge = maze.edges.find(item => item.kind === 'inner-sector-wall');
-  const doorway = edge.portal;
-  assert.equal(maze.geometry.isLegalPoint(doorway), true, 'the visible doorway accepts the full marker footprint');
-  const wall = distanceToRenderedWall(doorway, maze);
+  const edge = maze.edges[0], index = Math.floor(edge.points.length / 2), center = edge.points[index];
+  const tangent = { x: edge.points[index + 1].x - edge.points[index - 1].x, y: edge.points[index + 1].y - edge.points[index - 1].y };
+  const length = Math.hypot(tangent.x, tangent.y), normal = { x: -tangent.y / length, y: tangent.x / length };
+  assert.equal(maze.geometry.isLegalPoint(center), true);
+  assert.ok(maze.geometry.isLegalPoint({ x: center.x + normal.x * 0.02, y: center.y + normal.y * 0.02 }), 'the full marker fits near both wall sides');
+  assert.equal(maze.geometry.isLegalPoint({ x: center.x + normal.x * 0.04, y: center.y + normal.y * 0.04 }), false, 'collision stops the pencil before its envelope crosses the rendered wall');
+  assert.equal(maze.geometry.corridorWidth, 0.15);
+  assert.ok(maze.geometry.minimumUsableCenterWidth > 0.06);
+  let solidField = null;
+  for (let y = -0.55; y < 0.78 && !solidField; y += 0.035) for (let x = -0.86; x < 0.86; x += 0.035) {
+    const point = { x, y };
+    if (pointInHeartPolygonForReference(point, maze.geometry.boundaryPolygon)
+      && maze.geometry.distanceToPassage(point) > maze.geometry.halfWidth + maze.geometry.contourApproximationError) { solidField = point; break; }
+  }
+  assert.ok(solidField, 'find a reproducible point in the non-playable solid field');
+  assert.equal(maze.geometry.isLegalPoint(solidField), false, 'space outside the corridor union is not playable');
+  const wall = distanceToRenderedWall(center, maze);
   assert.ok(Number.isFinite(wall.distance));
-  const outside = { x: heartBoundaryPoint(0.9).x + 0.08, y: heartBoundaryPoint(0.9).y };
+  const outside = { x: 2, y: 0 };
   assert.equal(maze.geometry.isLegalPoint(outside), false);
+});
+
+test('Heart collision contours use the exact two-decimal coordinates emitted to the rendered SVG', () => {
+  const maze = createHeartMaze({ seed: 109 });
+  const renderedSegments = [...maze.geometry.svgWallPaths[0].matchAll(/M(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)L(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)];
+  const collisionSegments = maze.geometry.collisionSegments.filter(segment => segment.wallType === 'internal-corridor-boundary');
+  assert.equal(renderedSegments.length, collisionSegments.length);
+  const scale = 400 / (2 * HEART_MAZE_CONSTANTS.viewRadius);
+  for (let index = 0; index < renderedSegments.length; index++) {
+    const rendered = renderedSegments[index], collision = collisionSegments[index];
+    const expected = [
+      (collision.a.x + HEART_MAZE_CONSTANTS.viewRadius) * scale,
+      (collision.a.y + HEART_MAZE_CONSTANTS.viewRadius) * scale,
+      (collision.b.x + HEART_MAZE_CONSTANTS.viewRadius) * scale,
+      (collision.b.y + HEART_MAZE_CONSTANTS.viewRadius) * scale,
+    ];
+    const actual = rendered.slice(1).map(Number);
+    for (let coordinate = 0; coordinate < 4; coordinate++) {
+      assert.ok(Math.abs(actual[coordinate] - expected[coordinate]) < 1e-8,
+        `rendered contour ${index}, coordinate ${coordinate} must match collision endpoint serialization`);
+    }
+  }
 });
 
 test('Heart trace rejects closed geometry, allows legal reversal and requires the actual exit lane', () => {
