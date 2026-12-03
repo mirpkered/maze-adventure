@@ -1,6 +1,7 @@
 import { createShapedMaze } from './shaped-mazes.js';
 import { getShapeMask, SHAPE_MASKS } from './shape-masks.js';
 import { createPolarCircleMaze } from './polar-maze.js';
+import { createHeartMaze, validateHeartMaze } from './heart-maze.js';
 
 const definitions = Object.values(SHAPE_MASKS);
 
@@ -18,13 +19,16 @@ export const SHAPE_REGISTRY = Object.freeze(definitions.map(shape => Object.free
   geometryProvider: () => getShapeMask(shape.id),
   generator: (random = Math.random, seed = null, selectionMode = 'chosen') => shape.id === 'circle'
     ? createPolarCircleMaze({ seed: seed ?? Math.floor(random() * 0x1_0000_0000), selectionMode })
-    : createShapedMaze({
+    : shape.id === 'heart'
+      ? createHeartMaze({ seed: seed ?? Math.floor(random() * 0x1_0000_0000), selectionMode })
+      : createShapedMaze({
     id: shape.id, name: shape.name, geometryProvider: () => getShapeMask(shape.id),
   }, { random, seed, selectionMode }),
   fallbackGenerator: (random = Math.random, seed = null, selectionMode = 'chosen') => createShapedMaze({
     id: shape.id, name: shape.name, geometryProvider: () => getShapeMask(shape.id),
   }, { random, seed, selectionMode }),
   gameplayAdapter: maze => (shape.id === 'circle' && maze?.mazeFormat === 'organic' && maze.shapeId === 'circle')
+    || (shape.id === 'heart' && maze?.mazeFormat === 'organic' && maze.shapeId === 'heart' && validateHeartMaze(maze))
     || (maze?.mazeFormat === 'shaped' && maze.shapeId === shape.id),
 })));
 

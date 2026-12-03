@@ -1,0 +1,162 @@
+{
+  "format": "maze-adventure-heart-phase6-seed-audit-v1",
+  "generatedAt": "2026-12-03T17:31:09.209Z",
+  "sampleRange": {
+    "firstSeed": 0,
+    "lastSeed": 499
+  },
+  "requestedSamples": 500,
+  "validSamples": 500,
+  "invalidSamples": 0,
+  "uniqueFingerprints": 500,
+  "completedTraces": 500,
+  "traceFailures": 0,
+  "collisionReferenceComparisons": 19000,
+  "falsePositiveRejections": 0,
+  "falseNegativePenetrations": 0,
+  "renderedWallSweepComparisons": 2000,
+  "renderedWallSweepFalsePositiveRejections": 0,
+  "renderedWallSweepFalseNegativePenetrations": 0,
+  "generationAttempts": {
+    "min": 1,
+    "mean": 2.5,
+    "median": 2,
+    "p10": 1,
+    "p90": 5,
+    "p95": 6,
+    "max": 14
+  },
+  "generationDurationMs": {
+    "min": 32.116,
+    "mean": 104.93294600000003,
+    "median": 81.122,
+    "p10": 46.202,
+    "p90": 197.697,
+    "p95": 235.518,
+    "max": 438.579
+  },
+  "totalSampleDurationMs": {
+    "min": 70.086,
+    "mean": 183.114304,
+    "median": 164.574,
+    "p10": 112.467,
+    "p90": 280.668,
+    "p95": 325.928,
+    "max": 487.451
+  },
+  "solutionLength": {
+    "min": 1.615972868222022,
+    "mean": 2.975404073169151,
+    "median": 2.9296409370864818,
+    "p10": 2.1363872595631657,
+    "p90": 3.846150165462639,
+    "p95": 4.058846609341668,
+    "max": 4.883922442608768
+  },
+  "meaningfulDecisions": {
+    "min": 4,
+    "mean": 4.612,
+    "median": 4,
+    "p10": 4,
+    "p90": 6,
+    "p95": 6,
+    "max": 7
+  },
+  "routeJunctions": {
+    "min": 4,
+    "mean": 4.612,
+    "median": 4,
+    "p10": 4,
+    "p90": 6,
+    "p95": 6,
+    "max": 7
+  },
+  "optionalBranches": {
+    "min": 2,
+    "mean": 4.196,
+    "median": 4,
+    "p10": 3,
+    "p90": 5,
+    "p95": 6,
+    "max": 7
+  },
+  "largestOptionalBranch": {
+    "min": 0.9381604566902397,
+    "mean": 2.2816674680312086,
+    "median": 2.2003019645672692,
+    "p10": 1.5791229425098452,
+    "p90": 3.185270637127693,
+    "p95": 3.40386455526704,
+    "max": 4.797735181118538
+  },
+  "largestOptionalDepth": {
+    "min": 0.19394026748131635,
+    "mean": 0.9486725599069907,
+    "median": 0.8154377590572268,
+    "p10": 0.5090932021384554,
+    "p90": 1.475547908515915,
+    "p95": 1.8405779875604973,
+    "max": 2.66088946164893
+  },
+  "deadEnds": {
+    "min": 1,
+    "mean": 3.56,
+    "median": 3,
+    "p10": 2,
+    "p90": 5,
+    "p95": 6,
+    "max": 8
+  },
+  "usableClearance": {
+    "min": 0.08474113599999998,
+    "mean": 0.08474113600000012,
+    "median": 0.08474113599999998,
+    "p10": 0.08474113599999998,
+    "p90": 0.08474113599999998,
+    "p95": 0.08474113599999998,
+    "max": 0.08474113599999998
+  },
+  "lobeCoverage": {
+    "left": 402,
+    "right": 433,
+    "both": 335
+  },
+  "constants": {
+    "model": "heart-curvilinear-cell-maze-v3",
+    "viewRadius": 1.16,
+    "center": {
+      "x": 0,
+      "y": 0.05
+    },
+    "bandBoundaries": [
+      0.13,
+      0.26
+    ],
+    "bandScales": [
+      1,
+      0.68,
+      0.36
+    ],
+    "ringCenters": [
+      0.195,
+      0.065
+    ],
+    "sectorCount": [
+      8,
+      8
+    ],
+    "markerOuterRadius": 0.0325,
+    "inkRadius": 0.0131,
+    "internalWallHalfWidth": 0.006234999999999999,
+    "outerWallHalfWidth": 0.008119999999999999,
+    "requiredInternalClearance": 0.038915,
+    "requiredOuterClearance": 0.0408,
+    "openingWidth": 0.17,
+    "minimumDecisions": 4,
+    "targetCycleRank": 3,
+    "speed": 0.42,
+    "renderStep": 0.008,
+    "maxAttempts": 64
+  },
+  "failures": []
+}

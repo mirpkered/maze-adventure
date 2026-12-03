@@ -9,6 +9,7 @@ const distance = (a, b) => magnitude({ x: a.x - b.x, y: a.y - b.y });
 export const ORGANIC_INK_SAMPLE_DISTANCE = 0.0025;
 
 function exitCrossing(from, to, maze) {
+  if (typeof maze.geometry.crossExit === 'function') return maze.geometry.crossExit(from, to);
   const radius = maze.geometry.radius, direction = maze.exit.direction, portal = maze.exit.position;
   const previousRadius = magnitude(from), nextRadius = magnitude(to);
   if (previousRadius > radius + 1e-6 || nextRadius <= radius + 1e-8 || (to.x - from.x) * direction.x + (to.y - from.y) * direction.y <= 0) return false;
@@ -129,7 +130,7 @@ export function createOrganicTraceSession(maze, { collectMetrics = false, inkSam
     failureCategory: lastBlocked ? 'geometry' : null, pathLength: route.length, strokeLength: stroke.length,
     exitCellEntered: false, currentlyInExitCell: distanceToExitTube(position, maze) <= maze.geometry.halfWidth * 1.8,
     exitBoundaryReached: completionCommitted, completionCommitted,
-    exitCell: null, exitSide: 'circular', finishPosition: completionCommitted ? copy(position) : null,
+    exitCell: null, exitSide: maze.exit?.edge ?? 'circular', finishPosition: completionCommitted ? copy(position) : null,
     completionReason: completionCommitted ? 'designated-organic-exit-crossing' : null,
     invalidPerimeterAttempts, clearance: maze.geometry.clearanceAt?.(position) ?? null,
     movementMetrics: lastMovementMetrics ? { ...lastMovementMetrics } : null, strokeCells: [], strokeBreaks: [],

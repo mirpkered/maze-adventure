@@ -1,8 +1,9 @@
 import { hydrateOrganicCircleMaze } from './organic-maze.js';
 import { hydratePolarCircleMaze } from './polar-maze.js';
+import { HEART_MAZE_CONSTANTS, hydrateHeartMaze } from './heart-maze.js';
 
 /** One cancellable request owns one worker; late messages can never settle it twice. */
-export function requestOrganicCircleGeneration(seed, selectionMode, { WorkerClass = globalThis.Worker } = {}) {
+export function requestOrganicMazeGeneration(shapeId, seed, selectionMode, { WorkerClass = globalThis.Worker } = {}) {
   let worker, settled = false, rejectRequest;
   const requestId = `${seed}-${Date.now()}`;
   const promise = new Promise((resolve, reject) => {
@@ -18,15 +19,16 @@ export function requestOrganicCircleGeneration(seed, selectionMode, { WorkerClas
       if (event.data.error) finish(reject, new Error(event.data.error));
       else {
         try {
-          const hydrate = event.data.maze?.geometry?.model === 'polar-annular-sectors-v1'
-            ? hydratePolarCircleMaze : hydrateOrganicCircleMaze;
+          const model = event.data.maze?.geometry?.model;
+          const hydrate = model === 'polar-annular-sectors-v1' ? hydratePolarCircleMaze
+            : model === HEART_MAZE_CONSTANTS.model ? hydrateHeartMaze : hydrateOrganicCircleMaze;
           finish(resolve, hydrate(event.data.maze));
         }
         catch (error) { finish(reject, error); }
       }
     });
     worker.addEventListener('error', event => finish(reject, new Error(event.message || 'Background maze generation failed.')));
-    try { worker.postMessage({ requestId, seed, selectionMode }); }
+    try { worker.postMessage({ requestId, shapeId, seed, selectionMode }); }
     catch (error) { finish(reject, error); }
   });
   return { promise, cancel() {
@@ -35,4 +37,8 @@ export function requestOrganicCircleGeneration(seed, selectionMode, { WorkerClas
     rejectRequest(new DOMException('Generation cancelled.', 'AbortError'));
     return true;
   } };
+}
+
+export function requestOrganicCircleGeneration(seed, selectionMode, options = {}) {
+  return requestOrganicMazeGeneration('circle', seed, selectionMode, options);
 }
