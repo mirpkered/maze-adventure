@@ -19,11 +19,29 @@ const ACTIVE_DENSITY_PROFILE = POLAR_CIRCLE_DENSITY_PROFILES.sixBandBalanced;
 const { radius: RADIUS, centerRadius: CENTER_RADIUS, ringRadii: RING_RADII,
   sectorCounts: SECTOR_COUNTS, outsideDistance: OUTSIDE_DISTANCE } = ACTIVE_DENSITY_PROFILE;
 const CORRIDOR_WIDTH = Math.min(...RING_RADII.slice(1).map((radius, index) => radius - RING_RADII[index]));
-const WALL_HALF_WIDTH = 2.7 / (2 * (400 / (2 * VIEW_RADIUS)));
-const PENCIL_RADIUS = 0.0238;
+const SVG_UNITS_PER_WORLD_UNIT = 400 / (2 * VIEW_RADIUS);
+const MARKER_FILL_RADIUS = 0.0238;
+const MARKER_STROKE_HALF_WIDTH = 1.5 / SVG_UNITS_PER_WORLD_UNIT;
+const PENCIL_RADIUS = MARKER_FILL_RADIUS;
 const INK_RADIUS = 0.0131;
-const REQUIRED_WALL_CLEARANCE = PENCIL_RADIUS + INK_RADIUS + WALL_HALF_WIDTH;
+// The rendered marker, ink and wall are concentric/overlapping footprints.
+// Their radii are enveloped with max(), not added together. The 3px SVG marker
+// outline is part of the marker footprint; the largest rendered wall stroke
+// is the 2.8px outer boundary. Add the maximum chord sagitta and SVG path
+// coordinate rounding error so the sampled collision wall remains conservative
+// relative to the visible analytic arcs.
+const PENCIL_OUTER_RADIUS = MARKER_FILL_RADIUS + MARKER_STROKE_HALF_WIDTH;
+const INK_OUTER_RADIUS = INK_RADIUS;
+const INTERNAL_WALL_HALF_WIDTH = 2.15 / (2 * SVG_UNITS_PER_WORLD_UNIT);
+const OUTER_WALL_HALF_WIDTH = 2.8 / (2 * SVG_UNITS_PER_WORLD_UNIT);
+const WALL_HALF_WIDTH = Math.max(INTERNAL_WALL_HALF_WIDTH, OUTER_WALL_HALF_WIDTH);
 const ANGLE_STEP = 0.018;
+const MAX_ARC_APPROXIMATION_ERROR = RADIUS * (1 - Math.cos(ANGLE_STEP / 2));
+const SVG_PATH_ROUNDING_ERROR = Math.SQRT2 * 0.0005 / SVG_UNITS_PER_WORLD_UNIT;
+const COLLISION_NUMERIC_MARGIN = 1e-7;
+const PATH_AND_NUMERIC_MARGIN = SVG_PATH_ROUNDING_ERROR + COLLISION_NUMERIC_MARGIN;
+const REQUIRED_MARKER_CLEARANCE = Math.max(PENCIL_OUTER_RADIUS, INK_OUTER_RADIUS) + PATH_AND_NUMERIC_MARGIN;
+const REQUIRED_WALL_CLEARANCE = REQUIRED_MARKER_CLEARANCE + WALL_HALF_WIDTH + MAX_ARC_APPROXIMATION_ERROR;
 const WALL_QUERY_RADIUS = REQUIRED_WALL_CLEARANCE + 0.005;
 const DIAGNOSTIC_CLEARANCE_RANGE = 0.14;
 const INDEX_BIN_SIZE = 0.10;
@@ -273,8 +291,8 @@ function pointSegmentDistanceSquared(point, segment) {
   return x * x + y * y;
 }
 
-function addSegment(collection, a, b, renderPath) {
-  collection.collision.push({ a: copy(a), b: copy(b) });
+function addSegment(collection, a, b, renderPath, wallId, wallType, wallHalfWidth, geometryMargin = PATH_AND_NUMERIC_MARGIN) {
+  collection.collision.push({ a: copy(a), b: copy(b), wallId, wallType, wallHalfWidth, geometryMargin });
   if (renderPath) collection.internalPaths.push(renderPath);
 }
 
@@ -291,17 +309,22 @@ function linePath(a, b, size = 400) {
 
 function buildWallGeometry(cells, rings, baseEdges, chosen) {
   const open = new Set(chosen.edges);
-  const collection = { collision: [], internalPaths: [], boundaryPaths: [] };
+  const collection = { collision: [], internalPaths: [], boundaryPaths: [], nextWallId: 0 };
   const addRadial = (radius0, radius1, angle) => {
     const a = pointAt(radius0, angle), b = pointAt(radius1, angle);
-    addSegment(collection, a, b, linePath(a, b));
+    const wallId = `radial-${collection.nextWallId++}`;
+    addSegment(collection, a, b, linePath(a, b), wallId, 'radial-wall', INTERNAL_WALL_HALF_WIDTH, PATH_AND_NUMERIC_MARGIN);
   };
   const addArc = (radius, start, end, boundary = false) => {
+    const wallId = `${boundary ? 'boundary' : 'arc'}-${collection.nextWallId++}`;
+    const wallType = boundary ? 'outer-boundary' : 'arc-wall';
+    const wallHalfWidth = boundary ? OUTER_WALL_HALF_WIDTH : INTERNAL_WALL_HALF_WIDTH;
     const span = Math.max(0, end - start), steps = Math.max(1, Math.ceil(span / ANGLE_STEP));
+    const geometryMargin = radius * (1 - Math.cos(span / steps / 2)) + PATH_AND_NUMERIC_MARGIN;
     let previous = pointAt(radius, start);
     for (let index = 1; index <= steps; index++) {
       const next = pointAt(radius, start + span * index / steps);
-      collection.collision.push({ a: previous, b: next }); previous = next;
+      collection.collision.push({ a: previous, b: next, wallId, wallType, wallHalfWidth, geometryMargin }); previous = next;
     }
     const path = angleArcPath(radius, start, end);
     (boundary ? collection.boundaryPaths : collection.internalPaths).push(path);
@@ -352,17 +375,45 @@ function buildWallIndex(segments) {
       const key = `${x},${y}`; if (!bins.has(key)) bins.set(key, []); bins.get(key).push(segment);
     }
   }
-  return {
-    query(point, maxDistance = WALL_QUERY_RADIUS) {
+  const nearest = (point, maxDistance = WALL_QUERY_RADIUS) => {
       const minX = Math.floor((point.x - maxDistance) / INDEX_BIN_SIZE), maxX = Math.floor((point.x + maxDistance) / INDEX_BIN_SIZE);
       const minY = Math.floor((point.y - maxDistance) / INDEX_BIN_SIZE), maxY = Math.floor((point.y + maxDistance) / INDEX_BIN_SIZE);
-      let nearestSquared = Infinity; const seen = new Set();
+      let nearestSquared = Infinity, nearestSegment = null; const seen = new Set();
       for (let x = minX; x <= maxX; x++) for (let y = minY; y <= maxY; y++) for (const segment of bins.get(`${x},${y}`) ?? []) {
         if (seen.has(segment)) continue;
         seen.add(segment);
-        nearestSquared = Math.min(nearestSquared, pointSegmentDistanceSquared(point, segment));
+        const candidateSquared = pointSegmentDistanceSquared(point, segment);
+        if (candidateSquared < nearestSquared) { nearestSquared = candidateSquared; nearestSegment = segment; }
       }
-      return Math.sqrt(nearestSquared);
+      return nearestSegment ? { distance: Math.sqrt(nearestSquared), segment: nearestSegment } : { distance: Infinity, segment: null };
+  };
+  const nearestSurface = (point, maxDistance = WALL_QUERY_RADIUS) => {
+    const minX = Math.floor((point.x - maxDistance) / INDEX_BIN_SIZE), maxX = Math.floor((point.x + maxDistance) / INDEX_BIN_SIZE);
+    const minY = Math.floor((point.y - maxDistance) / INDEX_BIN_SIZE), maxY = Math.floor((point.y + maxDistance) / INDEX_BIN_SIZE);
+    let nearestEffectiveClearance = Infinity, nearestSurfaceDistance = Infinity, nearestCenterDistance = Infinity, nearestSegment = null;
+    const seen = new Set();
+    for (let x = minX; x <= maxX; x++) for (let y = minY; y <= maxY; y++) for (const segment of bins.get(`${x},${y}`) ?? []) {
+      if (seen.has(segment)) continue;
+      seen.add(segment);
+      const centerDistance = Math.sqrt(pointSegmentDistanceSquared(point, segment));
+      const surfaceDistance = centerDistance - segment.wallHalfWidth;
+      const effectiveClearance = surfaceDistance - segment.geometryMargin;
+      if (effectiveClearance < nearestEffectiveClearance) {
+        nearestEffectiveClearance = effectiveClearance;
+        nearestSurfaceDistance = surfaceDistance;
+        nearestCenterDistance = centerDistance;
+        nearestSegment = segment;
+      }
+    }
+    return nearestSegment ? { distance: nearestCenterDistance, surfaceDistance: nearestSurfaceDistance,
+      effectiveSurfaceClearance: nearestEffectiveClearance, segment: nearestSegment }
+      : { distance: Infinity, surfaceDistance: Infinity, effectiveSurfaceClearance: Infinity, segment: null };
+  };
+  return {
+    nearest,
+    nearestSurface,
+    query(point, maxDistance = WALL_QUERY_RADIUS) {
+      return nearest(point, maxDistance).distance;
     },
     get segmentCount() { let total = 0; for (const values of bins.values()) total += values.length; return total; },
   };
@@ -372,13 +423,29 @@ function attachQueries(maze) {
   const geometry = maze.geometry, index = buildWallIndex(geometry.collisionSegments);
   geometry.wallIndex = index;
   geometry.wallClearance = point => index.query(point, 0.5);
+  geometry.nearestWallAt = (point, maxDistance = DIAGNOSTIC_CLEARANCE_RANGE) => {
+    const result = index.nearestSurface(point, maxDistance), segment = result.segment;
+    return segment ? { wallId: segment.wallId, wallType: segment.wallType, wallCenterDistance: result.distance,
+      wallHalfWidth: segment.wallHalfWidth, wallSurfaceDistance: result.surfaceDistance,
+      geometryMargin: segment.geometryMargin,
+      requiredCenterClearance: Math.max(PENCIL_OUTER_RADIUS, INK_OUTER_RADIUS) + segment.wallHalfWidth + segment.geometryMargin } : null;
+  };
   geometry.clearanceAt = point => {
+    const nearest = index.nearestSurface(point, DIAGNOSTIC_CLEARANCE_RANGE);
     const measuredDistance = index.query(point, DIAGNOSTIC_CLEARANCE_RANGE);
     return {
     wallDistance: Math.min(measuredDistance, DIAGNOSTIC_CLEARANCE_RANGE),
     wallDistanceCapped: measuredDistance >= DIAGNOSTIC_CLEARANCE_RANGE,
+    nearestWall: nearest.segment ? { wallId: nearest.segment.wallId, wallType: nearest.segment.wallType,
+      wallHalfWidth: nearest.segment.wallHalfWidth, wallSurfaceDistance: nearest.surfaceDistance,
+      geometryMargin: nearest.segment.geometryMargin,
+      requiredCenterClearance: Math.max(PENCIL_OUTER_RADIUS, INK_OUTER_RADIUS) + nearest.segment.wallHalfWidth + nearest.segment.geometryMargin } : null,
     diagnosticSearchRange: DIAGNOSTIC_CLEARANCE_RANGE,
     requiredFootprint: REQUIRED_WALL_CLEARANCE,
+    markerOuterRadius: PENCIL_OUTER_RADIUS,
+    inkRadius: INK_OUTER_RADIUS,
+    wallHalfWidth: WALL_HALF_WIDTH,
+    arcApproximationMargin: MAX_ARC_APPROXIMATION_ERROR,
     minimumUsableCorridorWidth: geometry.minimumCorridorWidth,
     legalCenterWidth: geometry.minimumCorridorWidth - 2 * REQUIRED_WALL_CLEARANCE,
     };
@@ -393,7 +460,9 @@ function attachQueries(maze) {
       return along >= -tolerance && along <= OUTSIDE_DISTANCE + tolerance
         && across <= geometry.exitCenterHalfWidth + tolerance;
     }
-    return index.query(point, WALL_QUERY_RADIUS) + tolerance >= REQUIRED_WALL_CLEARANCE;
+    const nearest = index.nearestSurface(point, WALL_QUERY_RADIUS);
+    if (!nearest.segment) return true;
+    return nearest.effectiveSurfaceClearance + tolerance >= Math.max(PENCIL_OUTER_RADIUS, INK_OUTER_RADIUS);
   };
   geometry.containsMazePoint = point => geometry.isLegalPoint(point);
   return maze;
@@ -424,7 +493,9 @@ function makeCandidate(seed, attempt) {
     model: 'polar-annular-sectors-v1', densityProfile: ACTIVE_DENSITY_PROFILE.id, radius: RADIUS, worldViewRadius: VIEW_RADIUS,
     corridorWidth: minimumCorridorWidth, halfWidth: minimumCorridorWidth / 2,
     legalRadius: minimumCorridorWidth / 2 - REQUIRED_WALL_CLEARANCE,
-    pencilRadius: PENCIL_RADIUS, inkRadius: INK_RADIUS, wallHalfWidth: WALL_HALF_WIDTH,
+    pencilRadius: PENCIL_RADIUS, pencilOuterRadius: PENCIL_OUTER_RADIUS, markerStrokeHalfWidth: MARKER_STROKE_HALF_WIDTH,
+    inkRadius: INK_RADIUS, wallHalfWidth: WALL_HALF_WIDTH,
+    arcApproximationMargin: MAX_ARC_APPROXIMATION_ERROR, svgPathRoundingMargin: SVG_PATH_ROUNDING_ERROR,
     requiredWallClearance: REQUIRED_WALL_CLEARANCE, minimumCorridorWidth,
     exitCenterHalfWidth: Math.max(0.01, RADIUS * Math.sin(Math.PI / rings.at(-1).length) - REQUIRED_WALL_CLEARANCE),
     ringRadii: [...RING_RADII], sectorCounts: [...SECTOR_COUNTS], centerRadius: CENTER_RADIUS,
@@ -482,7 +553,7 @@ export function hydratePolarCircleMaze(serialized) {
 }
 
 export function serializePolarCircleMaze(maze) {
-  const { wallIndex, wallClearance, clearanceAt, isLegalPoint, containsMazePoint, ...geometry } = maze.geometry;
+  const { wallIndex, wallClearance, nearestWallAt, clearanceAt, isLegalPoint, containsMazePoint, ...geometry } = maze.geometry;
   return { ...maze, geometry };
 }
 
@@ -533,6 +604,8 @@ export const POLAR_CIRCLE_CONSTANTS = Object.freeze({
   radius: RADIUS, viewRadius: VIEW_RADIUS, centerRadius: CENTER_RADIUS,
   ringRadii: RING_RADII, sectorCounts: SECTOR_COUNTS, corridorWidth: CORRIDOR_WIDTH,
   pencilRadius: PENCIL_RADIUS, inkRadius: INK_RADIUS, wallHalfWidth: WALL_HALF_WIDTH,
+  pencilOuterRadius: PENCIL_OUTER_RADIUS, markerStrokeHalfWidth: MARKER_STROKE_HALF_WIDTH,
+  arcApproximationMargin: MAX_ARC_APPROXIMATION_ERROR, svgPathRoundingMargin: SVG_PATH_ROUNDING_ERROR,
   requiredWallClearance: REQUIRED_WALL_CLEARANCE, minimumClearance: Math.min(...RING_RADII.slice(1).map((radius, index) => radius - RING_RADII[index])) - 2 * REQUIRED_WALL_CLEARANCE,
   unitsPerSecond: 0.42, targetLoops: TARGET_LOOPS, minimumDecisions: MIN_DECISIONS,
 });

@@ -10,7 +10,10 @@ import {
 } from '../src/polar-maze.js';
 import { createIncrementalInkPathBuffer } from '../src/incremental-ink.js';
 import { createCircleMotionMetrics } from '../src/circle-motion-metrics.js';
+import { createCircleMovementCapture } from '../src/circle-movement-capture.js';
 import { createSteeringController } from '../src/continuous-steering.js';
+import { nearestRenderedWall, nearestRenderedCenterlineWall, POLAR_RENDER_REFERENCE, readRenderedCircleWalls,
+  referenceMovementCollision } from '../scripts/polar-geometry-reference.mjs';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -49,8 +52,8 @@ test('public Circle is a deterministic polar-sector maze, not the Phase 4D tube 
   assert.equal(first.quality.exitGatedCells, 0);
   assert.ok(first.quality.meaningfulDecisions >= 3);
   assert.ok(first.quality.ringTransitions >= 3);
-  assert.ok(Math.abs(first.quality.minimumUsableCenterWidth - 0.06054) < 1e-6,
-    'the selected profile preserves Phase 5 minimum legal center width');
+  assert.ok(Math.abs(first.quality.minimumUsableCenterWidth - constants.minimumClearance) < 1e-12,
+    'the six-band profile reports its rendered-footprint legal center width');
   assert.equal(first.geometry.radius, 1.07);
   assert.ok(Math.abs(first.exit.outside.x - first.exit.position.x - first.exit.direction.x * 0.06) < 1e-12);
   assert.equal(POLAR_CIRCLE_DENSITY_PROFILES.phase5Baseline.sectorCounts.reduce((sum, count) => sum + count, 1), 61);
@@ -143,11 +146,20 @@ test('closed polar walls stop swept movement and same-touch redirection remains 
   const blocked = session.steer(8, { x: probe.blocked.x - probe.start.x, y: probe.blocked.y - probe.start.y });
   assert.equal(blocked.blocked, true);
   assert.equal(blocked.complete, false);
+  assert.equal(blocked.collision.wallType === 'radial-wall' || blocked.collision.wallType === 'arc-wall', true);
+  assert.ok(blocked.collision.wallId);
+  assert.ok(blocked.collision.requiredCenterClearance > constants.pencilOuterRadius);
   const acceptedBefore = session.stroke.length;
-  const redirected = session.steer(8, { x: probe.normal.x * 0.02, y: probe.normal.y * 0.02 });
+  const inkAtContact = session.stroke.length, contact = { ...session.position };
+  const repeatedBlock = session.steer(8, { x: probe.blocked.x - probe.start.x, y: probe.blocked.y - probe.start.y });
+  assert.equal(repeatedBlock.blocked, true);
+  assert.deepEqual(session.position, contact, 'repeated pressure does not oscillate away from the contact point');
+  assert.equal(session.stroke.length, inkAtContact, 'blocked frames do not append duplicate ink');
+  const redirected = session.steer(8, { x: probe.normal.x * 0.01, y: probe.normal.y * 0.01 });
   assert.equal(redirected.blocked, false);
   assert.equal(redirected.moved, true);
   assert.ok(session.stroke.length > acceptedBefore);
+  assert.equal(redirected.recovered, true, 'a legal separating movement immediately leaves contact without lifting');
   assert.ok(blocked.movementMetrics.geometryQueries >= 2);
 });
 
@@ -256,9 +268,101 @@ test('worker transfer restores authoritative polar collision queries and exact w
   const hydrated = hydratePolarCircleMaze(structuredClone(serializePolarCircleMaze(original)));
   assert.equal(hydrated.layoutFingerprint, original.layoutFingerprint);
   assert.deepEqual(hydrated.geometry.svgWallPaths, original.geometry.svgWallPaths);
+  assert.deepEqual(hydrated.geometry.collisionSegments, original.geometry.collisionSegments);
   assert.equal(hydrated.geometry.isLegalPoint(original.start), true);
+  assert.equal(hydrated.geometry.nearestWallAt(original.start).wallId, original.geometry.nearestWallAt(original.start).wallId);
   assert.equal(validatePolarCircleMaze(hydrated), true);
   assert.equal(replaySolution(hydrated).diagnostics.completionCommitted, true);
+});
+
+test('an independent analytic reader of rendered SVG arcs and walls accepts open route and off-center movement', () => {
+  for (const seed of [0, 37, 211]) {
+    const maze = createPolarCircleMaze({ seed }), walls = readRenderedCircleWalls(maze);
+    const solution = getPolarCircleSolutionPolyline(maze);
+    for (let index = 1; index < solution.length; index++) {
+      const reference = referenceMovementCollision(solution[index - 1], solution[index], walls, POLAR_RENDER_REFERENCE.markerRadiusWorld);
+      assert.equal(reference.blocked, false, `seed ${seed}, route segment ${index} clears actual rendered wall stroke`);
+    }
+    let acceptedNearWall = false;
+    for (const wall of walls.filter(candidate => candidate.kind === 'line')) {
+      const dx = wall.b.x - wall.a.x, dy = wall.b.y - wall.a.y, length = Math.hypot(dx, dy);
+      if (length < 0.06) continue;
+      const normal = { x: -dy / length, y: dx / length }, tangent = { x: dx / length, y: dy / length };
+      const midpoint = { x: (wall.a.x + wall.b.x) / 2, y: (wall.a.y + wall.b.y) / 2 };
+      for (const sign of [-1, 1]) {
+        const gap = POLAR_RENDER_REFERENCE.markerRadiusWorld + wall.halfWidth + 0.001;
+        const from = { x: midpoint.x + normal.x * gap * sign, y: midpoint.y + normal.y * gap * sign };
+        const to = { x: from.x + tangent.x * 0.003, y: from.y + tangent.y * 0.003 };
+        if (Math.hypot(from.x, from.y) > 0.9 || !maze.geometry.isLegalPoint(from)) continue;
+        if (referenceMovementCollision(from, to, walls, POLAR_RENDER_REFERENCE.markerRadiusWorld).margin < 0.0001) continue;
+        const trace = createTraceSession({ ...maze, start: from }); trace.beginSteering(seed + 700);
+        const result = trace.steer(seed + 700, { x: to.x - from.x, y: to.y - from.y });
+        assert.equal(result.blocked, false, `seed ${seed}: open movement parallel to wall ${wall.wallId} is accepted`);
+        assert.equal(result.moved, true);
+        trace.end(seed + 700);
+        acceptedNearWall = true; break;
+      }
+      if (acceptedNearWall) break;
+    }
+    assert.equal(acceptedNearWall, true, `seed ${seed} can move off-center beside a visible wall`);
+  }
+});
+
+test('polar wall-index distances match independent rendered centerlines within the actual arc chord bound', () => {
+  for (const seed of [0, 106, 321]) {
+    const maze = createPolarCircleMaze({ seed }), walls = readRenderedCircleWalls(maze), random = (() => {
+      let value = seed + 1;
+      return () => ((value = (Math.imul(value, 1664525) + 1013904223) >>> 0) / 4294967296);
+    })();
+    for (let probe = 0; probe < 24; probe++) {
+      const segment = maze.geometry.collisionSegments[Math.floor(random() * maze.geometry.collisionSegments.length)];
+      const t = 0.1 + random() * 0.8, point = { x: segment.a.x + (segment.b.x - segment.a.x) * t,
+        y: segment.a.y + (segment.b.y - segment.a.y) * t };
+      const exact = nearestRenderedCenterlineWall(point, walls), indexed = maze.geometry.wallIndex.query(point, 0.14);
+      if (exact.centerlineDistance > 0.14) continue;
+      assert.ok(Math.abs(exact.centerlineDistance - indexed)
+        <= constants.arcApproximationMargin + constants.svgPathRoundingMargin + 1e-7,
+      `seed ${seed}, probe ${probe}: sampled collision query stays within analytic SVG arc approximation`);
+    }
+  }
+});
+
+test('bounded Circle movement capture retains replay-relevant numeric samples and collision identity', () => {
+  const capture = createCircleMovementCapture(3);
+  for (let index = 0; index < 5; index++) assert.equal(capture.record({
+    elapsedMs: index * 16, frameIntervalMs: 16, inputX: 76, inputY: 0, fingerDisplacementPixels: 76,
+    speedDemand: 1, requestedX: 0.007, requestedY: 0, acceptedX: index === 3 ? 0 : 0.007,
+    acceptedY: 0, positionX: index * 0.007, positionY: 0, processingMs: 0.1,
+    blocked: index === 3, collision: index === 3 ? { reason: 'curved-wall-collision', wallId: 'radial-4', wallType: 'radial-wall',
+      contactPoint: { x: 0.021, y: 0 }, wallCenterDistance: 0.04, wallSurfaceDistance: 0.034 } : null,
+  }), true);
+  assert.equal(capture.length, 3);
+  const report = capture.snapshot;
+  assert.equal(report.bounded, true);
+  assert.deepEqual(report.samples.map(sample => sample.elapsedMs), [32, 48, 64]);
+  assert.equal(report.samples[1].collision.wallId, 'radial-4');
+  assert.deepEqual(report.samples[1].collision.contactX, 0.021);
+  assert.equal(capture.record({ elapsedMs: Infinity }), false);
+});
+
+test('actual Circle controller and tracer travel comparable distance at 30, 60, 90, and 120 Hz', () => {
+  const distances = [];
+  for (const rate of [30, 60, 90, 120]) {
+    const maze = createPolarCircleMaze({ seed: 92 }), trace = createTraceSession({ ...maze, start: { x: 0, y: 0 } });
+    const controller = createSteeringController(), pointer = 990 + rate;
+    controller.setSpeedProfile('circle-cadence', maze.unitsPerSecond);
+    controller.begin(pointer, { x: 0, y: 0 }); trace.beginSteering(pointer); controller.update(pointer, { x: 76, y: 0 });
+    controller.advance(pointer, 0);
+    const frames = rate / 5; // exactly 200 ms, within the open center region
+    for (let frame = 1; frame <= frames; frame++) {
+      const delta = controller.advance(pointer, frame * 1000 / rate);
+      const result = trace.steer(pointer, delta);
+      assert.equal(result.blocked, false, `${rate} Hz cadence remains in open center geometry`);
+    }
+    distances.push(trace.position.x);
+    controller.end(pointer); trace.end(pointer);
+  }
+  assert.ok(distances.every(distance => Math.abs(distance - 0.084) < 1e-10));
 });
 
 test('ink rendering updates bounded-size paths and carries the exact endpoint across chunks', () => {
@@ -295,7 +399,7 @@ test('Circle motion diagnostics are bounded and summarize frame, collision, and 
   assert.equal(metrics.record({ frameProcessingMs: Infinity }), false);
 });
 
-test('polar maze preserves a stable world transform and conservative collision clearance at mobile scale', () => {
+test('polar maze preserves its transform and derives collision clearance from the visible marker, ink, walls, and approximation error', () => {
   const maze = createPolarCircleMaze({ seed: 321 });
   for (const size of [276.4, 331.6, 346.8, 378.8]) {
     const scale = size / (2 * maze.geometry.worldViewRadius);
@@ -305,10 +409,19 @@ test('polar maze preserves a stable world transform and conservative collision c
       assert.ok(Math.abs(svg.y - (point.y + maze.geometry.worldViewRadius) * scale) < 1e-9);
     }
   }
-  assert.ok(constants.minimumClearance > 0.06);
+  const expectedClearance = Math.max(constants.pencilOuterRadius, constants.inkRadius) + constants.wallHalfWidth
+    + constants.arcApproximationMargin + constants.svgPathRoundingMargin + 1e-7;
+  assert.ok(Math.abs(constants.requiredWallClearance - expectedClearance) < 1e-12);
+  assert.ok(constants.pencilOuterRadius > constants.inkRadius, 'The marker including its outline is the largest moving visual footprint.');
+  assert.ok(constants.minimumClearance > 0.068 && constants.minimumClearance < 0.069);
+  assert.ok(constants.requiredWallClearance < constants.pencilRadius + constants.inkRadius + constants.wallHalfWidth,
+    'overlapping pencil and ink radii are not added together');
   const point = maze.nodes[maze.solutionNodePath[0]];
   const clearance = maze.geometry.clearanceAt(point);
-  assert.ok(clearance.requiredFootprint > constants.pencilRadius);
+  assert.equal(clearance.wallDistance, Math.min(maze.geometry.wallIndex.query(point, clearance.diagnosticSearchRange), clearance.diagnosticSearchRange),
+    'diagnostic wallDistance remains the closest centerline distance rather than the limiting stroke surface');
+  assert.ok(clearance.requiredFootprint > constants.pencilOuterRadius);
+  assert.ok(clearance.nearestWall?.wallId);
   assert.equal(clearance.diagnosticSearchRange, 0.14);
   assert.ok(clearance.wallDistance <= clearance.diagnosticSearchRange);
   assert.equal(maze.unitsPerSecond, 0.42, 'Circle keeps its documented world-space speed.');

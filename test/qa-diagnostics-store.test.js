@@ -21,11 +21,12 @@ test('QA session storage expires reports after 24 hours and keeps a bounded newe
 
 test('quick summary distinguishes observed recovery from insufficient evidence and stays compact', () => {
   const report = { buildId: 'build-test', maze: { layoutId: 'maze-x', dimensions: { width: 7, height: 7 }, start: { cell: { x: 2, y: 0 }, edge: 'N' }, finish: { cell: { x: 6, y: 4 }, edge: 'E' }, shortestSolutionLength: 24 }, current: { state: { authoritativePosition: { x: 1.234, y: 5.42 }, logicalCell: { x: 1, y: 5 }, active: false } }, events: [
-    { t: 1, accepted: false, rejectedReason: 'closed-wall-collision' },
+    { t: 1, accepted: false, rejectedReason: 'closed-wall-collision', collision: { wallId: 'arc-17', wallType: 'arc-wall', wallSurfaceDistance: 0.0324, requiredCenterClearance: 0.0387 } },
     { t: 2, accepted: true, movementAccepted: true },
   ] };
   const recovered = createQuickSummary(report, { observed: 2, accepted: 1, rejectedByReason: { 'closed-wall-collision': 1 }, canceled: 0, durationMs: 500 });
   assert.match(recovered, /RECOVERED AFTER LAST REJECTION/);
+  assert.match(recovered, /last contact arc-wall arc-17 · surface clearance 0\.0324 · required center 0\.0387/);
   assert.match(recovered, /7x7 easy/);
   assert.match(recovered, /start 2,0 N → finish 6,4 E \| solution 24 steps/);
   const exitProgress = createQuickSummary({ ...report, current: { ...report.current, state: {
@@ -136,13 +137,14 @@ test('Circle motion timings and authoritative controller survive QA report seria
 
 test('recent incident report provides a bounded event window and recovery evidence', () => {
   const events = Array.from({ length: 40 }, (_, t) => ({ t, eventType: 'pointermove', accepted: true, movementAccepted: true, maze: { x: t, y: 0 }, pencilPosition: { x: t, y: 0 }, cell: { x: t, y: 0 } }));
-  events[25] = { ...events[25], accepted: false, rejectedReason: 'closed-wall-collision', controlSystem: 'continuous-steering', activeController: 'continuous-steering', movementClassification: 'closed-wall-collision', requestedMovement: { x: 0.02, y: 0 }, acceptedMovement: { x: 0, y: 0 }, attemptedTransitions: [{ from: { x: 2, y: 2 }, to: { x: 3, y: 2 }, open: false }] };
+  events[25] = { ...events[25], accepted: false, rejectedReason: 'closed-wall-collision', controlSystem: 'continuous-steering', activeController: 'continuous-steering', movementClassification: 'closed-wall-collision', requestedMovement: { x: 0.02, y: 0 }, acceptedMovement: { x: 0, y: 0 }, collision: { wallId: 'radial-4', wallType: 'radial-wall', contactPoint: { x: 1.2, y: 0.5 } }, attemptedTransitions: [{ from: { x: 2, y: 2 }, to: { x: 3, y: 2 }, open: false }] };
   const incident = createRecentIncident({ buildId: 'b', maze: { layoutId: 'm' }, events }, 4);
   assert.equal(incident.events.length, 9);
   assert.equal(incident.recoveryObserved, true);
   assert.equal(incident.events[incident.rejectionIndex].reason, 'closed-wall-collision');
   assert.equal(incident.events[incident.rejectionIndex].activeController, 'continuous-steering');
   assert.deepEqual(incident.events[incident.rejectionIndex].requestedMovement, { x: 0.02, y: 0 });
+  assert.deepEqual(incident.events[incident.rejectionIndex].collision, { wallId: 'radial-4', wallType: 'radial-wall', contactPoint: { x: 1.2, y: 0.5 } });
   assert.deepEqual(incident.events[incident.rejectionIndex].transitions, [{ from: { x: 2, y: 2 }, to: { x: 3, y: 2 }, open: false }]);
   assert.equal(Object.hasOwn(incident.events[incident.rejectionIndex], 'inputMode'), false,
     'new Steering incidents do not carry the retired input-mode field');

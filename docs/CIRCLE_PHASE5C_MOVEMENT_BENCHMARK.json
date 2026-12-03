@@ -1,0 +1,334 @@
+{
+  "benchmark": "Circle Phase 5C movement cadence and append-only ink buffer; workstation Node measurements only",
+  "seed": 41,
+  "fingerprint": "cbbf3723",
+  "densityProfile": "six-band-balanced",
+  "speedWorldUnitsPerSecond": 0.42,
+  "deadZonePixels": 10,
+  "fullDeflectionPixels": 76,
+  "curveExponent": 1.15,
+  "frameCapMs": 50,
+  "viewportReference": {
+    "width": 390,
+    "height": 844,
+    "renderedMazeSvgWidth": 346.8
+  },
+  "screenSpaceSpeedComparisonAt390x844": {
+    "classic": [
+      {
+        "difficulty": "Easy",
+        "width": 7,
+        "height": 7,
+        "cellsPerSecond": 1.725,
+        "cellPixelsAt390x844": 43.59771428571428,
+        "maxMovementCssPixelsPerSecond": 75.20605714285715
+      },
+      {
+        "difficulty": "Medium",
+        "width": 10,
+        "height": 10,
+        "cellsPerSecond": 2,
+        "cellPixelsAt390x844": 30.518400000000003,
+        "maxMovementCssPixelsPerSecond": 61.03680000000001
+      },
+      {
+        "difficulty": "Hard",
+        "width": 15,
+        "height": 15,
+        "cellsPerSecond": 2.5,
+        "cellPixelsAt390x844": 20.345599999999997,
+        "maxMovementCssPixelsPerSecond": 50.86399999999999
+      },
+      {
+        "difficulty": "Expert",
+        "width": 20,
+        "height": 20,
+        "cellsPerSecond": 3,
+        "cellPixelsAt390x844": 15.259200000000002,
+        "maxMovementCssPixelsPerSecond": 45.77760000000001
+      }
+    ],
+    "circleCssPixelsPerSecond": 62.78275862068966
+  },
+  "movementCadence": [
+    {
+      "cadence": "30 Hz",
+      "frames": 6,
+      "elapsedMs": 200,
+      "expectedDistanceWorld": 0.084,
+      "actualDistanceWorld": 0.08399999999999998,
+      "requestedDistanceWorld": 0.08399999999999998,
+      "acceptedDistanceWorld": 0.08399999999999998,
+      "movementErrorWorld": -2.7755575615628914e-17,
+      "frameIntervalMs": {
+        "count": 6,
+        "medianMs": 33.333333333333336,
+        "p95Ms": 33.333333333333336,
+        "p99Ms": 33.333333333333336,
+        "maxMs": 33.333333333333336
+      },
+      "frameProcessing": {
+        "count": 6,
+        "medianMs": 0.15899999999999181,
+        "p95Ms": 0.3270999999999731,
+        "p99Ms": 0.3270999999999731,
+        "maxMs": 1.470299999999952
+      },
+      "collisionQuery": {
+        "count": 6,
+        "medianMs": 0.12479999999999336,
+        "p95Ms": 0.268100000000004,
+        "p99Ms": 0.268100000000004,
+        "maxMs": 0.8863999999999805
+      },
+      "geometryQueries": 18,
+      "screenDistanceCssAtReference": 12.556551724137929
+    },
+    {
+      "cadence": "60 Hz",
+      "frames": 12,
+      "elapsedMs": 199.99999999999997,
+      "expectedDistanceWorld": 0.08399999999999999,
+      "actualDistanceWorld": 0.08399999999999996,
+      "requestedDistanceWorld": 0.08399999999999996,
+      "acceptedDistanceWorld": 0.08399999999999996,
+      "movementErrorWorld": -2.7755575615628914e-17,
+      "frameIntervalMs": {
+        "count": 12,
+        "medianMs": 16.666666666666668,
+        "p95Ms": 16.666666666666668,
+        "p99Ms": 16.666666666666668,
+        "maxMs": 16.666666666666668
+      },
+      "frameProcessing": {
+        "count": 12,
+        "medianMs": 0.07320000000004256,
+        "p95Ms": 0.08609999999998763,
+        "p99Ms": 0.08609999999998763,
+        "maxMs": 0.09229999999996608
+      },
+      "collisionQuery": {
+        "count": 12,
+        "medianMs": 0.06270000000000664,
+        "p95Ms": 0.07729999999997972,
+        "p99Ms": 0.07729999999997972,
+        "maxMs": 0.07999999999998408
+      },
+      "geometryQueries": 24,
+      "screenDistanceCssAtReference": 12.556551724137927
+    },
+    {
+      "cadence": "90 Hz",
+      "frames": 18,
+      "elapsedMs": 200,
+      "expectedDistanceWorld": 0.084,
+      "actualDistanceWorld": 0.08399999999999998,
+      "requestedDistanceWorld": 0.08399999999999998,
+      "acceptedDistanceWorld": 0.08399999999999998,
+      "movementErrorWorld": -2.7755575615628914e-17,
+      "frameIntervalMs": {
+        "count": 18,
+        "medianMs": 11.11111111111111,
+        "p95Ms": 11.11111111111111,
+        "p99Ms": 11.11111111111111,
+        "maxMs": 11.11111111111111
+      },
+      "frameProcessing": {
+        "count": 18,
+        "medianMs": 0.037599999999997635,
+        "p95Ms": 0.04179999999996653,
+        "p99Ms": 0.04179999999996653,
+        "maxMs": 0.05700000000001637
+      },
+      "collisionQuery": {
+        "count": 18,
+        "medianMs": 0.0322999999999638,
+        "p95Ms": 0.03680000000002792,
+        "p99Ms": 0.03680000000002792,
+        "maxMs": 0.0373000000000161
+      },
+      "geometryQueries": 18,
+      "screenDistanceCssAtReference": 12.556551724137929
+    },
+    {
+      "cadence": "120 Hz",
+      "frames": 24,
+      "elapsedMs": 200,
+      "expectedDistanceWorld": 0.084,
+      "actualDistanceWorld": 0.08399999999999998,
+      "requestedDistanceWorld": 0.08399999999999998,
+      "acceptedDistanceWorld": 0.08399999999999998,
+      "movementErrorWorld": -2.7755575615628914e-17,
+      "frameIntervalMs": {
+        "count": 24,
+        "medianMs": 8.333333333333334,
+        "p95Ms": 8.333333333333334,
+        "p99Ms": 8.333333333333334,
+        "maxMs": 8.333333333333334
+      },
+      "frameProcessing": {
+        "count": 24,
+        "medianMs": 0.01859999999999218,
+        "p95Ms": 0.04970000000002983,
+        "p99Ms": 0.07260000000002265,
+        "maxMs": 1.101099999999974
+      },
+      "collisionQuery": {
+        "count": 24,
+        "medianMs": 0.015099999999961256,
+        "p95Ms": 0.02980000000002292,
+        "p99Ms": 0.03550000000001319,
+        "maxMs": 0.04660000000001219
+      },
+      "geometryQueries": 24,
+      "screenDistanceCssAtReference": 12.556551724137929
+    },
+    {
+      "cadence": "irregular 8/15/16/10 ms",
+      "frames": 17,
+      "elapsedMs": 200,
+      "expectedDistanceWorld": 0.084,
+      "actualDistanceWorld": 0.08399999999999999,
+      "requestedDistanceWorld": 0.08399999999999999,
+      "acceptedDistanceWorld": 0.08399999999999999,
+      "movementErrorWorld": -1.3877787807814457e-17,
+      "frameIntervalMs": {
+        "count": 17,
+        "medianMs": 10,
+        "p95Ms": 16,
+        "p99Ms": 16,
+        "maxMs": 16
+      },
+      "frameProcessing": {
+        "count": 17,
+        "medianMs": 0.01320000000004029,
+        "p95Ms": 0.03679999999997108,
+        "p99Ms": 0.03679999999997108,
+        "maxMs": 0.03700000000003456
+      },
+      "collisionQuery": {
+        "count": 17,
+        "medianMs": 0.011300000000005639,
+        "p95Ms": 0.02960000000001628,
+        "p99Ms": 0.02960000000001628,
+        "maxMs": 0.03289999999998372
+      },
+      "geometryQueries": 25,
+      "screenDistanceCssAtReference": 12.55655172413793
+    },
+    {
+      "cadence": "70 ms stall, existing 50 ms cap",
+      "frames": 8,
+      "elapsedMs": 200,
+      "expectedDistanceWorld": 0.084,
+      "actualDistanceWorld": 0.0756,
+      "requestedDistanceWorld": 0.0756,
+      "acceptedDistanceWorld": 0.0756,
+      "movementErrorWorld": -0.008400000000000005,
+      "frameIntervalMs": {
+        "count": 8,
+        "medianMs": 16,
+        "p95Ms": 40,
+        "p99Ms": 40,
+        "maxMs": 70
+      },
+      "frameProcessing": {
+        "count": 8,
+        "medianMs": 0.019900000000006912,
+        "p95Ms": 0.031999999999982265,
+        "p99Ms": 0.031999999999982265,
+        "maxMs": 0.036500000000046384
+      },
+      "collisionQuery": {
+        "count": 8,
+        "medianMs": 0.017599999999958982,
+        "p95Ms": 0.029699999999991178,
+        "p99Ms": 0.029699999999991178,
+        "maxMs": 0.033999999999991815
+      },
+      "geometryQueries": 18,
+      "screenDistanceCssAtReference": 11.300896551724138
+    }
+  ],
+  "longSessionInkBuffer": [
+    {
+      "acceptedInkPoints": 100,
+      "svgPathChunks": 1,
+      "totalBufferTimeMs": 0.8962000000000216,
+      "perAppend": {
+        "count": 100,
+        "medianMs": 0.0033000000000242835,
+        "p95Ms": 0.015699999999981173,
+        "p99Ms": 0.04260000000004993,
+        "maxMs": 0.2787999999999897
+      },
+      "heapDeltaBytes": 162232,
+      "maxPointsPerPath": 256,
+      "renderedDomAndRasterizationMeasured": false
+    },
+    {
+      "acceptedInkPoints": 1000,
+      "svgPathChunks": 4,
+      "totalBufferTimeMs": 2.0831000000000017,
+      "perAppend": {
+        "count": 1000,
+        "medianMs": 0.0011999999999829924,
+        "p95Ms": 0.0027000000000043656,
+        "p99Ms": 0.006599999999991724,
+        "maxMs": 0.025899999999978718
+      },
+      "heapDeltaBytes": 1187744,
+      "maxPointsPerPath": 256,
+      "renderedDomAndRasterizationMeasured": false
+    },
+    {
+      "acceptedInkPoints": 5000,
+      "svgPathChunks": 20,
+      "totalBufferTimeMs": 8.038000000000011,
+      "perAppend": {
+        "count": 5000,
+        "medianMs": 0.0011999999999829924,
+        "p95Ms": 0.0015000000000213731,
+        "p99Ms": 0.0019000000000346517,
+        "maxMs": 0.03360000000003538
+      },
+      "heapDeltaBytes": 5808680,
+      "maxPointsPerPath": 256,
+      "renderedDomAndRasterizationMeasured": false
+    },
+    {
+      "acceptedInkPoints": 10000,
+      "svgPathChunks": 40,
+      "totalBufferTimeMs": 21.33869999999996,
+      "perAppend": {
+        "count": 10000,
+        "medianMs": 0.0013000000000147338,
+        "p95Ms": 0.0024000000000228283,
+        "p99Ms": 0.003199999999992542,
+        "maxMs": 4.0090999999999894
+      },
+      "heapDeltaBytes": -3062784,
+      "maxPointsPerPath": 256,
+      "renderedDomAndRasterizationMeasured": false
+    },
+    {
+      "acceptedInkPoints": 30000,
+      "svgPathChunks": 118,
+      "totalBufferTimeMs": 32.50400000000002,
+      "perAppend": {
+        "count": 30000,
+        "medianMs": 0.0004000000000132786,
+        "p95Ms": 0.0011000000000080945,
+        "p99Ms": 0.001599999999996271,
+        "maxMs": 7.4950000000000045
+      },
+      "heapDeltaBytes": 6008312,
+      "maxPointsPerPath": 256,
+      "renderedDomAndRasterizationMeasured": false
+    }
+  ],
+  "limits": [
+    "Node timings exclude display scheduling, SVG DOM mutation, paint, rasterization, WebKit, and physical iPhone load. Frame intervals are simulated.",
+    "The ink benchmark exercises the production incremental path-buffer module with realistic full-history array calls; it does not benchmark an actual browser DOM."
+  ]
+}

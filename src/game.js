@@ -17,6 +17,7 @@ import { getShapeMask } from './shape-masks.js';
 import { createOrganicCircleMaze, createOrganicCircleMazeAsync, organicPointToSvg, organicWallGeometry } from './organic-maze.js';
 import { createIncrementalInkPathBuffer } from './incremental-ink.js';
 import { createCircleMotionMetrics } from './circle-motion-metrics.js';
+import { createCircleMovementCapture } from './circle-movement-capture.js';
 import { ORGANIC_INK_SAMPLE_DISTANCE } from './organic-tracing.js';
 
 import { requestOrganicCircleGeneration } from './organic-generation-client.js';
@@ -82,7 +83,9 @@ let persistTimer = null;
 let currentLayoutId = null;
 let organicInkCache = null;
 const circleMotionMetrics = createCircleMotionMetrics(300);
+const circleMovementCapture = createCircleMovementCapture(300);
 let lastCircleFrameTimestamp = null;
+let circleCaptureStartTimestamp = null;
 if (qaEnabled) document.body.dataset.qa = 'true';
 
 function stopActiveInput() {
@@ -195,6 +198,7 @@ function recordTraceEvent(eventType, event, point, accepted, reason = null, canc
     requestedMovement: movement?.requestedMovement ?? null,
     acceptedMovement: movement?.acceptedMovement ?? null,
     steeringMetrics: movement?.steeringMetrics ?? null,
+    collision: movement?.collision ?? (movement?.blocked ? state.collision : null),
     exitCellEntered: Boolean(movement?.enteredExitCell || state.exitCellEntered),
     exitBoundaryReached: Boolean(movement?.exitBoundaryReached || state.exitBoundaryReached),
     completionCommitted: Boolean(movement?.complete || state.completionCommitted),
@@ -225,6 +229,9 @@ function diagnosticReportObject() {
     radius: maze.geometry.radius, corridorWidth: maze.geometry.corridorWidth,
     permanentInkSampleDistance: ORGANIC_INK_SAMPLE_DISTANCE,
     pencilRadius: maze.geometry.pencilRadius, inkRadius: maze.geometry.inkRadius,
+    pencilOuterRadius: maze.geometry.pencilOuterRadius, markerStrokeHalfWidth: maze.geometry.markerStrokeHalfWidth,
+    wallHalfWidth: maze.geometry.wallHalfWidth, requiredWallClearance: maze.geometry.requiredWallClearance,
+    arcApproximationMargin: maze.geometry.arcApproximationMargin, svgPathRoundingMargin: maze.geometry.svgPathRoundingMargin,
     legalCenterlineRadius: maze.geometry.legalRadius, contourResolution: maze.geometry.renderStep,
     renderedWallContourSegments: maze.geometry.wallPaths[0]?.length ?? 0,
     entrance: { position: maze.entrance.position, angle: maze.entrance.angle },
@@ -269,6 +276,13 @@ function diagnosticReportObject() {
     activeController: state?.active ? 'continuous-steering' : 'idle',
     steering: qaEnabled ? { settings: steeringController.settings, ...steeringController.snapshot } : null,
     circleMovement: qaEnabled && maze?.mazeFormat === 'organic' ? circleMotionMetrics.snapshot : null,
+    circleMovementCapture: qaEnabled && maze?.mazeFormat === 'organic' ? {
+      ...circleMovementCapture.snapshot,
+      context: { viewportWidth: window.innerWidth, viewportHeight: window.innerHeight,
+        devicePixelRatio: window.devicePixelRatio || 1, pointerEvents: typeof PointerEvent === 'function',
+        pointerCapture: typeof steeringPad.setPointerCapture === 'function',
+        coalescedPointerEvents: typeof PointerEvent !== 'undefined' && typeof PointerEvent.prototype.getCoalescedEvents === 'function' },
+    } : null,
     layout: qaEnabled ? captureGameplayLayout(document, window) : null,
   });
 }
@@ -652,6 +666,8 @@ function makeMaze(reuse = false, generatedMaze = null) {
   currentLayoutId = mazeLayoutId(maze);
   traceSession = createTraceSession(maze, { collectMetrics: qaEnabled && maze?.mazeFormat === 'organic' });
   circleMotionMetrics.reset();
+  circleMovementCapture.reset();
+  circleCaptureStartTimestamp = null;
   lastCircleFrameTimestamp = null;
   organicInkCache = null;
   activePointerId = null; elapsed = 0; paused = false; displayTime();
@@ -793,6 +809,8 @@ function scheduleSteeringFrameLoop(id) {
     const frameIntervalMs = measureCircle && lastCircleFrameTimestamp !== null ? Math.max(0, timestamp - lastCircleFrameTimestamp) : 0;
     if (measureCircle) lastCircleFrameTimestamp = timestamp;
     const delta = steeringController.advance(id, timestamp);
+    const positionBeforeFrame = measureCircle ? { ...traceSession.position } : null;
+    let captureRecorded = false;
     if (delta.active) {
       const positionBefore = traceSession.position;
       const traceStartedAt = measureCircle ? performance.now() : 0;
@@ -837,6 +855,8 @@ function scheduleSteeringFrameLoop(id) {
           acceptedSpeed: Number(movement.steeringMetrics.acceptedSpeed ?? 0),
           blocked: Number(metrics.blocked ?? movement.blocked), geometryQueries: Number(metrics.geometryQueries ?? 0),
         });
+        recordCircleMovementFrame(timestamp, frameIntervalMs, delta, movement, positionBeforeFrame, frameStartedAt);
+        captureRecorded = true;
       }
       if (movement.blocked) {
         if (!steeringHadBlock || movement.reason !== lastSteeringBlockReason) recordSteeringEvent('steering-blocked', movement, movement.reason);
@@ -864,9 +884,28 @@ function scheduleSteeringFrameLoop(id) {
         return;
       }
     }
+    if (measureCircle && !captureRecorded) recordCircleMovementFrame(timestamp, frameIntervalMs, delta, null, positionBeforeFrame, frameStartedAt);
     steeringFrameId = requestAnimationFrame(frame);
   };
   steeringFrameId = requestAnimationFrame(frame);
+}
+
+function recordCircleMovementFrame(timestamp, frameIntervalMs, delta, movement, previousPosition, frameStartedAt) {
+  const state = steeringController.snapshot, origin = state.origin, finger = state.finger;
+  circleMovementCapture.record({
+    elapsedMs: circleCaptureStartTimestamp === null ? 0 : Math.max(0, timestamp - circleCaptureStartTimestamp),
+    frameIntervalMs,
+    inputX: origin && finger ? finger.x - origin.x : 0,
+    inputY: origin && finger ? finger.y - origin.y : 0,
+    fingerDisplacementPixels: state.fingerDisplacementPixels,
+    speedDemand: state.speedDemand,
+    requestedX: delta.x ?? 0, requestedY: delta.y ?? 0,
+    acceptedX: movement ? movement.position.x - previousPosition.x : 0,
+    acceptedY: movement ? movement.position.y - previousPosition.y : 0,
+    positionX: traceSession.position.x, positionY: traceSession.position.y,
+    processingMs: Math.max(0, performance.now() - frameStartedAt),
+    blocked: Boolean(movement?.blocked), collision: movement?.collision ?? null,
+  });
 }
 
 function clearPointer() {
@@ -1048,6 +1087,10 @@ steeringPad.addEventListener('pointerdown', event => {
   if (began) {
     activePointerId = event.pointerId;
     lastCircleFrameTimestamp = null;
+    if (qaEnabled && maze?.mazeFormat === 'organic') {
+      circleMovementCapture.reset();
+      circleCaptureStartTimestamp = performance.now();
+    }
     updateSteeringIndicator({ x: event.clientX, y: event.clientY });
     scheduleSteeringFrameLoop(event.pointerId);
     try { steeringPad.setPointerCapture(event.pointerId); } catch { /* Older embedded WebViews may lack pointer capture. */ }

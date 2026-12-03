@@ -85,6 +85,8 @@ export function createQuickSummary(report, { observed = 0, accepted = 0, rejecte
   const steeringMetrics = (report.controlSystem === 'continuous-steering' || historicalMode === 'continuous-steering') && report.steering
     ? `steering ${report.maze?.shapeName ?? report.steering.difficulty ?? difficulty} · deflection ${((report.steering.normalizedDeflection ?? 0) * 100).toFixed(0)}% · dead-zone ${report.steering.settings?.deadZonePixels ?? '?'}px · curve x^${report.steering.settings?.speedResponseExponent ?? '?'} · max ${report.steering.maxSpeedMazeUnitsPerSecond ?? report.steering.settings?.maxSpeedMazeUnitsPerSecond ?? '?'} ${speedUnits} | last gesture frames ${report.steering.activeFrames ?? 0}/${report.steering.frames ?? 0}, capped ${report.steering.clampedFrames ?? 0}` : null;
   const latestSteering = [...(report.events ?? [])].reverse().find(event => event.steeringMetrics);
+  const collisionSummary = latestReject?.collision
+    ? `last contact ${latestReject.collision.wallType ?? 'wall'} ${latestReject.collision.wallId ?? '?'} · surface clearance ${latestReject.collision.wallSurfaceDistance?.toFixed?.(4) ?? '?'} · required center ${latestReject.collision.requiredCenterClearance?.toFixed?.(4) ?? '?'}` : null;
   const steeringMovement = latestSteering?.steeringMetrics;
   const movementSummary = steeringMovement
     ? `last steering request ${latestSteering.requestedMovement?.x?.toFixed?.(3) ?? '?'} ${latestSteering.requestedMovement?.y?.toFixed?.(3) ?? '?'} · accepted ${latestSteering.acceptedMovement?.x?.toFixed?.(3) ?? '?'} ${latestSteering.acceptedMovement?.y?.toFixed?.(3) ?? '?'} · ${latestSteering.movementClassification ?? latestSteering.rejectedReason ?? 'unknown'}` : null;
@@ -106,6 +108,7 @@ export function createQuickSummary(report, { observed = 0, accepted = 0, rejecte
     ...(inputSurfaceSummary ? [inputSurfaceSummary] : []),
     ...(steeringMetrics ? [steeringMetrics] : []),
     ...(movementSummary ? [movementSummary] : []),
+    ...(collisionSummary ? [collisionSummary] : []),
     ...(motionSummary ? [motionSummary] : []),
     ...(layoutSummary ? [layoutSummary] : []),
     `pencil ${current?.authoritativePosition?.x?.toFixed?.(3) ?? '?'} ${current?.authoritativePosition?.y?.toFixed?.(3) ?? '?'} | cell ${current?.logicalCell?.x ?? '?'},${current?.logicalCell?.y ?? '?'} | gesture ${current?.active ? current.recovering ? 'recovering' : 'active' : 'idle'}`,
@@ -128,6 +131,7 @@ export function createRecentIncident(report, windowSize = 8) {
       inputPanel: event.inputPanel ?? null,
       raw: event.maze, pencil: event.pencilPosition, cell: event.cell,
       requestedMovement: event.requestedMovement ?? null, acceptedMovement: event.acceptedMovement ?? null,
+      collision: event.collision ?? null,
       classification: event.movementClassification ?? null, accepted: event.accepted,
       movementAccepted: Boolean(event.movementAccepted), reason: event.rejectedReason,
       transitions: event.attemptedTransitions ?? [], state: event.gestureState,
