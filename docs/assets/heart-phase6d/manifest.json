@@ -1,0 +1,157 @@
+{
+  "model": "phase6d-1-visual-prototype-only",
+  "targetCorridorWorld": 0.15,
+  "targetCorridorSvgPx": 25.862068965517242,
+  "worldPerSvgPx": 0.0058,
+  "prototypes": [
+    {
+      "id": "a",
+      "title": "A · Sweeping curved lanes",
+      "description": "one inset perimeter band + staggered cross-body shared walls",
+      "sampleSeeds": [
+        0,
+        1,
+        2,
+        7
+      ]
+    },
+    {
+      "id": "b",
+      "title": "B · Twin-lobe arcs + middle spine",
+      "description": "lobe-local arcs connect to a separate broad core",
+      "sampleSeeds": [
+        0,
+        1,
+        2,
+        7
+      ]
+    },
+    {
+      "id": "c",
+      "title": "C · Elliptic core + fan transitions",
+      "description": "one Heart-following band · oval shared-wall core · ordered fan connectors",
+      "sampleSeeds": [
+        0,
+        1,
+        2,
+        7
+      ]
+    },
+    {
+      "id": "d",
+      "title": "D · Rounded-square core + fan transitions",
+      "description": "one Heart-following band · soft superellipse core · ordered fan connectors",
+      "sampleSeeds": [
+        0,
+        1,
+        2,
+        7
+      ]
+    }
+  ],
+  "shortlist": [
+    {
+      "id": "c",
+      "title": "C · Elliptic core + fan transitions"
+    },
+    {
+      "id": "d",
+      "title": "D · Rounded-square core + fan transitions"
+    }
+  ],
+  "widthAuditSeed": 2,
+  "widthAudits": [
+    {
+      "architecture": "a",
+      "perimeterWorld": {
+        "min": 0.1499978561255081,
+        "median": 0.15003731586589428,
+        "p90": 0.15060514247303944,
+        "max": 0.15118492663977212
+      },
+      "coreSampleWorld": {
+        "min": 0.07588333066643467,
+        "max": 0.13953763848931444
+      },
+      "fanSpacingWorld": null
+    },
+    {
+      "architecture": "b",
+      "perimeterWorld": {
+        "min": 0.1499978561255081,
+        "median": 0.15003731586589428,
+        "p90": 0.15060514247303944,
+        "max": 0.15118492663977212
+      },
+      "coreSampleWorld": {
+        "min": 0.05986954239583895,
+        "max": 0.16785763315818852
+      },
+      "fanSpacingWorld": null
+    },
+    {
+      "architecture": "c",
+      "perimeterWorld": {
+        "min": 0.1499978561255081,
+        "median": 0.15003731586589428,
+        "p90": 0.15060514247303944,
+        "max": 0.15118492663977212
+      },
+      "coreSampleWorld": {
+        "min": 0.1508,
+        "max": 0.1508
+      },
+      "fanSpacingWorld": {
+        "samples": 72,
+        "min": 0.10020271294723467,
+        "p10": 0.10371197641198514,
+        "median": 0.1297340428023545,
+        "p90": 0.20443354878701417,
+        "max": 0.21653824378937403,
+        "interpretation": "Euclidean spacing between adjacent divider samples at matched fractions; prototype diagnostic, not a normal-clearance or collision proof"
+      }
+    },
+    {
+      "architecture": "d",
+      "perimeterWorld": {
+        "min": 0.1499978561255081,
+        "median": 0.15003731586589428,
+        "p90": 0.15060514247303944,
+        "max": 0.15118492663977212
+      },
+      "coreSampleWorld": {
+        "min": 0.15079999999999996,
+        "max": 0.15080000000000007
+      },
+      "fanSpacingWorld": {
+        "samples": 72,
+        "min": 0.10201180672152824,
+        "p10": 0.1082361346114602,
+        "median": 0.1348655972454607,
+        "p90": 0.2067509187498827,
+        "max": 0.21893658550852743,
+        "interpretation": "Euclidean spacing between adjacent divider samples at matched fractions; prototype diagnostic, not a normal-clearance or collision proof"
+      }
+    }
+  ],
+  "files": [
+    "heart-phase6d-silhouettes.svg",
+    "heart-phase6d-architecture-comparison.svg",
+    "heart-phase6d-contact-sheet.svg",
+    "heart-phase6d-shortlist.svg",
+    "heart-phase6d-width-diagnostics.svg",
+    "heart-phase6d-candidate-a-seed-7.svg",
+    "heart-phase6d-candidate-a-solved-seed-7.svg",
+    "heart-phase6d-candidate-a-width-seed-7.svg",
+    "heart-phase6d-candidate-b-seed-7.svg",
+    "heart-phase6d-candidate-b-solved-seed-7.svg",
+    "heart-phase6d-candidate-b-width-seed-7.svg",
+    "heart-phase6d-candidate-c-seed-7.svg",
+    "heart-phase6d-candidate-c-solved-seed-7.svg",
+    "heart-phase6d-candidate-c-width-seed-7.svg",
+    "heart-phase6d-candidate-d-seed-7.svg",
+    "heart-phase6d-candidate-d-solved-seed-7.svg",
+    "heart-phase6d-candidate-d-width-seed-7.svg"
+  ],
+  "caveat": "These SVGs are visual architecture prototypes with deterministic wall openings. The diagrams do not contain a validated region graph and do not prove connected gameplay, pencil collision, exits, or movement. PNG companions are browser raster exports."
+}
