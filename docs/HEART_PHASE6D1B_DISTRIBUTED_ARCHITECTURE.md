@@ -1,6 +1,6 @@
 # Heart Phase 6D-1B — Distributed Architecture Research
 
-Date: 2026-12-04  
+Date: 2026-12-04
 Status: **Research prototypes are reproducible and graph-connected. No replacement passed the visual design gate. No production integration was performed.**
 
 ## Execution reconciliation
@@ -117,9 +117,9 @@ Solved overlays follow breadth-first paths through carved graph openings. They a
 
 ## Artifact inventory
 
-Research generator: scripts/phase6d/render-heart-phase6d-1b-prototypes.mjs  
-New SVG/PNG/JSON package: docs/assets/heart-phase6d-1b/  
-Previous comparison assets: docs/assets/heart-phase6d/  
+Research generator: scripts/phase6d/render-heart-phase6d-1b-prototypes.mjs
+New SVG/PNG/JSON package: docs/assets/heart-phase6d-1b/
+Previous comparison assets: docs/assets/heart-phase6d/
 Mobile review index: docs/heart-phase6d-review/README.md
 
 Chrome headless rendered the SVG sources as PNGs at their declared dimensions. This was static rendering, not an in-game browser viewport review, WebKit check, physical iPhone test, or user acceptance.

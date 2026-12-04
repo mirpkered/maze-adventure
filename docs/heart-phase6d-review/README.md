@@ -16,6 +16,18 @@ This is a static research review package. It does not alter the game. The produc
 10. [Width diagnostics PNG](../assets/heart-phase6d-1b/heart-phase6d1b-width-diagnostics.png)
 11. [Regional density diagnostics PNG](../assets/heart-phase6d-1b/heart-phase6d1b-density-diagnostics.png)
 
+## Pinned GitHub files
+
+These links point to research commit `4aae55895192aff63afcb9ad6efa02881a88bee1`, which contains the report and complete image package.
+
+- [Research report](https://github.com/mirpkered/maze-adventure/blob/4aae55895192aff63afcb9ad6efa02881a88bee1/docs/HEART_PHASE6D1B_DISTRIBUTED_ARCHITECTURE.md)
+- [Architecture comparison PNG](https://github.com/mirpkered/maze-adventure/blob/4aae55895192aff63afcb9ad6efa02881a88bee1/docs/assets/heart-phase6d-1b/heart-phase6d1b-architecture-comparison.png)
+- [Twenty-layout contact sheet PNG](https://github.com/mirpkered/maze-adventure/blob/4aae55895192aff63afcb9ad6efa02881a88bee1/docs/assets/heart-phase6d-1b/heart-phase6d1b-contact-sheet.png)
+- [Width diagnostics PNG](https://github.com/mirpkered/maze-adventure/blob/4aae55895192aff63afcb9ad6efa02881a88bee1/docs/assets/heart-phase6d-1b/heart-phase6d1b-width-diagnostics.png)
+- [Density diagnostics PNG](https://github.com/mirpkered/maze-adventure/blob/4aae55895192aff63afcb9ad6efa02881a88bee1/docs/assets/heart-phase6d-1b/heart-phase6d1b-density-diagnostics.png)
+- [Silhouette comparison PNG](https://github.com/mirpkered/maze-adventure/blob/4aae55895192aff63afcb9ad6efa02881a88bee1/docs/assets/heart-phase6d-1b/heart-phase6d1b-silhouettes.png)
+- [F seed 7 individual maze PNG](https://github.com/mirpkered/maze-adventure/blob/4aae55895192aff63afcb9ad6efa02881a88bee1/docs/assets/heart-phase6d-1b/candidate-f-seed-7.png)
+
 The earlier [Circle / Phase 6 / Phase 6B / Phase 6C / A–D comparison](../assets/heart-phase6d/heart-phase6d-architecture-comparison.png) and [full silhouette comparison](../assets/heart-phase6d/heart-phase6d-silhouettes.png) remain available.
 
 ## What changed in this research pass
