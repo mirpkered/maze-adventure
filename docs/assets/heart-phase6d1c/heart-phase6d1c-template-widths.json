@@ -1,0 +1,616 @@
+{
+  "targetWorld": 0.15,
+  "toleranceWorld": [
+    0.135,
+    0.165
+  ],
+  "sourcePxPerWorld": 172.41379310344828,
+  "results": [
+    {
+      "template": "g1",
+      "silhouette": "c2",
+      "constructedOffsetSpanWorld": {
+        "samples": 228,
+        "min": 0.1499999999999998,
+        "median": 0.14999999999999997,
+        "max": 0.15000000000000024,
+        "withinTolerancePct": 100
+      },
+      "independentNearestWallWidthWorld": {
+        "samples": 228,
+        "min": 0.14659069729881902,
+        "p10": 0.14999049672461223,
+        "median": 0.14999999140227835,
+        "mean": 0.1499166421432737,
+        "p90": 0.15000000000000005,
+        "max": 0.15000000000000016,
+        "withinTolerancePct": 100
+      },
+      "railRuns": 5,
+      "offsetTracks": 5,
+      "prototypeLayouts": [
+        {
+          "seed": 0,
+          "regions": 30,
+          "sharedAdjacencies": 48,
+          "connectedComponents": [
+            30
+          ],
+          "openPassages": 31,
+          "solutionTransitions": 13,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 277,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 14,
+            "routeSegments": 26,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 1,
+          "regions": 30,
+          "sharedAdjacencies": 48,
+          "connectedComponents": [
+            30
+          ],
+          "openPassages": 29,
+          "solutionTransitions": 17,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 379,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 10,
+            "routeSegments": 34,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 2,
+          "regions": 30,
+          "sharedAdjacencies": 48,
+          "connectedComponents": [
+            30
+          ],
+          "openPassages": 31,
+          "solutionTransitions": 13,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 309,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 6,
+            "routeSegments": 26,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 3,
+          "regions": 30,
+          "sharedAdjacencies": 48,
+          "connectedComponents": [
+            30
+          ],
+          "openPassages": 29,
+          "solutionTransitions": 11,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 276,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 14,
+            "routeSegments": 22,
+            "geometricRoutePasses": false
+          }
+        }
+      ]
+    },
+    {
+      "template": "g1",
+      "silhouette": "c3",
+      "constructedOffsetSpanWorld": {
+        "samples": 224,
+        "min": 0.1499999999999998,
+        "median": 0.14999999999999997,
+        "max": 0.15000000000000024,
+        "withinTolerancePct": 100
+      },
+      "independentNearestWallWidthWorld": {
+        "samples": 224,
+        "min": 0.14659069729881902,
+        "p10": 0.14999049672461223,
+        "median": 0.1499999701541738,
+        "mean": 0.14991515376361159,
+        "p90": 0.15000000000000005,
+        "max": 0.15000000000000016,
+        "withinTolerancePct": 100
+      },
+      "railRuns": 5,
+      "offsetTracks": 5,
+      "prototypeLayouts": [
+        {
+          "seed": 0,
+          "regions": 29,
+          "sharedAdjacencies": 46,
+          "connectedComponents": [
+            29
+          ],
+          "openPassages": 28,
+          "solutionTransitions": 25,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 568,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 23,
+            "routeSegments": 50,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 1,
+          "regions": 29,
+          "sharedAdjacencies": 46,
+          "connectedComponents": [
+            29
+          ],
+          "openPassages": 28,
+          "solutionTransitions": 17,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 370,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 13,
+            "routeSegments": 34,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 2,
+          "regions": 29,
+          "sharedAdjacencies": 46,
+          "connectedComponents": [
+            29
+          ],
+          "openPassages": 29,
+          "solutionTransitions": 21,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 483,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 18,
+            "routeSegments": 42,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 3,
+          "regions": 29,
+          "sharedAdjacencies": 46,
+          "connectedComponents": [
+            29
+          ],
+          "openPassages": 29,
+          "solutionTransitions": 13,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 274,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 13,
+            "routeSegments": 26,
+            "geometricRoutePasses": false
+          }
+        }
+      ]
+    },
+    {
+      "template": "g2",
+      "silhouette": "c2",
+      "constructedOffsetSpanWorld": {
+        "samples": 240,
+        "min": 0.14999999999999972,
+        "median": 0.15000000000000002,
+        "max": 0.15000000000000036,
+        "withinTolerancePct": 100
+      },
+      "independentNearestWallWidthWorld": {
+        "samples": 240,
+        "min": 0.1499990026312113,
+        "p10": 0.14999967268015466,
+        "median": 0.15,
+        "mean": 0.14999991125928638,
+        "p90": 0.1500000000000001,
+        "max": 0.15000000000000027,
+        "withinTolerancePct": 100
+      },
+      "railRuns": 13,
+      "offsetTracks": 11,
+      "prototypeLayouts": [
+        {
+          "seed": 0,
+          "regions": 62,
+          "sharedAdjacencies": 107,
+          "connectedComponents": [
+            62
+          ],
+          "openPassages": 68,
+          "solutionTransitions": 15,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 314,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 12,
+            "routeSegments": 30,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 1,
+          "regions": 62,
+          "sharedAdjacencies": 107,
+          "connectedComponents": [
+            62
+          ],
+          "openPassages": 64,
+          "solutionTransitions": 29,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 593,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 21,
+            "routeSegments": 58,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 2,
+          "regions": 62,
+          "sharedAdjacencies": 107,
+          "connectedComponents": [
+            62
+          ],
+          "openPassages": 64,
+          "solutionTransitions": 19,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 376,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 14,
+            "routeSegments": 38,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 3,
+          "regions": 62,
+          "sharedAdjacencies": 107,
+          "connectedComponents": [
+            62
+          ],
+          "openPassages": 64,
+          "solutionTransitions": 19,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 399,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 16,
+            "routeSegments": 38,
+            "geometricRoutePasses": false
+          }
+        }
+      ]
+    },
+    {
+      "template": "g2",
+      "silhouette": "c3",
+      "constructedOffsetSpanWorld": {
+        "samples": 230,
+        "min": 0.14999999999999972,
+        "median": 0.15000000000000002,
+        "max": 0.15000000000000027,
+        "withinTolerancePct": 100
+      },
+      "independentNearestWallWidthWorld": {
+        "samples": 230,
+        "min": 0.14999940269289752,
+        "p10": 0.14999984224454688,
+        "median": 0.15,
+        "mean": 0.14999995037006247,
+        "p90": 0.1500000000000001,
+        "max": 0.15000000000000027,
+        "withinTolerancePct": 100
+      },
+      "railRuns": 11,
+      "offsetTracks": 11,
+      "prototypeLayouts": [
+        {
+          "seed": 0,
+          "regions": 59,
+          "sharedAdjacencies": 101,
+          "connectedComponents": [
+            59
+          ],
+          "openPassages": 60,
+          "solutionTransitions": 15,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 324,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 18,
+            "routeSegments": 30,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 1,
+          "regions": 59,
+          "sharedAdjacencies": 101,
+          "connectedComponents": [
+            59
+          ],
+          "openPassages": 59,
+          "solutionTransitions": 27,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 540,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 22,
+            "routeSegments": 54,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 2,
+          "regions": 59,
+          "sharedAdjacencies": 101,
+          "connectedComponents": [
+            59
+          ],
+          "openPassages": 61,
+          "solutionTransitions": 17,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 358,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 18,
+            "routeSegments": 34,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 3,
+          "regions": 59,
+          "sharedAdjacencies": 101,
+          "connectedComponents": [
+            59
+          ],
+          "openPassages": 62,
+          "solutionTransitions": 21,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 435,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 22,
+            "routeSegments": 42,
+            "geometricRoutePasses": false
+          }
+        }
+      ]
+    },
+    {
+      "template": "g3",
+      "silhouette": "c2",
+      "constructedOffsetSpanWorld": {
+        "samples": 260,
+        "min": 0.14999999999999963,
+        "median": 0.15000000000000002,
+        "max": 0.15000000000000027,
+        "withinTolerancePct": 100
+      },
+      "independentNearestWallWidthWorld": {
+        "samples": 260,
+        "min": 0.14797964908726946,
+        "p10": 0.14999779745991004,
+        "median": 0.1499998581521308,
+        "mean": 0.14998216267013573,
+        "p90": 0.15000000000000005,
+        "max": 0.15000000000000022,
+        "withinTolerancePct": 100
+      },
+      "railRuns": 11,
+      "offsetTracks": 11,
+      "prototypeLayouts": [
+        {
+          "seed": 0,
+          "regions": 65,
+          "sharedAdjacencies": 112,
+          "connectedComponents": [
+            65
+          ],
+          "openPassages": 71,
+          "solutionTransitions": 20,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 409,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 16,
+            "routeSegments": 40,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 1,
+          "regions": 65,
+          "sharedAdjacencies": 112,
+          "connectedComponents": [
+            65
+          ],
+          "openPassages": 67,
+          "solutionTransitions": 22,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 425,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 10,
+            "routeSegments": 44,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 2,
+          "regions": 65,
+          "sharedAdjacencies": 112,
+          "connectedComponents": [
+            65
+          ],
+          "openPassages": 68,
+          "solutionTransitions": 18,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 376,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 22,
+            "routeSegments": 36,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 3,
+          "regions": 65,
+          "sharedAdjacencies": 112,
+          "connectedComponents": [
+            65
+          ],
+          "openPassages": 67,
+          "solutionTransitions": 16,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 322,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 18,
+            "routeSegments": 32,
+            "geometricRoutePasses": false
+          }
+        }
+      ]
+    },
+    {
+      "template": "g3",
+      "silhouette": "c3",
+      "constructedOffsetSpanWorld": {
+        "samples": 240,
+        "min": 0.14999999999999963,
+        "median": 0.15000000000000002,
+        "max": 0.15000000000000027,
+        "withinTolerancePct": 100
+      },
+      "independentNearestWallWidthWorld": {
+        "samples": 240,
+        "min": 0.14797964908726946,
+        "p10": 0.14999810508588887,
+        "median": 0.14999992972536175,
+        "mean": 0.1499808928421338,
+        "p90": 0.15000000000000005,
+        "max": 0.15000000000000022,
+        "withinTolerancePct": 100
+      },
+      "railRuns": 11,
+      "offsetTracks": 11,
+      "prototypeLayouts": [
+        {
+          "seed": 0,
+          "regions": 56,
+          "sharedAdjacencies": 95,
+          "connectedComponents": [
+            56
+          ],
+          "openPassages": 57,
+          "solutionTransitions": 21,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 429,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 22,
+            "routeSegments": 42,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 1,
+          "regions": 56,
+          "sharedAdjacencies": 95,
+          "connectedComponents": [
+            56
+          ],
+          "openPassages": 56,
+          "solutionTransitions": 15,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 308,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 9,
+            "routeSegments": 30,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 2,
+          "regions": 56,
+          "sharedAdjacencies": 95,
+          "connectedComponents": [
+            56
+          ],
+          "openPassages": 58,
+          "solutionTransitions": 19,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 392,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 20,
+            "routeSegments": 38,
+            "geometricRoutePasses": false
+          }
+        },
+        {
+          "seed": 3,
+          "regions": 56,
+          "sharedAdjacencies": 95,
+          "connectedComponents": [
+            56
+          ],
+          "openPassages": 59,
+          "solutionTransitions": 17,
+          "geometricRouteScreening": {
+            "checked": true,
+            "clearanceThresholdPx": 6.925000000000001,
+            "samples": 347,
+            "minWallCenterlineDistancePx": 0,
+            "failedSegments": 14,
+            "routeSegments": 34,
+            "geometricRoutePasses": false
+          }
+        }
+      ]
+    }
+  ]
+}

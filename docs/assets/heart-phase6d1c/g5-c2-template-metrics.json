@@ -1,0 +1,257 @@
+{
+  "template": "G5 · paired lobe arches and lower-body return",
+  "silhouette": "Candidate 2",
+  "minimumOpenableWallWorld": 0.085,
+  "offsetsPerFamily": [
+    {
+      "id": "a",
+      "label": "A · paired lobe arches",
+      "offsets": [
+        -2,
+        -1,
+        0,
+        1,
+        2
+      ],
+      "spineSegments": 2
+    },
+    {
+      "id": "b",
+      "label": "B · lower-body return",
+      "offsets": [
+        -2,
+        -1,
+        0,
+        1,
+        2
+      ],
+      "spineSegments": 2
+    }
+  ],
+  "railCount": 10,
+  "railRuns": 9,
+  "arrangement": {
+    "rawSegments": 2444,
+    "vertices": 2463,
+    "edges": 2479,
+    "faces": 18,
+    "interFamilyCrossings": 14,
+    "intraFamilyCrossings": 3,
+    "railBoundaryCrossings": 9,
+    "sameFamilyCrossingDetails": [
+      {
+        "type": "intra-family",
+        "a": "a-0",
+        "b": "a-0",
+        "point": {
+          "x": 225.91454448033087,
+          "y": 129.03343583726837
+        }
+      },
+      {
+        "type": "intra-family",
+        "a": "a-4",
+        "b": "a-4",
+        "point": {
+          "x": 310.26982489262633,
+          "y": 204.30688810123607
+        }
+      },
+      {
+        "type": "intra-family",
+        "a": "b-0",
+        "b": "b-0",
+        "point": {
+          "x": 201.3594726476365,
+          "y": 283.55733766331923
+        }
+      }
+    ],
+    "interiorRegions": 14,
+    "sharedWallChains": 27,
+    "openableWallChains": 25,
+    "tooNarrowWallChains": 2,
+    "graphComponentSizes": [
+      14
+    ],
+    "isolatedRegions": []
+  },
+  "width": {
+    "targetWorld": 0.15,
+    "samples": 157,
+    "minWorld": 0.14131924545175212,
+    "p10World": 0.14998306543764192,
+    "medianWorld": 0.14999927059939258,
+    "meanWorld": 0.14965980875567914,
+    "p90World": 0.15000000000000002,
+    "maxWorld": 0.15000000000000013,
+    "withinTolerancePct": 100
+  },
+  "openings": {
+    "minWallChainPx": 12.139409577752952,
+    "p10WallChainPx": 25.891636280779988,
+    "meanWallChainPx": 102.8779369260456
+  },
+  "layouts": [
+    {
+      "seed": 0,
+      "regions": 14,
+      "sharedWalls": 27,
+      "openableWalls": 25,
+      "openPassages": 13,
+      "components": [
+        14
+      ],
+      "mazeConnected": true,
+      "exitDegree": 1,
+      "startId": 0,
+      "exitId": 1,
+      "solutionTransitions": 1,
+      "solutionLengthWorld": 0.5981622607591768
+    },
+    {
+      "seed": 1,
+      "regions": 14,
+      "sharedWalls": 27,
+      "openableWalls": 25,
+      "openPassages": 14,
+      "components": [
+        14
+      ],
+      "mazeConnected": true,
+      "exitDegree": 1,
+      "startId": 0,
+      "exitId": 1,
+      "solutionTransitions": 1,
+      "solutionLengthWorld": 0.5981622607591768
+    },
+    {
+      "seed": 2,
+      "regions": 14,
+      "sharedWalls": 27,
+      "openableWalls": 25,
+      "openPassages": 13,
+      "components": [
+        14
+      ],
+      "mazeConnected": true,
+      "exitDegree": 1,
+      "startId": 0,
+      "exitId": 1,
+      "solutionTransitions": 1,
+      "solutionLengthWorld": 0.5981622607591768
+    },
+    {
+      "seed": 3,
+      "regions": 14,
+      "sharedWalls": 27,
+      "openableWalls": 25,
+      "openPassages": 13,
+      "components": [
+        14
+      ],
+      "mazeConnected": true,
+      "exitDegree": 1,
+      "startId": 0,
+      "exitId": 1,
+      "solutionTransitions": 1,
+      "solutionLengthWorld": 0.5981622607591768
+    },
+    {
+      "seed": 4,
+      "regions": 14,
+      "sharedWalls": 27,
+      "openableWalls": 25,
+      "openPassages": 14,
+      "components": [
+        14
+      ],
+      "mazeConnected": true,
+      "exitDegree": 1,
+      "startId": 0,
+      "exitId": 1,
+      "solutionTransitions": 1,
+      "solutionLengthWorld": 0.5981622607591768
+    },
+    {
+      "seed": 5,
+      "regions": 14,
+      "sharedWalls": 27,
+      "openableWalls": 25,
+      "openPassages": 14,
+      "components": [
+        14
+      ],
+      "mazeConnected": true,
+      "exitDegree": 1,
+      "startId": 0,
+      "exitId": 1,
+      "solutionTransitions": 1,
+      "solutionLengthWorld": 0.5981622607591768
+    },
+    {
+      "seed": 6,
+      "regions": 14,
+      "sharedWalls": 27,
+      "openableWalls": 25,
+      "openPassages": 14,
+      "components": [
+        14
+      ],
+      "mazeConnected": true,
+      "exitDegree": 1,
+      "startId": 0,
+      "exitId": 1,
+      "solutionTransitions": 1,
+      "solutionLengthWorld": 0.5981622607591768
+    },
+    {
+      "seed": 7,
+      "regions": 14,
+      "sharedWalls": 27,
+      "openableWalls": 25,
+      "openPassages": 13,
+      "components": [
+        14
+      ],
+      "mazeConnected": true,
+      "exitDegree": 1,
+      "startId": 0,
+      "exitId": 1,
+      "solutionTransitions": 1,
+      "solutionLengthWorld": 0.5981622607591768
+    },
+    {
+      "seed": 8,
+      "regions": 14,
+      "sharedWalls": 27,
+      "openableWalls": 25,
+      "openPassages": 14,
+      "components": [
+        14
+      ],
+      "mazeConnected": true,
+      "exitDegree": 1,
+      "startId": 0,
+      "exitId": 1,
+      "solutionTransitions": 1,
+      "solutionLengthWorld": 0.5981622607591768
+    },
+    {
+      "seed": 9,
+      "regions": 14,
+      "sharedWalls": 27,
+      "openableWalls": 25,
+      "openPassages": 14,
+      "components": [
+        14
+      ],
+      "mazeConnected": true,
+      "exitDegree": 1,
+      "startId": 0,
+      "exitId": 1,
+      "solutionTransitions": 1,
+      "solutionLengthWorld": 0.5981622607591768
+    }
+  ]
+}

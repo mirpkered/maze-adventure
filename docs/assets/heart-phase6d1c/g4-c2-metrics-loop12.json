@@ -1,0 +1,441 @@
+{
+  "template": "G4 · crossed authored curved-wall families",
+  "silhouette": "Candidate 2",
+  "minimumOpenableWallWorld": 0.085,
+  "minimumPlayableRegionAreaPx2": 80,
+  "portals": {
+    "halfWidthPx": 15,
+    "nominalOpeningPx": 30,
+    "estimatedLegalCenterOpeningPx": 16.89310344827586,
+    "estimatedLegalCenterOpeningCssAt390": 14.644744,
+    "estimatedLegalCenterOpeningCssAt320": 12.016200205128206
+  },
+  "physicalScreening": {
+    "method": "1px raster grid; BFS of pencil-center samples inside silhouette; blockers from actual closed wall polylines and outer boundary; disk clearance includes marker envelope, rendered stroke half-width, 0.3px margin, and half-cell slack",
+    "markerRadiusWorld": 0.02815,
+    "inkRadiusWorld": 0.0131,
+    "internalWallStrokePx": 2.15,
+    "outerWallStrokePx": 2.8,
+    "centerClearanceRadiusPx": 6.935555057048617,
+    "validRoutes": 7,
+    "results": [
+      {
+        "seed": 0,
+        "passed": true,
+        "pathLengthWorld": 2.361468821929474,
+        "freeSamples": 38552
+      },
+      {
+        "seed": 1,
+        "passed": true,
+        "pathLengthWorld": 4.221950662299193,
+        "freeSamples": 38305
+      },
+      {
+        "seed": 2,
+        "passed": true,
+        "pathLengthWorld": 2.291189348542164,
+        "freeSamples": 38824
+      },
+      {
+        "seed": 3,
+        "passed": true,
+        "pathLengthWorld": 2.4909842431946556,
+        "freeSamples": 38811
+      },
+      {
+        "seed": 4,
+        "passed": false,
+        "reason": "no-raster-clearance-path",
+        "freeSamples": 39621
+      },
+      {
+        "seed": 5,
+        "passed": false,
+        "reason": "no-raster-clearance-path",
+        "freeSamples": 39446
+      },
+      {
+        "seed": 6,
+        "passed": true,
+        "pathLengthWorld": 3.4362343153345583,
+        "freeSamples": 39267
+      },
+      {
+        "seed": 7,
+        "passed": true,
+        "pathLengthWorld": 3.8985727282333063,
+        "freeSamples": 39228
+      },
+      {
+        "seed": 8,
+        "passed": false,
+        "reason": "no-raster-clearance-path",
+        "freeSamples": 39485
+      },
+      {
+        "seed": 9,
+        "passed": true,
+        "pathLengthWorld": 2.914932596572942,
+        "freeSamples": 38478
+      }
+    ]
+  },
+  "offsetsPerFamily": [
+    {
+      "id": "a",
+      "label": "A · rising under-notch sweep",
+      "offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "spineSegments": 2
+    },
+    {
+      "id": "b",
+      "label": "B · descending lobe-to-body sweep",
+      "offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "spineSegments": 2
+    }
+  ],
+  "railCount": 18,
+  "railRuns": 21,
+  "arrangement": {
+    "rawSegments": 3979,
+    "vertices": 4054,
+    "edges": 4129,
+    "faces": 75,
+    "interFamilyCrossings": 67,
+    "intraFamilyCrossings": 0,
+    "railBoundaryCrossings": 30,
+    "sameFamilyCrossingDetails": [],
+    "interiorRegions": 71,
+    "smallRegionAreasPx2": [
+      15.946250000000873,
+      23.07250000000022
+    ],
+    "sharedWallChains": 133,
+    "openableWallChains": 128,
+    "tooNarrowWallChains": 5,
+    "tooNarrowChainDetails": [
+      {
+        "id": "wall-17",
+        "a": 25,
+        "b": 26,
+        "lengthWorld": 0.024936477207886897,
+        "lengthPx": 4.299392622049465
+      },
+      {
+        "id": "wall-18",
+        "a": 1,
+        "b": 2,
+        "lengthWorld": 0.056076928544165676,
+        "lengthPx": 9.668435955890635
+      },
+      {
+        "id": "wall-29",
+        "a": 14,
+        "b": 15,
+        "lengthWorld": 0.05976621900547502,
+        "lengthPx": 10.304520518185349
+      },
+      {
+        "id": "wall-71",
+        "a": 2,
+        "b": 3,
+        "lengthWorld": 0.030808763915780094,
+        "lengthPx": 5.311855847548292
+      },
+      {
+        "id": "wall-79",
+        "a": 0,
+        "b": 26,
+        "lengthWorld": 0.045732121453190555,
+        "lengthPx": 7.884848526412165
+      }
+    ],
+    "graphComponentSizes": [
+      69
+    ],
+    "unreachableRegions": []
+  },
+  "width": {
+    "targetCenterlineSpacingWorld": 0.15,
+    "samples": 114,
+    "minWorld": 0.14872838176918196,
+    "p10World": 0.14999998163608172,
+    "medianWorld": 0.14999999999999994,
+    "meanWorld": 0.14998883877303362,
+    "p90World": 0.15000001511558586,
+    "maxWorld": 0.1500002253296763,
+    "withinTolerancePct": 100,
+    "internalStrokeOpenWidthRangeWorld": [
+      0.13625838176918195,
+      0.1375302253296763
+    ],
+    "legalCenterSpanRangeWorld": [
+      0.07995838176918195,
+      0.08123022532967629
+    ],
+    "legalCenterSpanScreenCssAt390": [
+      11.951112795100398,
+      12.141211012608952
+    ],
+    "legalCenterSpanScreenCssAt320": [
+      9.806041267774686,
+      9.962019292397088
+    ]
+  },
+  "openings": {
+    "minWallChainPx": 4.299392622049465,
+    "p10WallChainPx": 26.373744014943433,
+    "meanWallChainPx": 31.380946094629685,
+    "minimumOpenableWorld": 0.085
+  },
+  "layouts": [
+    {
+      "seed": 0,
+      "regions": 69,
+      "excludedTinyRegions": [
+        2,
+        26
+      ],
+      "sharedWalls": 129,
+      "openableWalls": 128,
+      "openPassages": 72,
+      "components": [
+        69
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 20,
+      "exitId": 5,
+      "graphRouteTransitions": 16,
+      "graphRouteLengthWorld": 5.347972465634978,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 2.361468821929474
+    },
+    {
+      "seed": 1,
+      "regions": 69,
+      "excludedTinyRegions": [
+        2,
+        26
+      ],
+      "sharedWalls": 129,
+      "openableWalls": 128,
+      "openPassages": 72,
+      "components": [
+        69
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 20,
+      "exitId": 5,
+      "graphRouteTransitions": 27,
+      "graphRouteLengthWorld": 8.02755275748107,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 4.221950662299193
+    },
+    {
+      "seed": 2,
+      "regions": 69,
+      "excludedTinyRegions": [
+        2,
+        26
+      ],
+      "sharedWalls": 129,
+      "openableWalls": 128,
+      "openPassages": 74,
+      "components": [
+        69
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 20,
+      "exitId": 5,
+      "graphRouteTransitions": 16,
+      "graphRouteLengthWorld": 5.651477815061615,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 2.291189348542164
+    },
+    {
+      "seed": 3,
+      "regions": 69,
+      "excludedTinyRegions": [
+        2,
+        26
+      ],
+      "sharedWalls": 129,
+      "openableWalls": 128,
+      "openPassages": 71,
+      "components": [
+        69
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 20,
+      "exitId": 5,
+      "graphRouteTransitions": 12,
+      "graphRouteLengthWorld": 4.234541392022207,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 2.4909842431946556
+    },
+    {
+      "seed": 4,
+      "regions": 69,
+      "excludedTinyRegions": [
+        2,
+        26
+      ],
+      "sharedWalls": 129,
+      "openableWalls": 128,
+      "openPassages": 76,
+      "components": [
+        69
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 20,
+      "exitId": 5,
+      "graphRouteTransitions": 20,
+      "graphRouteLengthWorld": 7.031481790864555,
+      "rasterClearancePassed": false
+    },
+    {
+      "seed": 5,
+      "regions": 69,
+      "excludedTinyRegions": [
+        2,
+        26
+      ],
+      "sharedWalls": 129,
+      "openableWalls": 128,
+      "openPassages": 76,
+      "components": [
+        69
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 20,
+      "exitId": 5,
+      "graphRouteTransitions": 12,
+      "graphRouteLengthWorld": 3.7173404503535834,
+      "rasterClearancePassed": false
+    },
+    {
+      "seed": 6,
+      "regions": 69,
+      "excludedTinyRegions": [
+        2,
+        26
+      ],
+      "sharedWalls": 129,
+      "openableWalls": 128,
+      "openPassages": 74,
+      "components": [
+        69
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 20,
+      "exitId": 5,
+      "graphRouteTransitions": 21,
+      "graphRouteLengthWorld": 6.233453876465961,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 3.4362343153345583
+    },
+    {
+      "seed": 7,
+      "regions": 69,
+      "excludedTinyRegions": [
+        2,
+        26
+      ],
+      "sharedWalls": 129,
+      "openableWalls": 128,
+      "openPassages": 74,
+      "components": [
+        69
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 20,
+      "exitId": 5,
+      "graphRouteTransitions": 10,
+      "graphRouteLengthWorld": 3.515882267503002,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 3.8985727282333063
+    },
+    {
+      "seed": 8,
+      "regions": 69,
+      "excludedTinyRegions": [
+        2,
+        26
+      ],
+      "sharedWalls": 129,
+      "openableWalls": 128,
+      "openPassages": 73,
+      "components": [
+        69
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 20,
+      "exitId": 5,
+      "graphRouteTransitions": 26,
+      "graphRouteLengthWorld": 7.65723325853924,
+      "rasterClearancePassed": false
+    },
+    {
+      "seed": 9,
+      "regions": 69,
+      "excludedTinyRegions": [
+        2,
+        26
+      ],
+      "sharedWalls": 129,
+      "openableWalls": 128,
+      "openPassages": 72,
+      "components": [
+        69
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 20,
+      "exitId": 5,
+      "graphRouteTransitions": 20,
+      "graphRouteLengthWorld": 7.070480838064665,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 2.914932596572942
+    }
+  ]
+}

@@ -1,0 +1,680 @@
+{
+  "template": "G6 · crossed authored curved-wall families with lower return",
+  "silhouette": "Candidate 2",
+  "minimumOpenableWallWorld": 0.085,
+  "minimumPlayableRegionAreaPx2": 80,
+  "portals": {
+    "halfWidthPx": 15,
+    "nominalOpeningPx": 30,
+    "estimatedLegalCenterOpeningPx": 16.89310344827586,
+    "estimatedLegalCenterOpeningCssAt390": 14.644744,
+    "estimatedLegalCenterOpeningCssAt320": 12.016200205128206
+  },
+  "physicalScreening": {
+    "method": "1px raster grid; BFS of pencil-center samples inside silhouette; blockers from actual closed wall polylines and outer boundary; disk clearance includes marker envelope, rendered stroke half-width, 0.3px margin, and half-cell slack",
+    "markerRadiusWorld": 0.02815,
+    "inkRadiusWorld": 0.0131,
+    "internalWallStrokePx": 2.15,
+    "outerWallStrokePx": 2.8,
+    "centerClearanceRadiusPx": 6.935555057048617,
+    "validRoutes": 9,
+    "results": [
+      {
+        "seed": 0,
+        "passed": true,
+        "clearanceRepairs": 2,
+        "pathLengthWorld": 2.8361766891314577,
+        "freeSamples": 34664
+      },
+      {
+        "seed": 1,
+        "passed": true,
+        "clearanceRepairs": 0,
+        "pathLengthWorld": 3.6914868001634513,
+        "freeSamples": 35426
+      },
+      {
+        "seed": 2,
+        "passed": true,
+        "clearanceRepairs": 0,
+        "pathLengthWorld": 2.6025440590608437,
+        "freeSamples": 36112
+      },
+      {
+        "seed": 3,
+        "passed": true,
+        "clearanceRepairs": 0,
+        "pathLengthWorld": 2.673014308837723,
+        "freeSamples": 34261
+      },
+      {
+        "seed": 4,
+        "passed": false,
+        "reason": "no-raster-clearance-path",
+        "clearanceRepairs": 20,
+        "freeSamples": 40860
+      },
+      {
+        "seed": 5,
+        "passed": true,
+        "clearanceRepairs": 1,
+        "pathLengthWorld": 2.086339114833717,
+        "freeSamples": 34600
+      },
+      {
+        "seed": 6,
+        "passed": true,
+        "clearanceRepairs": 2,
+        "pathLengthWorld": 2.3958361538933906,
+        "freeSamples": 35733
+      },
+      {
+        "seed": 7,
+        "passed": true,
+        "clearanceRepairs": 0,
+        "pathLengthWorld": 3.8663753467628124,
+        "freeSamples": 35732
+      },
+      {
+        "seed": 8,
+        "passed": true,
+        "clearanceRepairs": 1,
+        "pathLengthWorld": 2.453496688072373,
+        "freeSamples": 35480
+      },
+      {
+        "seed": 9,
+        "passed": true,
+        "clearanceRepairs": 0,
+        "pathLengthWorld": 2.2560951530430504,
+        "freeSamples": 34879
+      }
+    ]
+  },
+  "offsetsPerFamily": [
+    {
+      "id": "a",
+      "label": "A · rising under-notch sweep",
+      "offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "spineSegments": 2
+    },
+    {
+      "id": "b",
+      "label": "B · descending lobe-to-body sweep",
+      "offsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "spineSegments": 2
+    },
+    {
+      "id": "c",
+      "label": "C · lower-body return sweep",
+      "offsets": [
+        -2,
+        -1,
+        0,
+        1,
+        2
+      ],
+      "spineSegments": 3
+    }
+  ],
+  "railCount": 23,
+  "railRuns": 25,
+  "arrangement": {
+    "rawSegments": 4894,
+    "vertices": 5001,
+    "edges": 5107,
+    "faces": 106,
+    "interFamilyCrossings": 98,
+    "intraFamilyCrossings": 0,
+    "railBoundaryCrossings": 34,
+    "sameFamilyCrossingDetails": [],
+    "interiorRegions": 99,
+    "smallRegionAreasPx2": [
+      15.946250000000873,
+      23.07250000000022,
+      27.51375000000371,
+      42.323749999995925,
+      76.34125000000495
+    ],
+    "sharedWallChains": 187,
+    "openableWallChains": 157,
+    "tooNarrowWallChains": 30,
+    "tooNarrowChainDetails": [
+      {
+        "id": "wall-12",
+        "a": 21,
+        "b": 37,
+        "lengthWorld": 0.054013175662878506,
+        "lengthPx": 9.312616493599743
+      },
+      {
+        "id": "wall-18",
+        "a": 28,
+        "b": 29,
+        "lengthWorld": 0.024936477207886897,
+        "lengthPx": 4.299392622049465
+      },
+      {
+        "id": "wall-19",
+        "a": 1,
+        "b": 2,
+        "lengthWorld": 0.056076928544165676,
+        "lengthPx": 9.668435955890635
+      },
+      {
+        "id": "wall-22",
+        "a": 20,
+        "b": 42,
+        "lengthWorld": 0.06371753278506544,
+        "lengthPx": 10.985781514666455
+      },
+      {
+        "id": "wall-24",
+        "a": 37,
+        "b": 44,
+        "lengthWorld": 0.06482702401651001,
+        "lengthPx": 11.17707310629483
+      },
+      {
+        "id": "wall-32",
+        "a": 17,
+        "b": 18,
+        "lengthWorld": 0.05976621900547502,
+        "lengthPx": 10.304520518185349
+      },
+      {
+        "id": "wall-34",
+        "a": 42,
+        "b": 52,
+        "lengthWorld": 0.07276482697409127,
+        "lengthPx": 12.545659823119186
+      },
+      {
+        "id": "wall-35",
+        "a": 43,
+        "b": 53,
+        "lengthWorld": 0.08005679865531617,
+        "lengthPx": 13.8028963198821
+      },
+      {
+        "id": "wall-36",
+        "a": 44,
+        "b": 54,
+        "lengthWorld": 0.07423762577967218,
+        "lengthPx": 12.799590651667618
+      },
+      {
+        "id": "wall-43",
+        "a": 15,
+        "b": 16,
+        "lengthWorld": 0.017015757291040674,
+        "lengthPx": 2.9337512570759783
+      },
+      {
+        "id": "wall-44",
+        "a": 17,
+        "b": 61,
+        "lengthWorld": 0.08347186918258655,
+        "lengthPx": 14.391701583204577
+      },
+      {
+        "id": "wall-45",
+        "a": 51,
+        "b": 62,
+        "lengthWorld": 0.0709527825759584,
+        "lengthPx": 12.233238375165241
+      },
+      {
+        "id": "wall-46",
+        "a": 52,
+        "b": 63,
+        "lengthWorld": 0.08480762407001503,
+        "lengthPx": 14.622004150002592
+      },
+      {
+        "id": "wall-47",
+        "a": 53,
+        "b": 64,
+        "lengthWorld": 0.06714029165228791,
+        "lengthPx": 11.575912353842742
+      },
+      {
+        "id": "wall-56",
+        "a": 14,
+        "b": 15,
+        "lengthWorld": 0.031735835653330144,
+        "lengthPx": 5.471695802298301
+      },
+      {
+        "id": "wall-58",
+        "a": 62,
+        "b": 72,
+        "lengthWorld": 0.05778612502486533,
+        "lengthPx": 9.963125004287127
+      },
+      {
+        "id": "wall-60",
+        "a": 64,
+        "b": 74,
+        "lengthWorld": 0.05426651653604475,
+        "lengthPx": 9.356295954490475
+      },
+      {
+        "id": "wall-68",
+        "a": 13,
+        "b": 14,
+        "lengthWorld": 0.04473825713774725,
+        "lengthPx": 7.713492609956423
+      },
+      {
+        "id": "wall-70",
+        "a": 72,
+        "b": 81,
+        "lengthWorld": 0.049770090112963995,
+        "lengthPx": 8.581050019476551
+      },
+      {
+        "id": "wall-72",
+        "a": 74,
+        "b": 83,
+        "lengthWorld": 0.05068922474773927,
+        "lengthPx": 8.73952150823091
+      },
+      {
+        "id": "wall-80",
+        "a": 11,
+        "b": 13,
+        "lengthWorld": 0.07231422320850502,
+        "lengthPx": 12.467969518707761
+      },
+      {
+        "id": "wall-82",
+        "a": 81,
+        "b": 90,
+        "lengthWorld": 0.0694447979635773,
+        "lengthPx": 11.973241028202985
+      },
+      {
+        "id": "wall-85",
+        "a": 84,
+        "b": 93,
+        "lengthWorld": 0.05246916294647857,
+        "lengthPx": 9.04640740456527
+      },
+      {
+        "id": "wall-90",
+        "a": 2,
+        "b": 3,
+        "lengthWorld": 0.030808763915780094,
+        "lengthPx": 5.311855847548292
+      },
+      {
+        "id": "wall-98",
+        "a": 0,
+        "b": 29,
+        "lengthWorld": 0.045732121453190555,
+        "lengthPx": 7.884848526412165
+      },
+      {
+        "id": "wall-124",
+        "a": 5,
+        "b": 6,
+        "lengthWorld": 0.07868178464505196,
+        "lengthPx": 13.565824938802063
+      },
+      {
+        "id": "wall-152",
+        "a": 93,
+        "b": 94,
+        "lengthWorld": 0.053340201421332875,
+        "lengthPx": 9.196586451953944
+      }
+    ],
+    "graphComponentSizes": [
+      94
+    ],
+    "unreachableRegions": []
+  },
+  "width": {
+    "targetCenterlineSpacingWorld": 0.15,
+    "samples": 115,
+    "minWorld": 0.1499992430131042,
+    "p10World": 0.149999994338597,
+    "medianWorld": 0.15,
+    "meanWorld": 0.14999999292163313,
+    "p90World": 0.1500000099887229,
+    "maxWorld": 0.15000005866208516,
+    "withinTolerancePct": 100,
+    "internalStrokeOpenWidthRangeWorld": [
+      0.13752924301310418,
+      0.13753005866208515
+    ],
+    "legalCenterSpanRangeWorld": [
+      0.08122924301310418,
+      0.08123005866208514
+    ],
+    "legalCenterSpanScreenCssAt390": [
+      12.141064189025307,
+      12.141186101359661
+    ],
+    "legalCenterSpanScreenCssAt320": [
+      9.961898821764354,
+      9.961998852397672
+    ]
+  },
+  "openings": {
+    "minWallChainPx": 2.9337512570759783,
+    "p10WallChainPx": 11.973241028202985,
+    "meanWallChainPx": 26.75241663304223,
+    "minimumOpenableWorld": 0.085
+  },
+  "layouts": [
+    {
+      "seed": 0,
+      "regions": 94,
+      "excludedTinyRegions": [
+        2,
+        12,
+        16,
+        29,
+        93
+      ],
+      "sharedWalls": 177,
+      "openableWalls": 157,
+      "openPassages": 96,
+      "openingFingerprint": "wall-0|wall-10|wall-101|wall-104|wall-105|wall-106|wall-107|wall-108|wall-110|wall-115|wall-116|wall-117|wall-118|wall-120|wall-121|wall-122|wall-125|wall-126|wall-129|wall-13|wall-130|wall-131|wall-132|wall-133|wall-135|wall-14|wall-140|wall-141|wall-144|wall-145|wall-146|wall-147|wall-151|wall-154|wall-155|wall-156|wall-157|wall-158|wall-159|wall-160|wall-161|wall-163|wall-164|wall-165|wall-166|wall-167|wall-168|wall-169|wall-170|wall-171|wall-172|wall-174|wall-177|wall-183|wall-184|wall-185|wall-188|wall-191|wall-194|wall-195|wall-196|wall-197|wall-20|wall-21|wall-26|wall-27|wall-3|wall-30|wall-33|wall-37|wall-38|wall-39|wall-4|wall-40|wall-41|wall-42|wall-48|wall-49|wall-52|wall-57|wall-61|wall-62|wall-69|wall-71|wall-74|wall-77|wall-8|wall-81|wall-84|wall-86|wall-87|wall-91|wall-93|wall-95|wall-97|wall-99",
+      "clearanceRepairs": 2,
+      "components": [
+        94
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 23,
+      "exitId": 5,
+      "graphRouteTransitions": 22,
+      "graphRouteLengthWorld": 7.040186558093482,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 2.8361766891314577
+    },
+    {
+      "seed": 1,
+      "regions": 94,
+      "excludedTinyRegions": [
+        2,
+        12,
+        16,
+        29,
+        93
+      ],
+      "sharedWalls": 177,
+      "openableWalls": 157,
+      "openPassages": 98,
+      "openingFingerprint": "wall-0|wall-10|wall-100|wall-101|wall-104|wall-106|wall-107|wall-11|wall-118|wall-121|wall-122|wall-125|wall-126|wall-127|wall-130|wall-131|wall-132|wall-134|wall-135|wall-136|wall-137|wall-139|wall-140|wall-141|wall-142|wall-143|wall-144|wall-145|wall-146|wall-147|wall-148|wall-149|wall-150|wall-153|wall-155|wall-156|wall-157|wall-158|wall-159|wall-16|wall-161|wall-163|wall-164|wall-165|wall-169|wall-17|wall-171|wall-172|wall-173|wall-175|wall-178|wall-183|wall-184|wall-185|wall-186|wall-187|wall-189|wall-191|wall-194|wall-195|wall-196|wall-197|wall-198|wall-2|wall-20|wall-21|wall-25|wall-26|wall-27|wall-28|wall-30|wall-33|wall-38|wall-39|wall-4|wall-40|wall-41|wall-50|wall-51|wall-52|wall-53|wall-57|wall-65|wall-69|wall-7|wall-71|wall-73|wall-74|wall-77|wall-8|wall-81|wall-83|wall-86|wall-88|wall-91|wall-95|wall-96|wall-99",
+      "clearanceRepairs": 0,
+      "components": [
+        94
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 23,
+      "exitId": 5,
+      "graphRouteTransitions": 27,
+      "graphRouteLengthWorld": 8.313971399967208,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 3.6914868001634513
+    },
+    {
+      "seed": 2,
+      "regions": 94,
+      "excludedTinyRegions": [
+        2,
+        12,
+        16,
+        29,
+        93
+      ],
+      "sharedWalls": 177,
+      "openableWalls": 157,
+      "openPassages": 96,
+      "openingFingerprint": "wall-0|wall-10|wall-100|wall-101|wall-104|wall-106|wall-108|wall-109|wall-110|wall-115|wall-117|wall-120|wall-122|wall-125|wall-126|wall-127|wall-128|wall-129|wall-13|wall-132|wall-133|wall-135|wall-136|wall-141|wall-144|wall-145|wall-146|wall-147|wall-148|wall-149|wall-15|wall-151|wall-153|wall-154|wall-155|wall-156|wall-157|wall-158|wall-161|wall-163|wall-164|wall-165|wall-166|wall-168|wall-169|wall-17|wall-170|wall-171|wall-172|wall-173|wall-174|wall-175|wall-178|wall-183|wall-184|wall-186|wall-187|wall-188|wall-194|wall-195|wall-196|wall-198|wall-20|wall-23|wall-26|wall-28|wall-29|wall-3|wall-30|wall-31|wall-33|wall-37|wall-39|wall-4|wall-42|wall-49|wall-5|wall-50|wall-52|wall-57|wall-59|wall-63|wall-64|wall-69|wall-74|wall-76|wall-77|wall-8|wall-81|wall-83|wall-84|wall-86|wall-87|wall-9|wall-91|wall-95",
+      "clearanceRepairs": 0,
+      "components": [
+        94
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 23,
+      "exitId": 5,
+      "graphRouteTransitions": 11,
+      "graphRouteLengthWorld": 3.9531568347723267,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 2.6025440590608437
+    },
+    {
+      "seed": 3,
+      "regions": 94,
+      "excludedTinyRegions": [
+        2,
+        12,
+        16,
+        29,
+        93
+      ],
+      "sharedWalls": 177,
+      "openableWalls": 157,
+      "openPassages": 94,
+      "openingFingerprint": "wall-0|wall-10|wall-100|wall-101|wall-104|wall-106|wall-107|wall-108|wall-109|wall-11|wall-110|wall-116|wall-119|wall-120|wall-122|wall-125|wall-126|wall-128|wall-131|wall-133|wall-135|wall-136|wall-137|wall-14|wall-142|wall-143|wall-145|wall-150|wall-151|wall-154|wall-155|wall-156|wall-157|wall-159|wall-163|wall-164|wall-165|wall-166|wall-167|wall-169|wall-17|wall-170|wall-171|wall-172|wall-173|wall-174|wall-177|wall-181|wall-183|wall-184|wall-185|wall-188|wall-189|wall-190|wall-191|wall-194|wall-195|wall-196|wall-197|wall-198|wall-2|wall-20|wall-21|wall-25|wall-26|wall-27|wall-28|wall-3|wall-30|wall-33|wall-37|wall-38|wall-4|wall-42|wall-49|wall-50|wall-51|wall-57|wall-59|wall-61|wall-62|wall-63|wall-65|wall-69|wall-7|wall-71|wall-75|wall-77|wall-81|wall-84|wall-88|wall-9|wall-91|wall-95",
+      "clearanceRepairs": 0,
+      "components": [
+        94
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 23,
+      "exitId": 5,
+      "graphRouteTransitions": 19,
+      "graphRouteLengthWorld": 6.5995433363933165,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 2.673014308837723
+    },
+    {
+      "seed": 4,
+      "regions": 94,
+      "excludedTinyRegions": [
+        2,
+        12,
+        16,
+        29,
+        93
+      ],
+      "sharedWalls": 177,
+      "openableWalls": 157,
+      "openPassages": 116,
+      "openingFingerprint": "wall-0|wall-10|wall-100|wall-101|wall-104|wall-106|wall-107|wall-108|wall-11|wall-110|wall-115|wall-117|wall-118|wall-119|wall-121|wall-122|wall-125|wall-126|wall-127|wall-129|wall-13|wall-130|wall-131|wall-132|wall-133|wall-135|wall-137|wall-138|wall-139|wall-14|wall-140|wall-144|wall-145|wall-146|wall-147|wall-148|wall-15|wall-150|wall-153|wall-154|wall-155|wall-156|wall-157|wall-158|wall-159|wall-16|wall-163|wall-164|wall-165|wall-169|wall-171|wall-172|wall-173|wall-174|wall-175|wall-177|wall-178|wall-183|wall-184|wall-185|wall-186|wall-187|wall-188|wall-189|wall-190|wall-191|wall-192|wall-194|wall-195|wall-196|wall-197|wall-198|wall-2|wall-20|wall-23|wall-25|wall-27|wall-28|wall-29|wall-3|wall-30|wall-33|wall-38|wall-4|wall-40|wall-42|wall-48|wall-49|wall-50|wall-51|wall-52|wall-53|wall-57|wall-6|wall-61|wall-62|wall-63|wall-64|wall-65|wall-69|wall-7|wall-71|wall-73|wall-74|wall-75|wall-8|wall-81|wall-83|wall-84|wall-86|wall-87|wall-88|wall-9|wall-91|wall-96|wall-97",
+      "clearanceRepairs": 20,
+      "components": [
+        94
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 23,
+      "exitId": 5,
+      "graphRouteTransitions": 27,
+      "graphRouteLengthWorld": 9.002817038030962,
+      "rasterClearancePassed": false
+    },
+    {
+      "seed": 5,
+      "regions": 94,
+      "excludedTinyRegions": [
+        2,
+        12,
+        16,
+        29,
+        93
+      ],
+      "sharedWalls": 177,
+      "openableWalls": 157,
+      "openPassages": 95,
+      "openingFingerprint": "wall-0|wall-101|wall-104|wall-107|wall-108|wall-110|wall-118|wall-119|wall-122|wall-125|wall-129|wall-13|wall-130|wall-132|wall-133|wall-135|wall-136|wall-138|wall-14|wall-141|wall-143|wall-144|wall-145|wall-146|wall-149|wall-15|wall-151|wall-153|wall-154|wall-155|wall-156|wall-157|wall-158|wall-16|wall-161|wall-163|wall-164|wall-165|wall-166|wall-167|wall-169|wall-170|wall-171|wall-172|wall-173|wall-174|wall-175|wall-178|wall-183|wall-184|wall-185|wall-187|wall-191|wall-194|wall-195|wall-196|wall-197|wall-198|wall-2|wall-20|wall-21|wall-26|wall-27|wall-29|wall-30|wall-33|wall-37|wall-4|wall-41|wall-42|wall-49|wall-50|wall-52|wall-53|wall-54|wall-57|wall-61|wall-64|wall-7|wall-71|wall-74|wall-75|wall-76|wall-77|wall-8|wall-81|wall-83|wall-84|wall-88|wall-9|wall-91|wall-95|wall-96|wall-97|wall-99",
+      "clearanceRepairs": 1,
+      "components": [
+        94
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 23,
+      "exitId": 5,
+      "graphRouteTransitions": 12,
+      "graphRouteLengthWorld": 3.7173404503535834,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 2.086339114833717
+    },
+    {
+      "seed": 6,
+      "regions": 94,
+      "excludedTinyRegions": [
+        2,
+        12,
+        16,
+        29,
+        93
+      ],
+      "sharedWalls": 177,
+      "openableWalls": 157,
+      "openPassages": 98,
+      "openingFingerprint": "wall-0|wall-10|wall-101|wall-104|wall-109|wall-11|wall-110|wall-111|wall-115|wall-117|wall-118|wall-120|wall-122|wall-126|wall-127|wall-131|wall-132|wall-133|wall-135|wall-137|wall-14|wall-141|wall-142|wall-143|wall-144|wall-145|wall-146|wall-147|wall-15|wall-150|wall-151|wall-153|wall-154|wall-155|wall-156|wall-157|wall-159|wall-16|wall-160|wall-161|wall-163|wall-164|wall-165|wall-166|wall-169|wall-17|wall-171|wall-172|wall-173|wall-174|wall-175|wall-183|wall-184|wall-186|wall-187|wall-191|wall-194|wall-195|wall-196|wall-197|wall-198|wall-2|wall-20|wall-21|wall-25|wall-26|wall-29|wall-3|wall-30|wall-33|wall-37|wall-38|wall-39|wall-4|wall-40|wall-41|wall-42|wall-48|wall-49|wall-5|wall-50|wall-51|wall-53|wall-57|wall-59|wall-62|wall-63|wall-65|wall-69|wall-76|wall-77|wall-8|wall-81|wall-83|wall-88|wall-91|wall-96|wall-97",
+      "clearanceRepairs": 2,
+      "components": [
+        94
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 23,
+      "exitId": 5,
+      "graphRouteTransitions": 55,
+      "graphRouteLengthWorld": 16.019776733316473,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 2.3958361538933906
+    },
+    {
+      "seed": 7,
+      "regions": 94,
+      "excludedTinyRegions": [
+        2,
+        12,
+        16,
+        29,
+        93
+      ],
+      "sharedWalls": 177,
+      "openableWalls": 157,
+      "openPassages": 96,
+      "openingFingerprint": "wall-0|wall-10|wall-101|wall-104|wall-105|wall-106|wall-108|wall-11|wall-110|wall-115|wall-117|wall-119|wall-121|wall-122|wall-126|wall-128|wall-129|wall-13|wall-130|wall-132|wall-133|wall-135|wall-14|wall-141|wall-145|wall-149|wall-150|wall-153|wall-154|wall-155|wall-156|wall-157|wall-158|wall-159|wall-16|wall-160|wall-163|wall-164|wall-165|wall-167|wall-168|wall-169|wall-170|wall-171|wall-172|wall-173|wall-174|wall-175|wall-177|wall-178|wall-184|wall-185|wall-186|wall-187|wall-188|wall-189|wall-191|wall-194|wall-195|wall-196|wall-197|wall-2|wall-20|wall-21|wall-23|wall-25|wall-26|wall-27|wall-28|wall-29|wall-30|wall-33|wall-37|wall-38|wall-39|wall-42|wall-48|wall-49|wall-5|wall-53|wall-57|wall-63|wall-64|wall-65|wall-69|wall-7|wall-73|wall-77|wall-86|wall-87|wall-91|wall-92|wall-95|wall-96|wall-97|wall-99",
+      "clearanceRepairs": 0,
+      "components": [
+        94
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 23,
+      "exitId": 5,
+      "graphRouteTransitions": 30,
+      "graphRouteLengthWorld": 8.322892457479611,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 3.8663753467628124
+    },
+    {
+      "seed": 8,
+      "regions": 94,
+      "excludedTinyRegions": [
+        2,
+        12,
+        16,
+        29,
+        93
+      ],
+      "sharedWalls": 177,
+      "openableWalls": 157,
+      "openPassages": 98,
+      "openingFingerprint": "wall-0|wall-10|wall-100|wall-101|wall-104|wall-11|wall-110|wall-114|wall-115|wall-118|wall-120|wall-121|wall-122|wall-126|wall-129|wall-133|wall-135|wall-137|wall-138|wall-14|wall-142|wall-143|wall-145|wall-146|wall-147|wall-148|wall-149|wall-15|wall-154|wall-155|wall-156|wall-157|wall-158|wall-159|wall-16|wall-160|wall-161|wall-163|wall-164|wall-165|wall-169|wall-17|wall-172|wall-173|wall-175|wall-177|wall-183|wall-184|wall-185|wall-186|wall-187|wall-190|wall-191|wall-194|wall-195|wall-196|wall-197|wall-198|wall-2|wall-20|wall-23|wall-25|wall-27|wall-28|wall-29|wall-3|wall-33|wall-4|wall-40|wall-42|wall-49|wall-5|wall-50|wall-51|wall-53|wall-57|wall-61|wall-62|wall-63|wall-64|wall-65|wall-69|wall-7|wall-71|wall-73|wall-74|wall-75|wall-77|wall-8|wall-81|wall-83|wall-88|wall-9|wall-91|wall-93|wall-95|wall-97|wall-99",
+      "clearanceRepairs": 1,
+      "components": [
+        94
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 23,
+      "exitId": 5,
+      "graphRouteTransitions": 25,
+      "graphRouteLengthWorld": 6.85325595968036,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 2.453496688072373
+    },
+    {
+      "seed": 9,
+      "regions": 94,
+      "excludedTinyRegions": [
+        2,
+        12,
+        16,
+        29,
+        93
+      ],
+      "sharedWalls": 177,
+      "openableWalls": 157,
+      "openPassages": 95,
+      "openingFingerprint": "wall-0|wall-10|wall-104|wall-106|wall-107|wall-110|wall-114|wall-115|wall-116|wall-118|wall-119|wall-122|wall-126|wall-127|wall-129|wall-13|wall-130|wall-131|wall-133|wall-135|wall-137|wall-14|wall-140|wall-142|wall-143|wall-144|wall-145|wall-147|wall-148|wall-150|wall-153|wall-154|wall-156|wall-157|wall-158|wall-159|wall-160|wall-161|wall-163|wall-164|wall-165|wall-166|wall-169|wall-170|wall-171|wall-172|wall-173|wall-174|wall-175|wall-177|wall-179|wall-183|wall-184|wall-185|wall-186|wall-187|wall-191|wall-194|wall-195|wall-196|wall-197|wall-198|wall-2|wall-20|wall-21|wall-23|wall-25|wall-26|wall-27|wall-28|wall-29|wall-3|wall-30|wall-33|wall-38|wall-41|wall-42|wall-49|wall-5|wall-53|wall-57|wall-64|wall-65|wall-69|wall-74|wall-75|wall-77|wall-81|wall-83|wall-88|wall-91|wall-95|wall-96|wall-97|wall-99",
+      "clearanceRepairs": 0,
+      "components": [
+        94
+      ],
+      "mazeConnected": true,
+      "unreachableRegionIds": [],
+      "exitDegree": 1,
+      "startId": 23,
+      "exitId": 5,
+      "graphRouteTransitions": 18,
+      "graphRouteLengthWorld": 6.241129676634928,
+      "rasterClearancePassed": true,
+      "rasterRouteLengthWorld": 2.2560951530430504
+    }
+  ],
+  "regionCentroidDistribution": {
+    "upper-left lobe": 18,
+    "upper-right lobe": 7,
+    "upper-middle": 19,
+    "central body": 27,
+    "lower body": 20,
+    "lower taper": 3
+  }
+}
