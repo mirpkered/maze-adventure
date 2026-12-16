@@ -321,6 +321,36 @@ test('worker client dispatches the Heart model to its geometry hydrator', async 
   assert.equal(hydrated.geometry.isLegalPoint(hydrated.start), true);
 });
 
+test('worker client rejects unreadable responses and terminates exactly once', async () => {
+  class HeartWorker {
+    static last;
+    handlers = new Map();
+    terminations = 0;
+    constructor() { HeartWorker.last = this; }
+    addEventListener(type, handler) { this.handlers.set(type, handler); }
+    postMessage() {}
+    terminate() { this.terminations++; }
+    emit(type, event = {}) { this.handlers.get(type)?.(event); }
+  }
+  const start = () => requestOrganicMazeGeneration('heart', 731, 'chosen', { WorkerClass: HeartWorker });
+  const request = start(), worker = HeartWorker.last;
+  assert.ok(worker.handlers.has('messageerror'), 'unreadable worker responses need a handler');
+  const failure = assert.rejects(request.promise, /unreadable result/);
+  worker.emit('messageerror');
+  await failure;
+  assert.equal(request.cancel(), false);
+  worker.emit('error', { message: 'late' });
+  worker.emit('messageerror');
+  assert.equal(worker.terminations, 1);
+
+  const cancelled = start(), second = HeartWorker.last;
+  const abort = assert.rejects(cancelled.promise, { name: 'AbortError' });
+  assert.equal(cancelled.cancel(), true);
+  await abort;
+  second.emit('messageerror');
+  assert.equal(second.terminations, 1);
+});
+
 test('Heart speed is provisional and Circle polar generation remains the accepted backend', () => {
   assert.equal(HEART_MAZE_CONSTANTS.speed, 0.42);
   const circleA = createPolarCircleMaze({ seed: 707 }), circleB = createPolarCircleMaze({ seed: 707 });
