@@ -28,6 +28,7 @@ export function requestOrganicMazeGeneration(shapeId, seed, selectionMode, { Wor
       }
     });
     worker.addEventListener('error', event => finish(reject, new Error(event.message || 'Background maze generation failed.')));
+    worker.addEventListener('messageerror', () => finish(reject, new Error('Background maze generation returned an unreadable result.')));
     try { worker.postMessage({ requestId, shapeId, seed, selectionMode }); }
     catch (error) { finish(reject, error); }
   });
