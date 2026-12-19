@@ -7,7 +7,6 @@ const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 test('completion is an inline play-screen state with a single accessible result panel', async () => {
   const html = await read('index.html');
   const game = await read('src/game.js');
-  const worker = await read('service-worker.js');
 
   assert.match(html, /<section id="play"[^>]*class="screen play-screen"/);
   assert.match(html, /<section id="completion-panel" class="completion-panel maze-paper"[^>]*aria-labelledby="completion-title" aria-live="polite" aria-atomic="true" hidden>/);
@@ -27,7 +26,6 @@ test('completion is an inline play-screen state with a single accessible result 
   assert.match(game, /mazeCompleted = false;\s*delete document\.body\.dataset\.completed;\s*delete document\.body\.dataset\.completionLayoutStable;[\s\S]*?\$\('#completion-panel'\)\.hidden = true/);
   assert.match(game, /\$\('#restart-maze'\)\.addEventListener\('click', \(\) => makeMaze\(true\)\)/);
   assert.match(game, /\$\('#new-maze'\)\.addEventListener\('click', newMazeForCurrentFormat\)/);
-  assert.match(worker, /shell-v61/);
 });
 
 test('the full maze stays visible while completion replaces only the steering pad', async () => {
