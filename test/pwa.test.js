@@ -61,7 +61,7 @@ test('service worker is app-scoped, refreshes from network, and removes obsolete
   assert.match(worker, /name\.startsWith\(CACHE_PREFIX\) && name !== CACHE_NAME/);
   assert.match(worker, /await self\.skipWaiting\(\)/);
   assert.match(worker, /await self\.clients\.claim\(\)/);
-  assert.match(worker, /shell-v61/);
+  assert.match(worker, /const CACHE_NAME = `\$\{CACHE_PREFIX\}shell-v[1-9]\d*`;/);
   assert.match(worker, /src\/shapes\.js/);
   assert.match(worker, /src\/shape-masks\.js/);
   assert.match(worker, /src\/shaped-mazes\.js/);
