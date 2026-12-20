@@ -24,7 +24,7 @@ test('completion is an inline play-screen state with a single accessible result 
   assert.match(game, /if \(mazeCompleted \|\| activePointerId !== event\.pointerId/);
   assert.match(game, /if \(!direction \|\| mazeCompleted \|\|/);
   assert.match(game, /mazeCompleted = false;\s*delete document\.body\.dataset\.completed;\s*delete document\.body\.dataset\.completionLayoutStable;[\s\S]*?\$\('#completion-panel'\)\.hidden = true/);
-  assert.match(game, /\$\('#restart-maze'\)\.addEventListener\('click', \(\) => makeMaze\(true\)\)/);
+  assert.match(game, /\$\('#restart-maze'\)\.addEventListener\('click', restartCurrentMaze\)/);
   assert.match(game, /\$\('#new-maze'\)\.addEventListener\('click', newMazeForCurrentFormat\)/);
 });
 

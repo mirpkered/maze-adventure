@@ -695,6 +695,14 @@ function makeMaze(reuse = false, generatedMaze = null) {
   renderMaze(); activeScreen($('#play')); syncQaControls(); updateTraceDiagnostics(); queueQaPersistence(); $('#play-title').focus({ preventScroll: true }); startTimer();
 }
 
+function restartCurrentMaze() {
+  closeOverlay({ restore: false });
+  cancelPublicShapeGeneration({ restoreCurrentGame: false });
+  // Clear the old interval before makeMaze resets elapsed and starts a new run.
+  pauseTimer();
+  makeMaze(true);
+}
+
 function cancelPublicShapeGeneration({ restoreCurrentGame = true } = {}) {
   shapeGenerationToken++;
   const cancel = shapeGenerationCancel;
@@ -1189,7 +1197,7 @@ for (const option of document.querySelectorAll('[data-start-difficulty]')) {
   });
 }
 $('#new-maze').addEventListener('click', newMazeForCurrentFormat);
-$('#restart-maze').addEventListener('click', () => makeMaze(true));
+$('#restart-maze').addEventListener('click', restartCurrentMaze);
 $('#back-home').addEventListener('click', backFromGameplay);
 $('#brand-home').addEventListener('click', event => { event.preventDefault(); $('#play').hidden ? showHome() : openHomeConfirmation(); });
 $('#pause-game').addEventListener('click', () => openOverlay($('#pause-dialog'), { pause: true }));
@@ -1238,7 +1246,7 @@ $('#pause-settings').addEventListener('click', openSettingsFromPause);
 function resumeFromPause() { paused = false; closeOverlay(); startTimer(); }
 $('#resume-game').addEventListener('click', resumeFromPause);
 $('#close-pause').addEventListener('click', resumeFromPause);
-$('#pause-restart').addEventListener('click', () => { closeOverlay(); makeMaze(true); });
+$('#pause-restart').addEventListener('click', restartCurrentMaze);
 $('#pause-new').addEventListener('click', () => { closeOverlay(); newMazeForCurrentFormat(); });
 $('#pause-home').addEventListener('click', returnToHome);
 $('#confirm-leave').addEventListener('click', returnToHome);
