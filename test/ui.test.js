@@ -119,7 +119,7 @@ test('gameplay actions keep restart, new maze, pause, and guarded Home behavior 
     assert.ok(html.includes(`id="${id}"`), `Missing ${id} control`);
   }
   for (const obsolete of ['next-maze', 'replay-maze', 'complete-home', 'final-time']) assert.ok(!html.includes(`id="${obsolete}"`), `${obsolete} belongs to the retired full-screen results flow`);
-  assert.match(game, /#restart-maze'\)\.addEventListener\('click', \(\) => makeMaze\(true\)/);
+  assert.match(game, /#restart-maze'\)\.addEventListener\('click', restartCurrentMaze/);
   assert.match(game, /#new-maze'\)\.addEventListener\('click', newMazeForCurrentFormat\)/);
   assert.match(game, /function completeMaze\(\) \{\s*if \(mazeCompleted\) return;[\s\S]*?document\.body\.dataset\.completed = 'true';[\s\S]*?\$\('#completion-panel'\)\.hidden = false;[\s\S]*?playCompletionSound\(\);\s*\}/);
   assert.match(game, /if \(mazeCompleted \|\| timerId \|\|/);
@@ -183,7 +183,7 @@ test('Free Play category and Classic difficulty screens keep selection explicit 
   assert.match(css, /body\[data-visual-theme\] \.difficulty-intro/);
   assert.match(game, /FREE_PLAY_DIFFICULTIES\[selectedDifficulty\]\.label/);
   assert.match(game, /#new-maze'\)\.addEventListener\('click', newMazeForCurrentFormat\)/);
-  assert.match(game, /#restart-maze'\)\.addEventListener\('click', \(\) => makeMaze\(true\)\)/);
+  assert.match(game, /#restart-maze'\)\.addEventListener\('click', restartCurrentMaze\)/);
 });
 
 test('settings persist sound and appearance, with a keyboard-operable maze', async () => {
