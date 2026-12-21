@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'mirpworks-maze-adventure-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v65`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v66`;
 const APP_BASE = new URL('./', self.registration.scope);
 const SHELL_FILES = [
   './',
@@ -8,6 +8,7 @@ const SHELL_FILES = [
   './src/styles.css',
   './src/home-art-direction.css',
   './src/game.js',
+  './src/qa-board-camera.js',
   './src/game-layout.js',
   './src/shapes.js',
   './src/shape-masks.js',
