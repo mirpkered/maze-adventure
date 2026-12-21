@@ -24,14 +24,14 @@ test('the gameplay view has one authoritative maze and a separate steering-only 
   assert.match(html, /id="qa-open-home"[^>]*hidden/);
 });
 
-test('steering input belongs exclusively to the pad; the maze stays full-frame and reports the pad surface', async () => {
+test('steering input belongs exclusively to the pad; public play stays full-frame and reports the pad surface', async () => {
   const game = await read('src/game.js'), css = await read('src/styles.css');
   assert.match(game, /const steeringPad = \$\('#steering-pad'\)/);
   assert.match(game, /steeringPad\.addEventListener\('pointerdown'/);
   assert.match(game, /steeringPad\.setPointerCapture\(event\.pointerId\)/);
   assert.match(game, /pointInSteeringPad\(event\)/);
   assert.match(game, /inputPanel: 'steering-pad'/);
-  assert.match(game, /svg\.setAttribute\('viewBox', `0 0 \$\{SIZE\} \$\{SIZE\}`\)/);
+  assert.ok(game.includes("const viewBox = available ? qaBoardCamera.viewBox : `0 0 ${SIZE} ${SIZE}`"));
   assert.doesNotMatch(game, /mazeCamera|qaZoomState|qaCloseViewLayout|overviewSvg|preferences\.zoomAssist/);
   assert.match(css, /\.steering-pad\s*\{[^}]*touch-action:\s*none/s);
   assert.match(css, /\.maze-display-panel\s*\{[^}]*aspect-ratio:\s*1/s);

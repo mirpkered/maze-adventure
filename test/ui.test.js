@@ -209,11 +209,12 @@ test('the gameplay renders one full maze above an independent, touch-safe steeri
   assert.ok(toolbar.indexOf('id="restart-maze"') < toolbar.indexOf('id="new-maze"'));
   assert.match(game, /const svg = \$\('#maze'\)/);
   assert.match(game, /steeringPad\.addEventListener\('pointerdown'/);
-  assert.doesNotMatch(game, /svg\.addEventListener\('pointerdown'/);
+  assert.ok(game.includes("return qaEnabled && freePlayCategory === 'classic' && maze?.width === 20 && maze?.height === 20;"));
+  assert.match(game, /svg\.addEventListener\('pointerdown'[\s\S]*?if \(event\.pointerType !== 'touch'[^\n]*!hasQaBoardZoom\(\)/);
   assert.match(game, /\$\('#trail'\)\.setAttribute\('d', path\)/);
   assert.match(game, /pointInSteeringPad\(event\)/);
   assert.match(game, /inputPanel: 'steering-pad'/);
-  assert.match(game, /svg\.setAttribute\('viewBox', `0 0 \$\{SIZE\} \$\{SIZE\}`\)/);
+  assert.ok(game.includes("const viewBox = available ? qaBoardCamera.viewBox"));
   assert.match(game, /steeringPointerId !== null/);
   assert.match(game, /#back-home'\)\.addEventListener\('click', backFromGameplay\)/);
   assert.match(css, /\.maze-display-panel\s*\{[^}]*width:\s*min\(100%,\s*60dvh/s);
@@ -256,7 +257,7 @@ test('steering input uses screen-space origin, coalesced samples, and safe rotat
   assert.match(game, /traceSession\.beginSteering\(event\.pointerId\)/);
   assert.match(game, /steeringController\.begin\(event\.pointerId, \{ x: event\.clientX, y: event\.clientY \}\)/);
   assert.match(game, /steeringController\.update\(event\.pointerId, \{ x: sample\.clientX, y: sample\.clientY \}\)/);
-  assert.match(game, /window\.addEventListener\('resize', clearPointer\)/);
+  assert.ok(game.includes("window.addEventListener('resize', () => { qaBoardCamera.release(); clearPointer(); })"));
   assert.match(game, /function pointInSteeringPad\(event\) \{/);
   assert.match(game, /getMazeGridGeometry\(maze\.width, maze\.height, SIZE, PAD\)/);
 });

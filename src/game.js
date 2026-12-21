@@ -7,6 +7,7 @@ import { createTraceRecorder, mazeLayoutId } from './trace-diagnostics.js';
 import { bindEmblemQaTrigger, closeQaSession, QA_SESSION_KEY, startQaSession } from './qa-mode.js';
 import { pointerMovementSamples } from './pointer-samples.js';
 import { APP_BUILD_ID } from './build-info.js';
+import { createQaBoardCamera } from './qa-board-camera.js';
 import { createQaDiagnosticsStore, createQuickSummary, createRecentIncident } from './qa-diagnostics-store.js';
 import { applyVisualTheme, chooseLaunchTheme, THEME_PREFERENCE_OPTIONS } from './themes.js';
 import { createSteeringController, getShapedMazeSpeedCap } from './continuous-steering.js';
@@ -30,6 +31,8 @@ const steeringPad = $('#steering-pad');
 let deviceStorage = null;
 try { deviceStorage = window.localStorage; } catch { /* Private or embedded contexts may block storage. */ }
 const SIZE = 400, PAD = 24;
+const qaBoardCamera = createQaBoardCamera(SIZE);
+const qaZoomReset = $('#qa-board-zoom-reset');
 let gridGeometry = getMazeGridGeometry(7, 7, SIZE, PAD);
 let maze, traceSession, activePointerId = null, elapsed = 0, startedAt = 0, timerId, mazeCompleted = false;
 let selectedDifficulty = 'easy';
@@ -91,6 +94,7 @@ let circleCaptureStartTimestamp = null;
 if (qaEnabled) document.body.dataset.qa = 'true';
 
 function stopActiveInput() {
+  qaBoardCamera.release();
   if (activePointerId !== null) clearPointer();
   else {
     stopSteeringFrameLoop();
@@ -110,6 +114,8 @@ function setQaMode(enabled) {
     else qaSessionStorage?.removeItem(QA_SESSION_KEY);
   } catch { /* QA activation remains session-local when storage is available. */ }
   qaEnabled = nextEnabled;
+  if (!qaEnabled) qaBoardCamera.reset();
+  renderBoardCamera();
   traceSession?.setMetricsEnabled?.(qaEnabled && maze?.mazeFormat === 'organic' && maze.shapeId === 'circle');
   if (qaEnabled) {
     traceRecorder ??= createTraceRecorder({ limit: 400 });
@@ -334,7 +340,7 @@ function activeScreen(screen, { safeToUpdate = true } = {}) {
   document.body.dataset.screen = screen.id;
   for (const item of screens) item.hidden = item !== screen;
   if (safeToUpdate && ['home', 'free-play-categories', 'difficulty', 'shaped-maze-options', 'shape-selection', 'settings', 'help', 'about'].includes(screen.id)) window.dispatchEvent(new Event('maze-adventure:safe-to-update'));
-  if (screen !== $('#play')) pauseTimer();
+  if (screen !== $('#play')) { qaBoardCamera.release(); pauseTimer(); }
   else if (!paused && !activeOverlay) startTimer();
 }
 
@@ -405,8 +411,22 @@ function pointInSteeringPad(event) {
 }
 function svgPoint(point) { return mazeToSvgPoint(point, gridGeometry.x, gridGeometry.cellSize, gridGeometry.y); }
 
+function hasQaBoardZoom() {
+  return qaEnabled && freePlayCategory === 'classic' && maze?.width === 20 && maze?.height === 20;
+}
+
+function renderBoardCamera() {
+  const available = hasQaBoardZoom();
+  qaZoomReset.hidden = !available;
+  const caption = qaBoardCamera.zoom === 1 ? 'QA zoom · 1×' : `QA fit · ${qaBoardCamera.zoom.toFixed(1)}×`;
+  if (qaZoomReset.textContent !== caption) qaZoomReset.textContent = caption;
+  const viewBox = available ? qaBoardCamera.viewBox : `0 0 ${SIZE} ${SIZE}`;
+  if (svg.getAttribute('viewBox') !== viewBox) svg.setAttribute('viewBox', viewBox);
+}
+
 function renderTrace() {
   if (!traceSession) return;
+  renderBoardCamera();
   const organic = maze?.mazeFormat === 'organic';
   const mapPoint = organic ? point => organicPointToSvg(point, SIZE) : svgPoint;
   if (organic) {
@@ -437,7 +457,6 @@ function renderTrace() {
   $('#player').setAttribute('cx', endpoint.x);
   $('#player').setAttribute('cy', endpoint.y);
   svg.dataset.visited = String(new Set(traceSession.path.map(point => `${point.x},${point.y}`)).size);
-  svg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE}`);
 }
 
 function renderOrganicMaze() {
@@ -474,7 +493,6 @@ function renderOrganicMaze() {
   svg.append(create('text', { x: startLabel.x, y: startLabel.y, transform: `rotate(${startRotation} ${startLabel.x} ${startLabel.y})`, 'text-anchor': 'middle', class: 'marker marker-start organic-marker' }, 'START'));
   svg.append(create('circle', { id: 'player', cx: geometry.start.x, cy: geometry.start.y, r: 4.1, class: 'player' }));
   svg.append(create('text', { x: exitLabel.x, y: exitLabel.y, 'text-anchor': 'middle', class: 'marker marker-end organic-marker' }, '✿'));
-  svg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE}`);
   renderTrace();
 }
 
@@ -518,7 +536,6 @@ function renderMaze() {
   // Keep the flower legible when the completed pencil ends directly beside
   // or over the destination marker at a perimeter opening.
   svg.append(marker(endMarker, 'marker-end', '✿'));
-  svg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE}`);
   renderTrace();
 }
 
@@ -639,6 +656,7 @@ function playCompletionSound() {
 
 function makeMaze(reuse = false, generatedMaze = null) {
   if (activePointerId !== null) clearPointer();
+  qaBoardCamera.reset();
   if (!reuse || !maze) {
     if (organicPrototypeActive) {
       maze = generatedMaze ?? createOrganicCircleMaze({ seed: organicSeed });
@@ -1018,7 +1036,7 @@ function openOverlay(overlay, { pause = false, resumeOnClose = false } = {}) {
   if (activeOverlay) closeOverlay();
   returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   resumeAfterOverlay = resumeOnClose && !paused;
-  if (pause) { paused = true; pauseTimer(); clearPointer(); }
+  if (pause) { paused = true; pauseTimer(); stopActiveInput(); }
   bodyOverflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
   isolatedPage = [...document.querySelector('.app-shell').children]
@@ -1117,6 +1135,25 @@ function cancelSteeringOnAdditionalTouch(event) {
 }
 
 window.addEventListener('pointerdown', cancelSteeringOnAdditionalTouch, { capture: true });
+const boardTouchPoint = (event) => ({ x: event.clientX, y: event.clientY });
+svg.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'touch' || event.button !== 0 || !hasQaBoardZoom() || $('#play').hidden || paused || activeOverlay) return;
+  if (!qaBoardCamera.start(event.pointerId, boardTouchPoint(event))) return;
+  if (activePointerId !== null) clearPointer();
+  event.preventDefault();
+  try { svg.setPointerCapture(event.pointerId); } catch { /* Window listeners also handle normal release. */ }
+});
+window.addEventListener('pointermove', event => {
+  if (!qaBoardCamera.active || !hasQaBoardZoom() || $('#play').hidden || paused || activeOverlay) return;
+  if (qaBoardCamera.move(event.pointerId, boardTouchPoint(event), svg.getBoundingClientRect())) renderBoardCamera();
+});
+for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  window.addEventListener(eventName, event => qaBoardCamera.end(event.pointerId));
+}
+qaZoomReset.addEventListener('click', () => {
+  qaBoardCamera.reset();
+  renderBoardCamera();
+});
 steeringPad.addEventListener('pointerdown', event => {
   event.preventDefault();
   if ($('#play').hidden || !traceSession) return;
@@ -1124,6 +1161,7 @@ steeringPad.addEventListener('pointerdown', event => {
   lastRawPointer = pointInSteeringPad(event);
   if (mazeCompleted) { recordTraceEvent('pointerdown', event, lastRawPointer, false, 'attempt-already-completed'); return; }
   if (paused || activeOverlay) { recordTraceEvent('pointerdown', event, lastRawPointer, false, 'game-not-interactive'); return; }
+  if (qaBoardCamera.active) { recordTraceEvent('pointerdown', event, lastRawPointer, false, 'board-camera-active'); return; }
   if (!event.isPrimary) { recordTraceEvent('pointerdown', event, lastRawPointer, false, 'non-primary-pointer'); return; }
   if (activePointerId !== null) { recordTraceEvent('pointerdown', event, lastRawPointer, false, 'another-pointer-owns-gesture'); return; }
   let began = traceSession.beginSteering(event.pointerId);
@@ -1164,7 +1202,7 @@ window.addEventListener('pointermove', event => {
 });
 // A rotation can change screen-space steering direction between samples.
 // End safely; the next touch begins a fresh steering origin.
-window.addEventListener('resize', clearPointer);
+window.addEventListener('resize', () => { qaBoardCamera.release(); clearPointer(); });
 svg.addEventListener('keydown', event => {
   const direction = { ArrowUp: { x: 0, y: -1 }, ArrowRight: { x: 1, y: 0 }, ArrowDown: { x: 0, y: 1 }, ArrowLeft: { x: -1, y: 0 } }[event.key];
   if (!direction || mazeCompleted || $('#play').hidden || paused || activeOverlay) return;
@@ -1177,10 +1215,10 @@ window.addEventListener('pointerup', event => { if (finishPointer(event)) comple
 window.addEventListener('pointercancel', event => finishPointer(event, true));
 window.addEventListener('lostpointercapture', event => finishPointer(event, true));
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { pauseTimer(); if (steeringPointerId !== null) clearPointer(); }
+  if (document.hidden) { pauseTimer(); stopActiveInput(); }
   else startTimer();
 });
-window.addEventListener('blur', () => { pauseTimer(); if (steeringPointerId !== null) clearPointer(); });
+window.addEventListener('blur', () => { pauseTimer(); stopActiveInput(); });
 window.addEventListener('focus', startTimer);
 
 $('#quick-play').addEventListener('click', showFreePlayCategories);

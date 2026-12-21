@@ -464,19 +464,21 @@ test('Steering is the only gameplay controller and QA diagnostics identify it wi
   assert.match(game, /activePointerId !== null\) \{ recordTraceEvent\('pointerdown', event, lastRawPointer, false, 'another-pointer-owns-gesture'/);
   assert.match(game, /function makeMaze\(reuse = false, generatedMaze = null\) \{\s*if \(activePointerId !== null\) clearPointer\(\)/,
     'restart and new maze cancel the active controller');
-  assert.match(game, /if \(pause\) \{ paused = true; pauseTimer\(\); clearPointer\(\); \}/,
+  assert.match(game, /if \(pause\) \{ paused = true; pauseTimer\(\); stopActiveInput\(\); \}/,
     'pause and its Settings transition stop the controller');
   assert.match(game, /if \(cancel\) traceSession\.cancel\(event\.pointerId\)/,
     'pointercancel and lost capture end steering without movement');
   assert.match(game, /steeringPad\.addEventListener\('pointerdown'/,
     'steering input is received by the dedicated lower pad');
-  assert.match(game, /svg\.setAttribute\('viewBox', `0 0 \$\{SIZE\} \$\{SIZE\}`\)/,
-    'the upper maze remains a stable full-maze display');
+  assert.ok(game.includes("const viewBox = available ? qaBoardCamera.viewBox"),
+    'the camera affects only the display viewBox');
+  assert.match(game, /function stopActiveInput\(\) \{\s*qaBoardCamera\.release\(\);\s*if \(activePointerId !== null\) clearPointer\(\)/,
+    'canceling camera input still cancels steering');
   assert.doesNotMatch(game, /mazeCamera|preferences\.zoomAssist/,
     'camera motion cannot feed back into screen-space steering');
   assert.match(game, /requestAnimationFrame\(frame\)/);
   assert.match(game, /cancelAnimationFrame\(steeringFrameId\)/);
-  assert.match(game, /document\.hidden\) \{ pauseTimer\(\); if \(steeringPointerId !== null\) clearPointer\(\); \}/);
+  assert.match(game, /document\.hidden\) \{ pauseTimer\(\); stopActiveInput\(\); \}/);
   assert.match(game, /movement\.complete[\s\S]*?endSteeringGesture\(id\)[\s\S]*?completeMaze\(\)/);
   assert.match(css, /\.steering-indicator\[hidden\]\s*\{\s*display:\s*none/);
   assert.match(worker, /\.\/src\/continuous-steering\.js/);
