@@ -75,6 +75,7 @@ let qaSessionStorage = null;
 try { qaSessionStorage = window.sessionStorage; } catch { /* Some embedded contexts block session storage. */ }
 let qaEnabled = startQaSession(location, history, deviceStorage, qaSessionStorage);
 const steeringController = createSteeringController();
+let steeringPointerType = null;
 let steeringPointerId = null, steeringFrameId = null, steeringHadBlock = false, lastSteeringBlockReason = null;
 let lastRawPointer = null, lastClientPointer = null;
 let traceRecorder = qaEnabled ? createTraceRecorder({ limit: 400 }) : null;
@@ -819,7 +820,10 @@ function stopSteeringFrameLoop() {
 function endSteeringGesture(id) {
   stopSteeringFrameLoop();
   steeringController.end(id);
-  if (steeringPointerId === id) steeringPointerId = null;
+  if (steeringPointerId === id) {
+    steeringPointerId = null;
+    steeringPointerType = null;
+  }
   steeringHadBlock = false;
   lastSteeringBlockReason = null;
   $('#steering-indicator').hidden = true;
@@ -1105,6 +1109,14 @@ function openHomeConfirmation() {
 }
 function returnToHome() { showHome(); }
 
+function cancelSteeringOnAdditionalTouch(event) {
+  if (event.pointerType !== 'touch' || event.isPrimary || steeringPointerType !== 'touch') return;
+  // A second finger is not a steering direction. Keep the current trail and
+  // require a fresh primary touch instead of handing control to either finger.
+  clearPointer();
+}
+
+window.addEventListener('pointerdown', cancelSteeringOnAdditionalTouch, { capture: true });
 steeringPad.addEventListener('pointerdown', event => {
   event.preventDefault();
   if ($('#play').hidden || !traceSession) return;
@@ -1119,6 +1131,7 @@ steeringPad.addEventListener('pointerdown', event => {
     began = steeringController.begin(event.pointerId, { x: event.clientX, y: event.clientY });
     if (began) {
       steeringPointerId = event.pointerId;
+      steeringPointerType = event.pointerType;
       steeringHadBlock = false;
       lastSteeringBlockReason = null;
     } else traceSession.cancel(event.pointerId);
