@@ -6,7 +6,11 @@ This roadmap tracks intended phases, current state, priorities, and unresolved c
 
 **Live.** Shaped generation recovers from a stalled job ([#2](https://github.com/mirpkered/maze-adventure/pull/2)). Restart retains the board, resets the timer, and discards late generation results ([#3](https://github.com/mirpkered/maze-adventure/pull/3)). A second touch no longer shifts the steering trace ([#4](https://github.com/mirpkered/maze-adventure/pull/4)).
 
-**QA only.** The Expert Classic pinch-and-pan prototype ([#5](https://github.com/mirpkered/maze-adventure/pull/5)) is on the existing site behind the QA toggle, not enabled in normal play. The next check is tracing a tight turn before and after pinch, releasing one finger, panning, and resuming on a physical iPhone. Heart geometry remains a research candidate, not an accepted maze.
+**QA only.** The Expert Classic pinch-and-pan prototype ([#5](https://github.com/mirpkered/maze-adventure/pull/5)) is on the existing site behind the QA toggle, not enabled in normal play. Heart geometry remains a research candidate, not an accepted maze.
+
+## December 29, 2026 iPhone QA result
+
+**Passed on a physical iPhone.** In QA mode, Free Play → Classic → Expert (20×20) passed the tight-turn tracing check, lift and resume, pinch and one-finger pan, and wall stops. The trail stayed intact through zoom and pan. This result applies to that QA flow only: zoom remains off in normal play, and other device checks below remain open.
 
 ## Phase 1 — Repository and playable foundation
 
