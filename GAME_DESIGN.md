@@ -1,6 +1,6 @@
 # Maze Adventure — Game Design
 
-**Status:** Current Free Play supports Easy, Medium, Hard, and Expert and uses Continuous Steering as its only pointer-based gameplay controller. Historical phase notes below describe the implementation at that time.
+**Status:** Classic Free Play supports Easy, Medium, Hard, and Expert; Shaped Free Play supports Choose a Shape and Surprise Me. Continuous Steering is the only pointer-based gameplay controller. Historical phase notes below describe the implementation at that time.
 
 ## Confirmed
 
@@ -17,12 +17,13 @@
 ### Modes and difficulty
 
 - Free Play offers immediately selectable Easy, Medium, Hard, and Expert choices. There are no difficulty unlocks or progression gates.
-- Easy is 7×7, Medium is 10×10, Hard is 15×15, and Expert is 20×20. All use the same generator, authoritative tracer, collision rules, and Continuous Steering controller.
+- Classic Easy is 7×7, Medium is 10×10, Hard is 15×15, and Expert is 20×20. These share the Classic generator, authoritative tracer, collision rules, and Continuous Steering controller. Shaped Free Play shares the movement rules but uses shape-specific geometry and generators.
 - Custom mode remains a future possibility and is not implemented.
 - Custom mode is intended to let players choose dimensions and difficulty independently.
 - Free Play primarily uses procedural mazes. Generated mazes must be validated as solvable.
 - Core difficulties are not locked behind progression.
-- Expert 20×20 has been inspected in a 390×844 browser viewport. Physical iPhone usability for Expert remains unverified.
+- Expert 20×20 has been inspected in a 390×844 browser viewport. On December 29, a physical iPhone QA check passed Classic Expert tight turns, lift/resume, pinch/one-finger pan and wall stops. Zoom/pan remains QA-only for Classic 20×20; this does not validate all devices or shapes.
+- Shaped choices are Castle, Circle, Heart, Star, Diamond, Cross, Arrow, Key, and DJ Penguin. The registered playable Heart is distinct from experimental Heart research candidates; a candidate is not an accepted replacement.
 
 ### Adventure
 
@@ -67,7 +68,7 @@
 
 | Word Search Adventure control | Maze Adventure mapping | Status |
 | --- | --- | --- |
-| Free Play | Easy · 7×7, Medium · 10×10 | Both available without unlocks; Custom setup is deferred |
+| Free Play | Classic difficulties and Shaped selection | Available without unlocks; Custom setup is deferred |
 | Adventure | Story levels | Coming later; campaign is outside this phase |
 | Daily Challenge | Daily maze | Coming later; no daily schedule/progression exists |
 | Customize | Cosmetics | Coming later; cosmetic inventory is not implemented |
