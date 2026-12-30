@@ -6,7 +6,7 @@ Maze Adventure is a separate, mobile-first maze puzzle game inspired by the prog
 
 ## Play the foundation
 
-Free Play offers Easy (7×7), Medium (10×10), Hard (15×15), and Expert (20×20), with no unlocks or progression gates. All difficulties use the same maze geometry and Continuous Steering controller. Touch the maze and move your finger away from the touch-down point to steer the pencil; farther movement travels faster. Return to the center or lift your finger to stop. Closed walls stop the pencil, and you can redirect without lifting. Retrace passages to leave a dead end; every accepted pencil mark stays visible. The elapsed timer pauses when the page is hidden or the window loses focus.
+Classic Free Play offers Easy (7×7), Medium (10×10), Hard (15×15), and Expert (20×20), with no unlocks or progression gates. Shaped Free Play offers Choose a Shape or Surprise Me across Castle, Circle, Heart, Star, Diamond, Cross, Arrow, Key, and DJ Penguin. Both categories use Continuous Steering and shared legal-route rules; shaped geometry and generators can differ from Classic. Touch the maze and move your finger away from the touch-down point to steer the pencil; farther movement travels faster. Return to the center or lift your finger to stop. Closed walls stop the pencil, and you can redirect without lifting. Retrace passages to leave a dead end; every accepted pencil mark stays visible. The elapsed timer pauses when the page is hidden or the window loses focus.
 
 Adventure is visibly marked Coming Soon. Story chapters, linked mazes, daily challenges, custom setup, cosmetics, and persistent maze progress are not implemented yet.
 
@@ -16,7 +16,9 @@ Maze tracing keeps the legal route and the current pencil position authoritative
 
 The title screen uses an original horizontal Maze Adventure logo and a matching maze medallion, styled as a Mirpworks sibling to Word Search Adventure while retaining this game's paper-and-pencil identity. The approved square app icon is unchanged. The title screen is designed to fit a typical iPhone portrait display without scrolling and uses a compact landscape layout. Very short viewports can scroll to prevent clipping.
 
-For QA on an installed device, press and hold the small maze medallion beside the title logo for three seconds without moving more than a small amount. Keyboard users can focus the emblem and press **Shift+Enter**. QA mode lasts only for the current app session; `?qa=1` also enables it for one session and is removed from the address bar. Reopening does not restore QA. The QA panel offers a compact summary, a recent incident window, and full report sharing/export. Reports are retained only on this device for up to 24 hours (six sessions, bounded to 180 KB each) while QA is enabled; the app never uploads them. **Reset current log** clears diagnostic events and counters without resetting maze progress. **Clear saved QA sessions** clears only diagnostic history. If local storage is unavailable, the current in-memory report remains usable. Reports omit identifying details. The browser console exposes `window.mazeAdventureTraceDiagnostics()` only while QA is enabled.
+The QA-only board zoom/pan prototype is available in Classic Expert (20×20) only. It is not enabled in normal play. The December 29 physical iPhone check passed tight turns, lift/resume, pinch and one-finger pan, and wall stops in that QA flow; other device checks remain open.
+
+For QA on an installed device, press and hold the small maze medallion beside the title logo for three seconds without moving more than a small amount. Keyboard users can focus the emblem and press **Shift+Enter**. QA mode lasts only for the current app session; `?qa=1` also enables it for one session and is removed from the address bar. A new app session does not restore QA; a reload in the same session may retain it. Legacy persistent QA preferences are cleared. The QA panel offers a compact summary, a recent incident window, and full report sharing/export. Reports are retained only on this device for up to 24 hours (six sessions, bounded to 180 KB each) while QA is enabled; the app never uploads them. **Reset current log** clears diagnostic events and counters without resetting maze progress. **Clear saved QA sessions** clears only diagnostic history. If local storage is unavailable, the current in-memory report remains usable. Reports omit identifying details. The browser console exposes `window.mazeAdventureTraceDiagnostics()` only while QA is enabled.
 
 ## Install on iPhone
 
@@ -48,11 +50,12 @@ npm test
 npm run check
 ```
 
-The automated checks cover seeded maze connectivity and wall symmetry, explicit perimeter openings, canonical rendered wall segments, continuous tracing, turns, sparse input, collision recovery, permanent ink, lift/resume, pointer cancellation, and bounded diagnostics. Five hundred seeded 7×7 layouts and 256 seeded Medium 10×10 layouts are checked; Medium samples also measure junctions, dead ends, branch length, and layout variation. A separate deterministic tracing stress pass covers generated mazes. Automated tests and mobile viewport inspection do not establish physical iPhone behavior.
+The automated checks cover seeded maze connectivity and wall symmetry, explicit perimeter openings, canonical rendered wall segments, continuous tracing, turns, sparse input, collision recovery, permanent ink, lift/resume, pointer cancellation, and bounded diagnostics. Five hundred seeded 7×7 layouts and 256 seeded Medium 10×10 layouts are checked; Medium samples also measure junctions, dead ends, branch length, and layout variation. A separate deterministic tracing stress pass covers generated mazes. The December 29 physical iPhone QA pass covers Classic Expert tracing and zoom/pan, not every shape, device, or installed-PWA behavior. Automated tests and mobile viewport inspection do not establish physical iPhone behavior.
 
 ## Project map
 
 - `src/maze.js` — seeded-capable perfect-maze generation and pure path rules
+- `src/shapes.js` and `src/shape-masks.js` — playable shaped-maze registry and silhouettes; Circle and Heart use specialized generators.
 - `src/contracts.js` — forward-looking data shapes for story, levels, saves, sequences, and cosmetics
 - `src/game.js` — screens, controls, timer, stroke display, and service worker registration
 - `src/styles.css` — responsive paper-inspired presentation

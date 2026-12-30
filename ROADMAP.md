@@ -2,7 +2,11 @@
 
 This roadmap tracks intended phases, current state, priorities, and unresolved choices. The live controller is Continuous Steering only; old Direct Touch milestones are retained as history, not current behavior.
 
-## December 21, 2026 status
+## December 30, 2026 documentation status
+
+Classic and Shaped Free Play are playable. Shaped offers nine registered silhouettes through Choose a Shape or Surprise Me. The December 29 physical iPhone pass covers Classic Expert in QA mode only; other device and installed-PWA checks remain open. QA zoom/pan is limited to Classic 20×20 and does not change normal play. QA activation is session-only, not a persistent preference.
+
+## December 21, 2026 status (historical)
 
 **Live.** Shaped generation recovers from a stalled job ([#2](https://github.com/mirpkered/maze-adventure/pull/2)). Restart retains the board, resets the timer, and discards late generation results ([#3](https://github.com/mirpkered/maze-adventure/pull/3)). A second touch no longer shifts the steering trace ([#4](https://github.com/mirpkered/maze-adventure/pull/4)).
 
@@ -26,7 +30,7 @@ This roadmap tracks intended phases, current state, priorities, and unresolved c
 - [x] Add a completion screen with time and Next Maze.
 - [x] Define future data boundaries without building the future game systems.
 - [x] Add automated generator and input-rule checks.
-- [ ] Verify GitHub Pages publication after workflow deployment.
+- [x] Verify GitHub Pages publication after workflow deployment.
 
 ## Phase 1.1 — Official application icon
 
@@ -41,7 +45,7 @@ This roadmap tracks intended phases, current state, priorities, and unresolved c
 **Priority: P1 · Recommended next**
 
 - Test pointer tracing on iPhone portrait and a range of mobile browsers; adjust corridor forgiveness and responsiveness from observed play.
-- Decide and implement a pause/resume affordance and clarify timer behavior around every navigation path.
+- [x] Implement pause/resume and clarify timer behavior around navigation.
 - Add the Free Play entry point with Quick Play and Custom configuration.
 - Keep Quick Play at Medium in the intended full mode; continue to use Easy as the first playable validation target.
 - Define dimension ranges and how dimensions combine with the four difficulty labels.
@@ -57,7 +61,7 @@ This roadmap tracks intended phases, current state, priorities, and unresolved c
 - [x] Mark campaign/progression menus as unavailable until those systems exist; defer music/ambience controls because the maze game has no music catalog.
 - [x] Verify source against Word Search Adventure main at `da1857b6420b94ceb0405080b9604950f23b4f49`. The supplied live reference URL returned GitHub Pages 404 during the audit.
 - [x] Retain the physical pointer position through wall collisions and constrain recovery to the existing route, with deterministic collision, repeated-contact, lift/resume, corner retrace, and endpoint-sync tests.
-- Record the current iPhone size preference: 20×20 is the practical normal maximum for Free Play; 25×25 remains experimental until physical-device testing. Current playable maze remains 7×7.
+- Record the current iPhone size preference: 20×20 is the practical normal maximum for Free Play; 25×25 remains experimental until physical-device testing. The original Phase 2 playable maze was 7×7; later Classic sizes and Shaped modes are now available.
 - [ ] Validate the updated tracing and portrait/landscape layout on a physical iPhone.
 
 ### Phase 2D — Touch precision and continuous drag
@@ -123,9 +127,9 @@ This roadmap tracks intended phases, current state, priorities, and unresolved c
 
 - [x] Inspect current Word Search Adventure title branding and QA hold source at `dcf1e39d373c6a1a2b3e3c15cd7051de2ec039cb`; its QA trigger holds the title logo for three seconds and cancels on release, pointer cancellation, blur, or movement over 12 px. The reference QA state is session-only.
 - [x] Add Maze Adventure horizontal SVG title logo and matching medallion; keep the approved application icon and maze drawing unchanged. Keep the Home menu and responsive single-screen title composition.
-- [x] Make the medallion hold enable locally persisted QA mode; preserve session-only `?qa=1`. Start a maze for the report/reset controls, then use **Exit QA mode** to clear device persistence. Shift+Enter is available to keyboard users.
+- [x] Add the medallion hold and Shift+Enter QA entry. The earlier persistent preference was retired: both hold and `?qa=1` now enable session-only QA. Use **Exit QA mode** to close it.
 - [x] Add focused QA-mode persistence and press/hold interaction tests; bump the offline shell cache and precache the logo assets.
-- [x] Verify the published title assets, emblem-triggered QA, persistence across browser reload, Exit QA mode, and the `?qa=1` diagnostic controls in a desktop browser.
+- [x] Historically verified published title assets and the QA controls in a desktop browser. Reload persistence in that earlier implementation is not a persistent device preference today.
 - [ ] Verify title fit and QA hold/persistence/copy/deactivation on a physical iPhone Home Screen app.
 
 ## Phase 3 — Save and replay foundation
